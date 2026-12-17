@@ -1,6 +1,6 @@
 # Los datos
 
-`peptidos_mic.csv` — 4.888 filas, 18 columnas. Es la tabla con la que trabaja todo el
+`peptidos_mic.csv` — 3.185 filas, 18 columnas. Es la tabla con la que trabaja todo el
 análisis.
 
 ## De dónde sale
@@ -8,9 +8,10 @@ análisis.
 ```
 preparacion/dbaasp_v4.sqlite     la base cruda, bajada de DBAASP      8.193 filas
          ↓
-preparacion/exporta_csv.py       lee, limpia, calcula descriptores
+preparacion/exporta_csv.py       limpia, calcula descriptores y
+                                 recorta al panel de 9 bacterias
          ↓
-datos/peptidos_mic.csv           la tabla lista para el análisis      4.888 filas
+datos/peptidos_mic.csv           la tabla lista para el análisis      3.185 filas
          ↓
 R/prototipo_conforme.R           el análisis
 ```
@@ -31,7 +32,38 @@ Mientras corre va informando cada paso:
 1. base leida ....................  8193 filas
 2. limpieza ......................  4888 filas
 3. descriptores calculados .......   102 columnas
+4. etiqueta binaria ..............  4888 filas
+5. panel de 9 bacterias ..........  3185 filas
 ```
+
+## El panel de nueve bacterias
+
+El CSV no trae todas las bacterias de la base, sino las **nueve** contra las que se decide un
+candidato, que son las de la Tabla 1 del manuscrito:
+
+| Bacteria | Filas | Activo |
+|---|---:|---:|
+| *Staphylococcus aureus* | 688 | 68,2% |
+| *Escherichia coli* | 656 | 55,9% |
+| *Pseudomonas aeruginosa* | 553 | 54,2% |
+| *Klebsiella pneumoniae* | 345 | 35,7% |
+| *Acinetobacter baumannii* | 272 | 46,0% |
+| *Staphylococcus epidermidis* | 235 | 69,4% |
+| *Bacillus subtilis* | 183 | 63,9% |
+| *Enterococcus faecalis* | 139 | 62,6% |
+| *Enterococcus faecium* | 114 | 79,8% |
+
+La base cruda tiene 151 especies, pero la cola es larguísima: 46 aparecen una sola vez. El
+recorte sale del mismo criterio que usan los scripts de análisis del paper, y tiene una
+consecuencia estadística que vale la pena: con las 151 especies como factor, 93 niveles
+tienen una sola clase observada y hacen que la regresión logística **no tenga estimador de
+máxima verosimilitud**. Con nueve, el problema desaparece. Está explicado en
+[`docs/teoria.pdf`](../docs/teoria.pdf).
+
+Lo que **no** se filtra es el largo del péptido. El paper además se queda con los de cuatro
+aminoácidos o menos, porque son los que sintetiza; acá entran todos, lo que triplica las
+publicaciones disponibles (174 contra 55) y permite medir la escalera de validación, que es
+el objeto de este trabajo.
 
 ## Qué es cada fila
 

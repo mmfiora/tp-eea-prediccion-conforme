@@ -66,8 +66,10 @@ Es una hipótesis, no un anuncio. Si los datos dicen otra cosa, se reporta eso.
 [DBAASP](https://dbaasp.org/), de acceso público. Péptidos anfifílicos: péptidos cortos con
 una cola de ácido graso, una familia prometedora de antibióticos.
 
-- Cada fila es **un péptido ensayado contra una bacteria**: 4.888 filas, 876 compuestos,
-  202 publicaciones.
+- Cada fila es **un péptido ensayado contra una bacteria**: 3.185 filas, 790 compuestos,
+  174 publicaciones.
+- Las bacterias son **nueve**, el panel contra el que se decide un candidato. Están listadas
+  en [`datos/README.md`](datos/README.md), con la razón estadística del recorte.
 - La respuesta es **activo / inactivo**, según si el MIC —la concentración mínima que
   inhibe el crecimiento— llega o no a 32 µg/mL.
 - Los predictores son 14 propiedades fisicoquímicas: largo de la cola, carga neta,
@@ -80,7 +82,7 @@ El detalle de las columnas y de la limpieza está en [`datos/README.md`](datos/R
 ```
 preparacion/dbaasp_v4.sqlite     la base cruda                        8.193 filas
          ↓   python exporta_csv.py
-datos/peptidos_mic.csv           la tabla limpia                      4.888 filas
+datos/peptidos_mic.csv           la tabla limpia                      3.185 filas
          ↓   source("R/prototipo_conforme.R")
 la tabla de resultados
 ```
@@ -101,6 +103,62 @@ source("R/prototipo_conforme.R")
 ```
 
 Qué hace el análisis paso por paso, en [`R/README.md`](R/README.md).
+
+## Resultados
+
+Objetivo 90%, promedio de 25 particiones por peldaño. "No sé" es la fracción de casos donde
+el conjunto trae las dos etiquetas.
+
+| Peldaño | Modelo | Método | Cobertura | "No sé" | Decil superior |
+|---|---|---|---:|---:|---:|
+| al azar | Logística | solo el modelo | 0,691 | 0% | 0,733 |
+| al azar | Logística | conforme | **0,902** | 55,5% | 0,733 |
+| al azar | Logística | Mondrian | 0,903 | 61,1% | 0,733 |
+| al azar | Random Forest | solo el modelo | 0,821 | 0% | 0,966 |
+| al azar | Random Forest | conforme | **0,904** | 20,1% | 0,966 |
+| al azar | Random Forest | Mondrian | 0,901 | 22,3% | 0,966 |
+| por compuesto | Logística | conforme | 0,897 | 56,5% | 0,715 |
+| por compuesto | Random Forest | conforme | 0,885 | 27,3% | 0,951 |
+| por publicación | Logística | conforme | 0,877 | 54,7% | 0,696 |
+| por publicación | Random Forest | conforme | **0,838** | 31,7% | 0,883 |
+| por publicación | Random Forest | Mondrian | 0,859 | 38,8% | 0,883 |
+
+Los errores estándar van de 0,003 a 0,007. La tabla completa, con las 18 filas y los dos
+métodos restantes en cada peldaño, la imprime el script.
+
+### 1. Conforme cumple lo que promete, y los modelos solos no
+
+En el peldaño al azar, que es donde vale la intercambiabilidad, la cobertura da **0,902 y
+0,904** contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691 y 0,821**:
+la logística se equivoca tres veces más de lo que declara. No es un ajuste fino, es la
+diferencia entre una garantía y una esperanza.
+
+### 2. La validez es gratis, la eficiencia no
+
+Los dos modelos llegan a 0,90. La logística lo paga con **55% de "no sé"**; el Random Forest,
+con **20%**. Misma garantía, casi el triple de ambigüedad. Un modelo peor no pierde validez:
+paga su error en conjuntos más grandes. Es exactamente la separación que predice la teoría,
+medida.
+
+### 3. La escalera degrada la cobertura
+
+Random Forest con conforme: **0,904** al azar → **0,885** por compuesto → **0,838** por
+publicación. Esa última está **nueve errores estándar por debajo** del objetivo. No es ruido
+de partición: es la intercambiabilidad rompiéndose cuando el péptido viene de un laboratorio
+que el modelo no vio.
+
+### 4. En la punta del ranking, conforme no aporta nada
+
+La última columna es idéntica para los tres métodos del mismo modelo. No es un error: en el
+decil superior las probabilidades son tan extremas que **todos los conjuntos tienen una sola
+etiqueta**, así que conforme no cambia ninguna decisión. Y ahí la cobertura queda **por
+debajo del objetivo**: 0,883 para el Random Forest por publicación, y entre 0,696 y 0,733
+para la logística en los tres peldaños.
+
+**La hipótesis se confirma.** La garantía se cumple globalmente y no se cumple en el subgrupo
+que uno efectivamente mira. El instrumento correcto para esa pregunta es la *selección
+conforme* con control de FDR, que queda señalada en [`docs/teoria.pdf`](docs/teoria.pdf) como
+lo que haría falta.
 
 ## Para entender el método
 
@@ -139,7 +197,7 @@ de la cátedra y no nos corresponde redistribuirlos.
 - [x] Tema elegido y validado con mediciones preliminares
 - [x] Preparación de datos reproducible de punta a punta
 - [x] Prototipo en R: logística, Random Forest, conforme y Mondrian
-- [ ] Correr el prototipo sobre la versión binaria y actualizar los resultados
+- [x] Correr el prototipo sobre la versión binaria y actualizar los resultados
 - [ ] Notebook final comentado
 - [ ] Guion y grabación de los videos
 

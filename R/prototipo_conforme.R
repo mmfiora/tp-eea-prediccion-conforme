@@ -27,8 +27,9 @@ d$actividad <- factor(d$actividad, levels = c("activo", "inactivo"))
 # Descriptores fisicoquimicos: todo lo que no es identificador ni respuesta.
 desc <- setdiff(names(d), c("especie", "compuesto", "publicacion", "actividad"))
 
-# La especie entra como factor, las 151. Agruparlas en las 8 mas frecuentes mas
-# "otras" baja el AUC de 0.896 a 0.884: la cola larga aporta, asi que entra entera.
+# La especie entra como factor con los nueve niveles del panel. El CSV ya viene
+# recortado a esas nueve bacterias, que son contra las que se decide un candidato;
+# el recorte se hace en preparacion/exporta_csv.py y no aca.
 d$sp <- factor(d$especie)
 
 # Estandarizar los descriptores ayuda a que la logistica converja y no cambia el ajuste.

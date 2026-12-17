@@ -35,6 +35,23 @@ from src.features.engineering import add_features, peptide_groups
 
 SALIDA = AQUI.parent / "datos"
 
+# Las nueve bacterias de la Tabla 1 del manuscrito, que son el panel contra el
+# que se decide un candidato. Se escriben explicitamente y no se toman del
+# gram_map de config.yaml porque ese mapeo incluye ademas L. monocytogenes y
+# S. typhimurium, que no tienen columna propia en la tabla y aportan un punado
+# de filas. Es el mismo criterio que usan los scripts de analisis del paper.
+PANEL = [
+    "Staphylococcus aureus",
+    "Escherichia coli",
+    "Pseudomonas aeruginosa",
+    "Klebsiella pneumoniae",
+    "Staphylococcus epidermidis",
+    "Acinetobacter baumannii",
+    "Bacillus subtilis",
+    "Enterococcus faecalis",
+    "Enterococcus faecium",
+]
+
 # --- 1. leer la base ---------------------------------------------------------
 # config.yaml trae las reglas generales; config.local.yaml, la ruta de la base y
 # la lista de descriptores.
@@ -56,10 +73,18 @@ print(f"2. limpieza ...................... {len(limpio):>5} filas")
 feat = add_features(limpio, ph=cfg["analysis"]["ph"])
 print(f"3. descriptores calculados ....... {feat.shape[1]:>5} columnas")
 
-# --- 4. armar la tabla para R ------------------------------------------------
-# activity_label vale 1 si el MIC llega a 32 ug/mL. La limpieza ya saco las
-# indeterminadas (-1), asi que lo que queda esta decidido.
+# --- 4 y 5. recortar y armar la tabla para R ----------------------------------
+# Dos recortes. El primero, por etiqueta: activity_label vale 1 si el MIC llega a
+# 32 ug/mL, y la limpieza ya saco las indeterminadas (-1), asi que lo que queda
+# esta decidido. El segundo, por especie: solo las nueve bacterias del panel.
+# NO se filtra por largo del peptido. El paper ademas se queda con los de cuatro
+# aminoacidos o menos, porque son los que sintetiza; aca entran todos los largos,
+# que triplica las publicaciones disponibles y permite medir la escalera de
+# validacion, que es el objeto de este trabajo.
 d = feat[feat["activity_label"].isin([0, 1])].copy()
+print(f"4. etiqueta binaria .............. {len(d):>5} filas")
+d = d[d["species"].isin(PANEL)].copy()
+print(f"5. panel de {len(PANEL)} bacterias ........... {len(d):>5} filas")
 
 desc = [c for c in cfg["features"]["base"] if c in d.columns]
 out = d[desc].apply(pd.to_numeric, errors="coerce")
@@ -69,7 +94,7 @@ out["publicacion"] = d["references"].fillna("sin_ref").values
 out["actividad"] = np.where(d["activity_label"].values == 1, "activo", "inactivo")
 out = out[out[desc].notna().all(axis=1)].reset_index(drop=True)
 
-# --- 5. escribir -------------------------------------------------------------
+# --- 6. escribir -------------------------------------------------------------
 SALIDA.mkdir(exist_ok=True)
 out.to_csv(SALIDA / "peptidos_mic.csv", index=False)
 reporte.to_csv(SALIDA / "reporte_limpieza.csv", index=False)

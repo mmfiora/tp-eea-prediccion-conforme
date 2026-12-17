@@ -22,10 +22,13 @@ install.packages("ranger")
 ### 1. Arma la matriz de predictores
 
 Lee `datos/peptidos_mic.csv`, estandariza los 14 descriptores fisicoquímicos y convierte la
-especie en variables indicadoras. Quedan 22 columnas.
+especie en variables indicadoras. Quedan 22 columnas: los 14 descriptores más 8 indicadoras,
+una menos que las 9 bacterias porque la primera queda como nivel de referencia.
 
-La especie se agrupa: entran las 8 bacterias con más mediciones y el resto cae en "otras".
-Son 151 especies en total y la mayoría aporta un puñado de filas.
+Las 9 bacterias son el panel de la Tabla 1 del paper, y el recorte ya viene hecho en el CSV.
+Ninguna es rara: la más chica aporta decenas de mediciones y todas tienen casos activos e
+inactivos. Eso importa más de lo que parece, y la razón está en
+[`docs/teoria.pdf`](../docs/teoria.pdf).
 
 ### 2. Parte los datos en tres
 

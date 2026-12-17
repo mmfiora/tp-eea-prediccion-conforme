@@ -252,46 +252,59 @@ solo en el infinito. El estimador de máxima verosimilitud \textbf{no existe}. H
 cuasi-completa}, cuando ocurre en un subespacio, típicamente por una variable indicadora cuyo
 nivel tiene una sola clase observada.
 
-Esto no es hipotético en nuestro caso. El modelo incluye la especie bacteriana como factor
-con 151 niveles, expandida en 150 columnas indicadoras. Ajustando sobre las 4.888 filas:
+Esto no es hipotético en nuestro caso, y el modo en que se manifiesta justifica una de las
+decisiones de diseño del trabajo. El modelo incluye la especie bacteriana como factor. Si ese
+factor entra con los 151 niveles que trae la base cruda, 93 de ellos tienen una sola clase
+observada: son especies ensayadas una o dos veces, siempre con el mismo resultado. Cada uno
+de esos niveles separa perfectamente a sus propias filas y produce un coeficiente que diverge.
+Restringir el factor al panel de nueve bacterias ---el de la Tabla 1 del manuscrito, que es
+contra el que efectivamente se decide un candidato--- elimina el problema por completo:
 
 \begin{center}
-\begin{tabular}{lr}
+\begin{tabular}{lrr}
 \toprule
-\textbf{Medición} & \textbf{Valor} \\
+\textbf{Medición} & \textbf{151 niveles} & \textbf{9 niveles} \\
 \midrule
-Niveles del factor especie & 151 \\
-Especies con una sola fila & 46 \\
-Especies con una sola clase observada & 93 \\
-Filas que aportan esas 93 especies & 306 \\
+Filas disponibles & 4.888 & 3.185 \\
+Especies con una sola fila & 46 & 0 \\
+Especies con una sola clase observada & \textbf{93} & \textbf{0} \\
 \midrule
-Coeficientes estimados & 165 \\
-Coeficientes con $|\hat\beta_j| > 10$ & \textbf{93} \\
-Probabilidades ajustadas fuera de $[0{,}001,\ 0{,}999]$ & \textbf{306} \\
+Coeficientes estimados & 165 & 23 \\
+Coeficientes con $|\hat\beta_j| > 10$ & \textbf{93} & \textbf{0} \\
+Probabilidades ajustadas fuera de $[0{,}001,\ 0{,}999]$ & \textbf{306} & \textbf{0} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-La coincidencia de los números no es casual: las 93 especies con una sola clase observada
-producen exactamente 93 coeficientes divergentes y saturan exactamente las 306 filas
-correspondientes. El algoritmo no converge por gradiente nulo sino por límite de
-iteraciones, y los errores estándar de esos 93 coeficientes son enormes, de modo que
-\textbf{la inferencia de \eqref{eq:asintotica} no es aplicable a esos términos}: sus
-intervalos y sus valores $p$ carecen de sentido.
+En la columna de la izquierda la coincidencia de los números no es casual: las 93 especies
+con una sola clase observada producen exactamente 93 coeficientes divergentes y saturan
+exactamente las 306 filas que esas especies aportan. Los errores estándar de esos
+coeficientes son enormes, de modo que \textbf{la inferencia de \eqref{eq:asintotica} no es
+aplicable a esos términos}: sus intervalos y sus valores $p$ carecen de sentido.
 
-Conviene precisar qué se rompe y qué no. Se rompe la parte inferencial: no se puede afirmar
-nada sobre esos coeficientes. No se rompe la parte predictiva, por dos razones. Primero, los
-14 descriptores fisicoquímicos ---que son los que transfieren a péptidos nuevos--- no están
-separados. Segundo, lo que la predicción conforme necesita del modelo no es que sus
-parámetros estén bien estimados, sino solamente que sus puntajes sean intercambiables; un
-modelo mal estimado produce conjuntos grandes, no conjuntos inválidos. Esta es precisamente
-la propiedad que motiva el trabajo.
+En la columna de la derecha no queda rastro del fenómeno. Las nueve bacterias aportan entre
+114 y 688 filas cada una, todas con casos activos e inactivos; el ajuste converge en cuatro
+iteraciones, el mayor coeficiente en valor absoluto es $4{,}15$, el mayor error estándar es
+$1{,}30$ con mediana $0{,}158$, y ninguna probabilidad ajustada se pega a $0$ ni a $1$. El
+recorte del panel no es entonces solamente una decisión biológica: es también lo que vuelve
+bien planteada la inferencia del GLM.
 
-Si se quisiera recuperar la inferencia, las vías conocidas son la penalización de Firth
-\cite{firth1993} ---que corrige el sesgo de orden $O(n^{-1})$ y, como subproducto, garantiza
-estimaciones finitas---, una penalización ridge, agrupar los niveles poco frecuentes, o
-tratar la especie como efecto aleatorio en un modelo mixto. No las aplicamos porque usamos
-el modelo para ordenar candidatos, no para contrastar coeficientes.
+Conviene precisar, de todos modos, qué se habría roto y qué no, porque la respuesta ilumina
+la diferencia entre las dos herramientas. Se rompe la parte inferencial: no se puede afirmar
+nada sobre un coeficiente divergente. No se rompe la parte predictiva, por dos razones.
+Primero, los 14 descriptores fisicoquímicos ---que son los que transfieren a péptidos
+nuevos--- nunca estuvieron separados. Segundo, y más importante, lo que la predicción
+conforme necesita del modelo no es que sus parámetros estén bien estimados, sino solamente
+que sus puntajes sean intercambiables; un modelo mal estimado produce conjuntos grandes, no
+conjuntos inválidos. Esta es precisamente la propiedad que motiva el trabajo, y se verifica
+en los resultados: la logística, cuyo poder discriminante es muy inferior al del Random
+Forest, alcanza exactamente la misma cobertura y paga la diferencia en ambigüedad.
+
+Si en otro contexto se quisiera conservar los 151 niveles y recuperar la inferencia, las vías
+conocidas son la penalización de Firth \cite{firth1993} ---que corrige el sesgo de orden
+$O(n^{-1})$ y, como subproducto, garantiza estimaciones finitas---, una penalización ridge,
+agrupar los niveles poco frecuentes, o tratar la especie como efecto aleatorio en un modelo
+mixto.
 
 \section{Predicción conforme}
 
@@ -516,9 +529,11 @@ categoría recibe \emph{siempre} el conjunto completo. Para $\alpha = 0{,}10$ ha
 menos 9 puntos de calibración por categoría. Dicho de otro modo, con $n_k$ puntos la mínima
 tasa de error resoluble es $1/(n_k+1)$: no hay forma de pedir un 10 por ciento de error a una
 categoría que solo tiene 4 observaciones, porque su resolución más fina es del 20 por ciento.
-Esto se observó literalmente en nuestros datos: la categoría ``inactivo'' de
-\emph{E.\ faecium}, con apenas 4 casos de calibración, colapsa al conjunto completo para todo
-candidato.
+El trabajo usa $\kappa(x,y) = y$, con dos categorías y
+varios cientos de puntos de calibración en cada una, así que la restricción no aprieta. Sí
+aprieta cuando la taxonomía es más fina: en el cribado por especie del manuscrito, donde las
+categorías son especie por clase, la de ``inactivo'' contra \emph{E.\ faecium} queda con unos
+pocos casos de calibración y colapsa al conjunto completo para todo candidato.
 \end{observacion}
 
 \subsection{Conforme completo y conforme dividido}
