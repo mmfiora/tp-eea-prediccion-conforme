@@ -1,0 +1,23 @@
+# Material de la cátedra: es de ellos, no lo redistribuimos
+bibliografia/
+consigna/
+
+# Datos: el CSV está en la carpeta pero no se versiona hasta resolver dos cosas
+# (ver datos/README.md). Para publicarlo, borrar la línea de peptidos_mic.csv.
+datos/peptidos_mic.csv
+datos/resultados_R.rds
+
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+*_cache/
+*_files/
+*.html
+*.rds
+
+# Sistema
+Thumbs.db
+.DS_Store
