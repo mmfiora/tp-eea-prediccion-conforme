@@ -1,32 +1,18 @@
 # =============================================================================
-# ml_MIC — Local Configuration Template
+# Configuracion del paso de preparacion
 # =============================================================================
-# 1. Create a local junction/symlink named 'data' pointing to your Google Drive folder.
-#    Run this in your terminal (adjust the path to your Drive):
-#    Windows (cmd): mklink /J data "G:\My Drive\Doctorado\Automatizacion\auto_sqlite\data"
-#    Mac/Linux: ln -s "/Users/yourname/Google Drive/Doctorado/..." data
-# 2. Copy this file and rename it to: config.local.yaml
-# 3. Never commit config.local.yaml to git (it is gitignored)
+# No hay nada que configurar: la base sqlite esta en esta misma carpeta y
+# exporta_csv.py lee este archivo tal como viene.
 # =============================================================================
 
+
 database:
-  # Path to the sqlite file, relative to the project root.
-  # This requires the 'data' junction to be created as described in step 1.
-  #
-  # 2026-12-14: apunta a la base importada de DBAASP v4 (1.234 compuestos, 175
-  # publicaciones utilizables) en lugar de la v3 local (816 compuestos, 118
-  # publicaciones). La v3 corregida sigue en data/output_db/dbaasp.sqlite y los
-  # resultados calculados sobre ella estan archivados con el sufijo _ANTES_v4.
-  # Para volver atras alcanza con cambiar esta linea.
-  #
-  # La v4 se arma con:
-  #   python -I importar_dbaasp_v4.py --cartas <dir con cards/>
-  #   python create_view.py data/output_db/dbaasp_v4.sqlite
+  # Ruta al sqlite, relativa a esta carpeta.
+  # Es la base de DBAASP v4: 1.234 compuestos y 175 publicaciones utilizables.
   path: "dbaasp_v4.sqlite"
 
 paths:
-  # Path where results (figures + CSVs) will be saved.
-  # This requires the 'data' junction to be created as described in step 1.
+  # Carpeta donde exporta_csv.py deja sus salidas intermedias.
   results: "salida/"
 
 # =============================================================================
