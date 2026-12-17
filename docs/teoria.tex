@@ -1,0 +1,684 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{parskip}
+\usepackage{xcolor}
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}
+\newtheorem{proposicion}[teorema]{Proposición}
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}
+\newtheorem{observacion}{Observación}
+
+\renewcommand{\proofname}{Demostración}
+\DeclareMathOperator{\logit}{logit}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+
+\title{\bfseries Modelos lineales generalizados\\y predicción conforme\\[4pt]
+\large Marco teórico}
+\author{Trabajo final --- Enfoque Estadístico del Aprendizaje}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Este documento presenta las dos herramientas que compara el trabajo. La primera, el
+\textbf{modelo lineal generalizado}, es un modelo probabilístico: supone una forma para la
+distribución de la respuesta, se estima por máxima verosimilitud y su inferencia es
+asintótica. La segunda, la \textbf{predicción conforme}, no es un modelo sino un
+envoltorio: toma cualquier predictor ya ajustado y devuelve conjuntos con una garantía de
+cobertura que vale \emph{en muestra finita} y \emph{sin supuestos distribucionales}, a
+cambio de un único supuesto de intercambiabilidad. Se enuncian y demuestran los resultados
+centrales, se precisa la diferencia entre cobertura marginal y condicional ---incluido el
+resultado de imposibilidad que las separa--- y se señala dónde se rompen los supuestos en el
+problema concreto que estudiamos. Una versión sin formalismo de estas mismas ideas está en
+\texttt{explicacion.pdf}.
+\end{abstract}
+
+\section{Dos preguntas distintas}
+
+Dado un conjunto de entrenamiento $\{(X_i, Y_i)\}_{i=1}^{n}$ y un punto nuevo $X_{n+1}$,
+hay al menos dos preguntas que se pueden hacer.
+
+La primera es \emph{¿cuál es el mecanismo que genera $Y$ a partir de $X$?} Un GLM responde
+eso: propone una familia paramétrica, estima sus parámetros y permite contrastar hipótesis
+sobre ellos. El precio es que la respuesta solo es válida en la medida en que la familia
+propuesta contenga ---o aproxime bien--- a la verdadera.
+
+La segunda es \emph{¿qué valores de $Y$ son compatibles con $X_{n+1}$, con una tasa de error
+controlada?} La predicción conforme responde esa. No dice nada sobre el mecanismo. A cambio,
+su garantía no depende de haber acertado la familia paramétrica: vale aunque el modelo
+subyacente esté completamente mal especificado.
+
+Las dos preguntas son complementarias, y el trabajo las usa juntas: el GLM provee las
+probabilidades, la predicción conforme las convierte en conjuntos con garantía.
+
+\section{Modelos lineales generalizados}
+
+\subsection{La familia exponencial de dispersión}
+
+\begin{definicion}
+Una variable $Y$ pertenece a la \emph{familia exponencial de dispersión} si su densidad (o
+función de probabilidad) se puede escribir como
+\begin{equation}
+f(y; \theta, \phi) \;=\; \exp\!\left\{ \frac{y\,\theta - b(\theta)}{a(\phi)} + c(y,\phi) \right\},
+\label{eq:fed}
+\end{equation}
+donde $\theta$ es el \emph{parámetro natural} o canónico, $\phi$ el \emph{parámetro de
+dispersión}, y $a$, $b$, $c$ funciones conocidas con $b$ dos veces diferenciable.
+\end{definicion}
+
+La forma \eqref{eq:fed} no es una curiosidad notacional: de ella se deducen los dos primeros
+momentos sin integrar nada. Partiendo de las identidades de Bartlett
+$\E[\partial \ell / \partial \theta] = 0$ y
+$\E[\partial^2 \ell/\partial\theta^2] + \E[(\partial \ell/\partial\theta)^2] = 0$ aplicadas
+al logaritmo de \eqref{eq:fed}, se obtiene
+\begin{equation}
+\mu \;=\; \E[Y] \;=\; b'(\theta), \qquad
+\Var(Y) \;=\; a(\phi)\, b''(\theta) \;=\; a(\phi)\, V(\mu),
+\label{eq:momentos}
+\end{equation}
+donde $V(\mu) = b''\!\left(\theta(\mu)\right)$ se llama \emph{función de varianza}. La
+segunda igualdad de \eqref{eq:momentos} es el rasgo que distingue a estos modelos del modelo
+lineal clásico: \textbf{la varianza es función de la media}. No es un supuesto que uno elija,
+es una consecuencia de haber elegido la distribución.
+
+\subsection{Los tres componentes}
+
+Un GLM \cite{nelder1972} queda especificado por tres piezas:
+
+\begin{enumerate}
+\item \textbf{Componente aleatorio.} $Y_1,\dots,Y_n$ independientes, cada una de la familia
+\eqref{eq:fed} con el mismo $\phi$ y medias $\mu_i$.
+
+\item \textbf{Componente sistemático.} Un predictor lineal
+$\eta_i = x_i^{\top}\beta$, con $x_i \in \R^{p}$ y $\beta \in \R^{p}$.
+
+\item \textbf{Función de enlace.} Una función $g$ monótona y diferenciable que conecta ambos:
+\[
+g(\mu_i) \;=\; \eta_i \;=\; x_i^{\top}\beta .
+\]
+\end{enumerate}
+
+El enlace cumple dos propósitos. Uno es de rango: $\mu$ puede estar restringida
+---a $(0,1)$ para una proporción, a $(0,\infty)$ para un conteo--- mientras que
+$x^{\top}\beta$ recorre toda la recta. El enlace los pone de acuerdo. El otro es de escala:
+elegir $g$ es elegir \emph{en qué escala} los efectos de los predictores se suponen aditivos.
+
+El enlace que satisface $g(\mu) = \theta$ se llama \emph{canónico}. Su interés no es
+estético: con el enlace canónico $x^{\top}y$ es estadístico suficiente para $\beta$, y la
+información observada coincide con la esperada, lo que simplifica la estimación.
+
+\subsection{La regresión logística como caso particular}
+
+Sea $Y \in \{0,1\}$ con $\PP(Y=1) = \pi$. Entonces
+\[
+f(y;\pi) \;=\; \pi^{y}(1-\pi)^{1-y}
+\;=\; \exp\!\left\{ y \log\frac{\pi}{1-\pi} + \log(1-\pi) \right\},
+\]
+que es exactamente \eqref{eq:fed} con
+\[
+\theta \;=\; \log\frac{\pi}{1-\pi} \;=\; \logit(\pi), \qquad
+b(\theta) \;=\; \log\!\left(1+e^{\theta}\right), \qquad
+a(\phi) \;=\; 1 .
+\]
+Derivando, $b'(\theta) = e^{\theta}/(1+e^{\theta}) = \pi$, consistente con
+\eqref{eq:momentos}, y $b''(\theta) = \pi(1-\pi)$, de donde la función de varianza es
+$V(\mu) = \mu(1-\mu)$. Como $\theta = \logit(\pi)$, \textbf{el enlace canónico de la
+Bernoulli es el logit}, y el GLM resultante
+\begin{equation}
+\logit\!\left(\pi(x)\right) \;=\; x^{\top}\beta
+\qquad\Longleftrightarrow\qquad
+\pi(x) \;=\; \frac{1}{1+e^{-x^{\top}\beta}}
+\label{eq:logistica}
+\end{equation}
+es la \emph{regresión logística}. La función que aparece a la derecha es la logística o
+sigmoide, y es la inversa del enlace.
+
+\begin{observacion}
+El logit no es la única opción. El \emph{probit} $g = \Phi^{-1}$ y el \emph{complementario
+log-log} $g(\mu) = \log(-\log(1-\mu))$ también mapean $(0,1)$ a $\R$, pero no son canónicos.
+El cloglog es asimétrico y suele preferirse cuando los eventos son raros. En la práctica
+logit y probit dan ajustes casi indistinguibles; la diferencia está en la interpretación de
+los coeficientes.
+\end{observacion}
+
+\begin{observacion}[Por qué no mínimos cuadrados]
+Ajustar $Y \in \{0,1\}$ por mínimos cuadrados falla por tres razones simultáneas, todas
+visibles en \eqref{eq:momentos}: las predicciones no están acotadas a $[0,1]$; la varianza
+$\mu(1-\mu)$ no es constante, de modo que se viola la homocedasticidad y el estimador deja de
+ser eficiente; y los errores no pueden ser normales porque solo toman dos valores. El GLM no
+``arregla'' el modelo lineal, lo reemplaza por uno cuyos supuestos son los correctos para el
+tipo de respuesta.
+\end{observacion}
+
+\subsection{Estimación por máxima verosimilitud}
+
+Con $\pi_i = \pi(x_i)$ dado por \eqref{eq:logistica}, la log-verosimilitud es
+\begin{equation}
+\ell(\beta) \;=\; \sum_{i=1}^{n}\left[\, y_i\, x_i^{\top}\beta
+\;-\; \log\!\left(1+e^{x_i^{\top}\beta}\right) \right].
+\label{eq:loglik}
+\end{equation}
+Su gradiente ---la función \emph{score}--- y su hessiano son
+\begin{equation}
+U(\beta) \;=\; \frac{\partial \ell}{\partial \beta} \;=\; X^{\top}(y - \pi),
+\qquad
+H(\beta) \;=\; \frac{\partial^2 \ell}{\partial \beta\, \partial \beta^{\top}}
+\;=\; -\,X^{\top} W X,
+\label{eq:score}
+\end{equation}
+con $W = \operatorname{diag}\!\left(\pi_i(1-\pi_i)\right)$. Dos consecuencias:
+
+\textbf{(a) No hay solución cerrada.} La ecuación $X^{\top}(y-\pi) = 0$ es no lineal en
+$\beta$ porque $\pi$ depende de $\beta$ a través de la sigmoide. A diferencia del modelo
+lineal, no existe una fórmula tipo $(X^{\top}X)^{-1}X^{\top}y$.
+
+\textbf{(b) El problema es cóncavo.} Como $\pi_i(1-\pi_i) > 0$, la matriz $W$ es definida
+positiva, luego $H$ es definida negativa siempre que $X$ tenga rango completo. Por lo tanto
+$\ell$ es estrictamente cóncava y, \emph{si el máximo existe}, es único y cualquier
+algoritmo de ascenso lo encuentra. La salvedad en bastardilla no es menor y se trata en la
+sección \ref{sec:separacion}.
+
+El algoritmo estándar es \emph{Fisher scoring}, que para enlaces canónicos coincide con
+Newton-Raphson porque la información observada $-H$ no depende de $y$ y es igual a la
+esperada. Escribiendo la iteración se obtiene
+\begin{equation}
+\beta^{(t+1)} \;=\; \left(X^{\top} W^{(t)} X\right)^{-1} X^{\top} W^{(t)} z^{(t)},
+\qquad
+z^{(t)} \;=\; \eta^{(t)} + \left(W^{(t)}\right)^{-1}\!\left(y - \pi^{(t)}\right),
+\label{eq:irls}
+\end{equation}
+es decir, \textbf{mínimos cuadrados ponderados iterados} (IRLS): en cada paso se resuelve una
+regresión lineal ponderada sobre una respuesta de trabajo $z$. Esto explica por qué un GLM se
+ajusta tan rápido como una regresión lineal, salvo por el factor del número de iteraciones.
+
+\subsection{Inferencia}
+
+De la teoría asintótica de máxima verosimilitud, con $I(\beta) = X^{\top}WX$ la matriz de
+información de Fisher,
+\begin{equation}
+\hat\beta \;\xrightarrow{\;d\;}\; \mathcal{N}\!\left(\beta,\; I(\beta)^{-1}\right),
+\label{eq:asintotica}
+\end{equation}
+de donde salen los errores estándar y los contrastes de Wald que reporta cualquier software.
+
+Para comparar modelos encajados se usa la \emph{deviance}
+\[
+D \;=\; 2\left[\ell_{\text{sat}} - \ell(\hat\beta)\right],
+\]
+donde $\ell_{\text{sat}}$ es la log-verosimilitud del modelo saturado. Con datos binarios
+$0/1$ el modelo saturado ajusta perfecto y $\ell_{\text{sat}} = 0$, de modo que
+$D = -2\,\ell(\hat\beta)$. Si $M_0 \subset M_1$ difieren en $q$ parámetros, bajo $M_0$
+\[
+D_0 - D_1 \;\xrightarrow{\;d\;}\; \chi^2_{q},
+\]
+que es el test de razón de verosimilitudes.
+
+\subsection{Interpretación de los coeficientes}
+
+De \eqref{eq:logistica}, aumentar $x_j$ en una unidad manteniendo el resto fijo multiplica
+los \emph{odds} por $e^{\beta_j}$:
+\[
+\frac{\pi/(1-\pi)\big|_{x_j+1}}{\pi/(1-\pi)\big|_{x_j}} \;=\; e^{\beta_j}.
+\]
+Por eso $e^{\beta_j}$ se llama \emph{odds ratio}. Conviene subrayar que el efecto es
+aditivo en la escala del logit y multiplicativo en la de los odds, pero \textbf{no} es
+constante en la escala de la probabilidad: el mismo $\beta_j$ mueve mucho la probabilidad
+cerca de $\pi = 0{,}5$ y casi nada cerca de los extremos.
+
+\subsection{Cuando el máximo no existe: separación}
+\label{sec:separacion}
+
+La concavidad de \eqref{eq:loglik} garantiza unicidad, no existencia. Albert y Anderson
+\cite{albert1984} caracterizaron el problema: si existe un vector $v \neq 0$ tal que
+$x_i^{\top} v > 0$ para todas las observaciones con $y_i = 1$ y $x_i^{\top} v < 0$ para todas
+las que tienen $y_i = 0$ ---es decir, si las clases son \emph{linealmente separables}--- la
+verosimilitud crece monótonamente a lo largo de la dirección $v$ y su supremo se alcanza
+solo en el infinito. El estimador de máxima verosimilitud \textbf{no existe}. Hay dos formas:
+\emph{separación completa}, cuando ocurre con todas las observaciones, y \emph{separación
+cuasi-completa}, cuando ocurre en un subespacio, típicamente por una variable indicadora cuyo
+nivel tiene una sola clase observada.
+
+Esto no es hipotético en nuestro caso. El modelo incluye la especie bacteriana como factor
+con 151 niveles, expandida en 150 columnas indicadoras. Ajustando sobre las 4.888 filas:
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+\textbf{Medición} & \textbf{Valor} \\
+\midrule
+Niveles del factor especie & 151 \\
+Especies con una sola fila & 46 \\
+Especies con una sola clase observada & 93 \\
+Filas que aportan esas 93 especies & 306 \\
+\midrule
+Coeficientes estimados & 165 \\
+Coeficientes con $|\hat\beta_j| > 10$ & \textbf{93} \\
+Probabilidades ajustadas fuera de $[0{,}001,\ 0{,}999]$ & \textbf{306} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La coincidencia de los números no es casual: las 93 especies con una sola clase observada
+producen exactamente 93 coeficientes divergentes y saturan exactamente las 306 filas
+correspondientes. El algoritmo no converge por gradiente nulo sino por límite de
+iteraciones, y los errores estándar de esos 93 coeficientes son enormes, de modo que
+\textbf{la inferencia de \eqref{eq:asintotica} no es aplicable a esos términos}: sus
+intervalos y sus valores $p$ carecen de sentido.
+
+Conviene precisar qué se rompe y qué no. Se rompe la parte inferencial: no se puede afirmar
+nada sobre esos coeficientes. No se rompe la parte predictiva, por dos razones. Primero, los
+14 descriptores fisicoquímicos ---que son los que transfieren a péptidos nuevos--- no están
+separados. Segundo, lo que la predicción conforme necesita del modelo no es que sus
+parámetros estén bien estimados, sino solamente que sus puntajes sean intercambiables; un
+modelo mal estimado produce conjuntos grandes, no conjuntos inválidos. Esta es precisamente
+la propiedad que motiva el trabajo.
+
+Si se quisiera recuperar la inferencia, las vías conocidas son la penalización de Firth
+\cite{firth1993} ---que corrige el sesgo de orden $O(n^{-1})$ y, como subproducto, garantiza
+estimaciones finitas---, una penalización ridge, agrupar los niveles poco frecuentes, o
+tratar la especie como efecto aleatorio en un modelo mixto. No las aplicamos porque usamos
+el modelo para ordenar candidatos, no para contrastar coeficientes.
+
+\section{Predicción conforme}
+
+\subsection{El objetivo}
+
+En lugar de un valor puntual $\hat{y}(x)$, buscamos una función $C$ que a cada $x$ le asigne
+un \emph{conjunto} $C(x) \subseteq \mathcal{Y}$ tal que
+\begin{equation}
+\PP\!\left(Y_{n+1} \in C(X_{n+1})\right) \;\geq\; 1-\alpha
+\label{eq:objetivo}
+\end{equation}
+para un nivel $\alpha$ fijado de antemano. Dos propiedades se separan desde el principio:
+
+\begin{itemize}
+\item \textbf{Validez} (o cobertura): que valga \eqref{eq:objetivo}. Es lo que la teoría
+garantiza, y lo garantiza gratis.
+\item \textbf{Eficiencia}: que los conjuntos sean chicos. Esto \emph{no} está garantizado y
+depende enteramente de la calidad del modelo subyacente.
+\end{itemize}
+
+La distinción es la clave de todo el método. Siempre se puede alcanzar \eqref{eq:objetivo}
+devolviendo $C(x) = \mathcal{Y}$ para todo $x$; eso es válido y completamente inútil. Un buen
+modelo no mejora la validez ---que ya es exacta--- sino la eficiencia.
+
+\subsection{Intercambiabilidad}
+
+\begin{definicion}
+Las variables $Z_1,\dots,Z_m$ son \emph{intercambiables} si para toda permutación $\sigma$
+de $\{1,\dots,m\}$
+\[
+(Z_1,\dots,Z_m) \;\stackrel{d}{=}\; (Z_{\sigma(1)},\dots,Z_{\sigma(m)}).
+\]
+\end{definicion}
+
+Es decir: la distribución conjunta no distingue el orden. Variables i.i.d.\ son
+intercambiables, pero el recíproco es falso ---una muestra sin reposición de una urna finita
+es intercambiable y no independiente--- de modo que la intercambiabilidad es
+\emph{estrictamente más débil} que la hipótesis habitual. El teorema de de Finetti precisa la
+relación: una sucesión infinita intercambiable es una mezcla de sucesiones i.i.d.
+
+Este es el \textbf{único} supuesto de la predicción conforme. No se supone ninguna forma
+paramétrica, ni que el modelo esté bien especificado, ni nada sobre la distribución de
+$(X,Y)$.
+
+\subsection{Puntaje de disconformidad}
+
+Se elige una función $s : \mathcal{X} \times \mathcal{Y} \to \R$ donde $s(x,y)$ grande
+significa ``el par $(x,y)$ no encaja con lo que el modelo aprendió''. Para clasificación con
+un modelo que entrega probabilidades $\hat p(y \mid x)$, el puntaje natural es
+\begin{equation}
+s(x,y) \;=\; 1 - \hat p(y \mid x).
+\label{eq:score-def}
+\end{equation}
+
+Lo esencial es que $s$ quede \textbf{fijo antes} de mirar los datos de calibración, porque de
+eso depende que los puntajes hereden la intercambiabilidad de los datos. Por eso se entrena
+en una partición y se calibra en otra.
+
+\subsection{Conforme dividido}
+
+El procedimiento (\emph{split} o \emph{inductive conformal}, \cite{papadopoulos2002,
+lei2018}) es:
+
+\begin{enumerate}
+\item Partir los datos en $\mathcal{D}_{\text{tr}}$ y $\mathcal{D}_{\text{cal}}$, esta última
+con $n$ puntos.
+\item Ajustar el modelo sobre $\mathcal{D}_{\text{tr}}$ y fijar $s$ según
+\eqref{eq:score-def}.
+\item Calcular los puntajes de calibración $S_i = s(X_i, Y_i)$ para
+$i \in \mathcal{D}_{\text{cal}}$.
+\item Tomar como umbral el estadístico de orden
+\begin{equation}
+\hat q \;=\; S_{(k)}, \qquad k \;=\; \left\lceil (n+1)(1-\alpha) \right\rceil .
+\label{eq:cuantil}
+\end{equation}
+\item Para un punto nuevo, devolver
+\begin{equation}
+C(x) \;=\; \left\{\, y \in \mathcal{Y} \;:\; s(x,y) \leq \hat q \,\right\}
+\;=\; \left\{\, y \;:\; \hat p(y \mid x) \;\geq\; 1-\hat q \,\right\}.
+\label{eq:conjunto}
+\end{equation}
+\end{enumerate}
+
+La segunda igualdad de \eqref{eq:conjunto} sale de sustituir \eqref{eq:score-def}, y muestra
+que en la práctica el método se reduce a \textbf{un umbral sobre las probabilidades
+predichas, pero un umbral calculado y no elegido a mano}.
+
+\subsection{El teorema de cobertura}
+
+\begin{teorema}[Validez marginal]
+\label{th:cobertura}
+Sean $Z_i = (X_i,Y_i)$ para $i \in \mathcal{D}_{\emph{cal}} \cup \{n+1\}$ intercambiables, y
+sea $s$ una función fija, independiente de esos puntos. Con $\hat q$ dado por
+\eqref{eq:cuantil} y $C$ por \eqref{eq:conjunto},
+\[
+\PP\!\left(Y_{n+1} \in C(X_{n+1})\right) \;\geq\; 1-\alpha .
+\]
+\end{teorema}
+
+\begin{proof}
+Como $s$ es una función fija de variables intercambiables, los puntajes
+$S_1,\dots,S_n,S_{n+1}$ son intercambiables. Supongamos primero que son casi seguramente
+distintos.
+
+Sea $R$ el rango de $S_{n+1}$ entre los $n+1$ puntajes. La intercambiabilidad implica que
+$S_{n+1}$ tiene la misma probabilidad de ocupar cualquier posición, es decir que $R$ es
+uniforme:
+\[
+\PP(R = j) \;=\; \frac{1}{n+1}, \qquad j = 1,\dots,n+1 .
+\]
+
+Observemos ahora que los eventos $\{S_{n+1} \leq S_{(k)}\}$ y $\{R \leq k\}$ coinciden, donde
+$S_{(k)}$ es el $k$-ésimo menor de los puntajes \emph{de calibración}. En efecto, si
+$S_{n+1} \leq S_{(k)}$ entonces los puntajes estrictamente menores que $S_{n+1}$ están
+contenidos en $\{S_{(1)},\dots,S_{(k-1)}\}$, luego $R \leq k$; y recíprocamente. Por lo tanto
+\[
+\PP\!\left(S_{n+1} \leq \hat q\right) \;=\; \PP(R \leq k) \;=\; \frac{k}{n+1}
+\;=\; \frac{\left\lceil (n+1)(1-\alpha)\right\rceil}{n+1} \;\geq\; 1-\alpha,
+\]
+donde la última desigualdad vale porque $\lceil u \rceil \geq u$.
+
+Finalmente, por la definición \eqref{eq:conjunto},
+\[
+Y_{n+1} \in C(X_{n+1}) \iff s(X_{n+1}, Y_{n+1}) \leq \hat q \iff S_{n+1} \leq \hat q,
+\]
+lo que concluye la prueba. Si hay empates, la igualdad del rango uniforme se reemplaza por
+$\PP(R \leq k) \geq k/(n+1)$ y la desigualdad final se mantiene.
+\end{proof}
+
+Vale la pena detenerse en lo que la demostración \emph{no} usó: no se usó la forma de la
+distribución de $(X,Y)$, no se usó que el modelo estuviera bien especificado, no se usó
+nada sobre $\hat p$ más allá de que sea una función fija. Esa es la razón por la que la
+garantía es \emph{libre de distribución}. Y el argumento es combinatorio, no asintótico: vale
+para $n = 20$ igual que para $n = 10^6$.
+
+\subsection{La cota superior}
+
+El teorema \ref{th:cobertura} da una desigualdad. Es natural preguntar cuánto sobra.
+
+\begin{proposicion}
+Si los puntajes son casi seguramente distintos, entonces
+\[
+1-\alpha \;\leq\; \PP\!\left(Y_{n+1} \in C(X_{n+1})\right) \;<\; 1-\alpha + \frac{1}{n+1}.
+\]
+\end{proposicion}
+
+\begin{proof}
+De la demostración anterior, la cobertura es exactamente $k/(n+1)$ con
+$k = \lceil (n+1)(1-\alpha)\rceil$. Como $\lceil u \rceil < u + 1$, se tiene
+$k < (n+1)(1-\alpha) + 1$, y dividiendo por $n+1$ se obtiene la cota.
+\end{proof}
+
+El método es entonces casi exacto, no conservador. Con $n = 1.000$ y $\alpha = 0{,}10$, la
+cobertura queda entre $0{,}900$ y $0{,}901$.
+
+\begin{observacion}
+La probabilidad del teorema \ref{th:cobertura} es marginal también respecto del sorteo del
+conjunto de calibración. Para una calibración \emph{fija}, la cobertura es una variable
+aleatoria que fluctúa alrededor de $1-\alpha$; su distribución es Beta, y la dispersión es del
+orden de $n^{-1/2}$. Por eso en el trabajo se repite el experimento sobre 25 particiones y se
+reportan promedios con su error estándar: una sola partición no permite distinguir un
+problema real del ruido de calibración.
+\end{observacion}
+
+\subsection{Cobertura marginal y cobertura condicional}
+
+La garantía \eqref{eq:objetivo} es un promedio sobre $X$. Es compatible, por ejemplo, con
+cubrir el 99 por ciento de los casos en una región del espacio y el 50 por ciento en otra.
+Lo que a menudo se querría es
+\begin{equation}
+\PP\!\left(Y \in C(X) \;\middle|\; X = x\right) \;\geq\; 1-\alpha
+\qquad \text{para casi todo } x,
+\label{eq:condicional}
+\end{equation}
+llamada \emph{cobertura condicional}. El siguiente resultado dice que esto no se consigue sin
+pagar nada.
+
+\begin{teorema}[Imposibilidad, \cite{vovk2012, leiwasserman2014, barber2021}]
+Si $X$ tiene distribución no atómica y se exige \eqref{eq:condicional} para toda
+distribución conjunta de $(X,Y)$, entonces cualquier procedimiento con esa propiedad produce,
+con probabilidad uno, conjuntos no informativos: de longitud esperada infinita en regresión,
+y esencialmente iguales a $\mathcal{Y}$ en clasificación.
+\end{teorema}
+
+La intuición es que \eqref{eq:condicional} en un punto $x$ exigiría, sin supuestos de
+suavidad, información sobre un evento de probabilidad nula; ninguna muestra finita la tiene.
+La consecuencia práctica es que hay que elegir: o se agregan supuestos, o se debilita la
+exigencia a una partición finita del espacio. La segunda opción es el conforme Mondrian.
+
+\subsection{Conforme Mondrian}
+
+Se fija una \emph{taxonomía} $\kappa : \mathcal{X} \times \mathcal{Y} \to \{1,\dots,K\}$, es
+decir una partición finita y medible, y se calibra por separado dentro de cada categoría. Si
+$\mathcal{D}_{\text{cal}}^{(k)}$ son los puntos de calibración de la categoría $k$, con
+$n_k$ elementos, se toma
+\[
+\hat q_k \;=\; S_{(k_\star)} \ \text{ sobre } \mathcal{D}_{\text{cal}}^{(k)},
+\qquad k_\star = \left\lceil (n_k+1)(1-\alpha)\right\rceil ,
+\]
+y el conjunto usa el umbral de la categoría correspondiente. Repitiendo la demostración del
+teorema \ref{th:cobertura} dentro de cada categoría se obtiene
+\begin{equation}
+\PP\!\left(Y \in C(X) \;\middle|\; \kappa(X,Y) = k\right) \;\geq\; 1-\alpha,
+\qquad k = 1,\dots,K.
+\label{eq:mondrian}
+\end{equation}
+
+El caso $\kappa(x,y) = y$ se llama \emph{conforme condicional por clase}, y es el que usa el
+trabajo: garantiza la cobertura \emph{dentro de cada clase}, lo que importa cuando las clases
+están desbalanceadas. Un modelo puede cubrir el 90 por ciento global a costa de cubrir el 97
+por ciento de la clase mayoritaria y el 70 de la minoritaria; \eqref{eq:mondrian} lo impide.
+
+\begin{observacion}[El precio: granularidad mínima]
+\label{obs:granularidad}
+La definición de $k_\star$ exige $k_\star \leq n_k$ para que el estadístico de orden exista.
+Como $k_\star = \lceil (n_k+1)(1-\alpha) \rceil$, esto equivale a
+\[
+n_k \;\geq\; \frac{1}{\alpha} - 1 .
+\]
+Si la categoría tiene menos puntos, el cuantil se define por convención como $+\infty$ y la
+categoría recibe \emph{siempre} el conjunto completo. Para $\alpha = 0{,}10$ hacen falta al
+menos 9 puntos de calibración por categoría. Dicho de otro modo, con $n_k$ puntos la mínima
+tasa de error resoluble es $1/(n_k+1)$: no hay forma de pedir un 10 por ciento de error a una
+categoría que solo tiene 4 observaciones, porque su resolución más fina es del 20 por ciento.
+Esto se observó literalmente en nuestros datos: la categoría ``inactivo'' de
+\emph{E.\ faecium}, con apenas 4 casos de calibración, colapsa al conjunto completo para todo
+candidato.
+\end{observacion}
+
+\subsection{Conforme completo y conforme dividido}
+
+La versión original (\emph{full conformal}) no parte los datos: para cada candidato
+$y \in \mathcal{Y}$ se reajusta el modelo incluyendo el par hipotético $(x,y)$ y se calcula el
+rango de su puntaje entre los de todos los datos; se acepta $y$ si ese rango no es extremo. La
+garantía es la misma y no se pierde ningún dato, pero el costo es de
+$|\mathcal{Y}|$ reajustes por punto a predecir, lo que lo vuelve impracticable salvo en casos
+con solución analítica.
+
+El conforme dividido cambia ese costo por un costo estadístico: un solo ajuste, a cambio de
+reservar datos para calibrar. Es la variante que usamos, y la que domina en la práctica.
+
+\section{Cómo se articulan las dos piezas}
+
+El GLM provee $\hat p(y \mid x)$; la predicción conforme la convierte en un conjunto con
+garantía. La relación tiene tres consecuencias que conviene enunciar explícitamente.
+
+\textbf{Primera: la garantía no premia al buen modelo, lo revela.} Por el teorema
+\ref{th:cobertura}, la cobertura es la misma con una logística separada, con un Random Forest
+afinado o con un modelo que ignore por completo las covariables. Lo que cambia es el
+\emph{tamaño} de los conjuntos. Un mal modelo no pierde validez: paga su error en
+ambigüedad. Esta es la razón por la que el tamaño medio de los conjuntos, y no la cobertura,
+es la métrica que discrimina entre modelos.
+
+\textbf{Segunda: en el caso binario con un único umbral, los conjuntos degenerados se
+excluyen mutuamente.} Sea $t = 1-\hat q$ el umbral de \eqref{eq:conjunto} y escribamos
+$p = \hat p(\text{activo} \mid x)$, de modo que $\hat p(\text{inactivo} \mid x) = 1-p$.
+Entonces
+\[
+C(x) = \{\text{activo},\text{inactivo}\} \iff t \leq p \leq 1-t,
+\qquad
+C(x) = \varnothing \iff 1-t < p < t .
+\]
+La primera condición es satisfacible solo si $t \leq 1/2$ y la segunda solo si $t > 1/2$. Por
+lo tanto \textbf{un mismo calibrado produce ambigüedad o vacío, nunca ambas cosas}. Es un
+hecho exacto, no una tendencia empírica, y es específico del caso binario con umbral único:
+el conforme Mondrian usa dos umbrales $t_{\text{activo}}$ y $t_{\text{inactivo}}$ y ahí sí
+ambos fenómenos pueden coexistir.
+
+\textbf{Tercera: el conjunto vacío y el conjunto completo significan cosas distintas.} El
+conjunto completo dice ``ninguna etiqueta es suficientemente improbable como para
+descartarla'', es decir ambigüedad. El vacío dice ``ninguna etiqueta es suficientemente
+probable como para aceptarla'', es decir que el punto no se parece a nada de lo que el modelo
+vio: es una señal de dominio de aplicabilidad.
+
+\section{Dónde se rompe la intercambiabilidad en este problema}
+
+El teorema \ref{th:cobertura} descansa sobre un solo supuesto, así que la pregunta empírica
+pertinente es si ese supuesto se sostiene. En nuestro problema se rompe de dos maneras
+distintas, y conviene no confundirlas.
+
+\subsection{Por estructura de agrupamiento}
+
+Las filas no son intercambiables entre sí. Un mismo compuesto aparece medido contra varias
+especies, y una misma publicación aporta decenas de filas con el mismo protocolo
+experimental, el mismo laboratorio y los mismos sesgos de medición. Si la calibración y la
+evaluación comparten compuestos o comparten publicaciones, los puntajes de calibración son
+optimistas: el modelo ya vio ese compuesto, aunque haya sido contra otra bacteria.
+
+Formalmente, lo que se pide es intercambiabilidad entre el punto nuevo y los de calibración.
+Si el punto nuevo proviene de una publicación \emph{no vista}, esa condición falla, y la
+cobertura nominal deja de estar garantizada. De ahí la \emph{escalera de validación} del
+trabajo, que mide la degradación partiendo al azar, por compuesto y por publicación. La
+escalera no arregla el problema: lo cuantifica, que es lo máximo que se puede hacer sin
+supuestos adicionales. El tratamiento formal del caso con corrimiento conocido requiere
+ponderar los puntajes por el cociente de verosimilitudes, lo que excede este trabajo.
+
+\subsection{Por selección}
+
+La segunda ruptura es más sutil y más grave para el uso real. El objetivo práctico no es
+predecir un péptido cualquiera sino los \emph{mejores del ranking}. Pero un candidato del
+decil superior no fue muestreado al azar: fue elegido \emph{porque} su puntaje era extremo.
+Condicionar por ese evento destruye la intercambiabilidad con los puntos de calibración, y la
+garantía \eqref{eq:objetivo} no se transfiere al subconjunto seleccionado. El fenómeno se
+conoce como \emph{maldición del ganador}: el extremo de un ranking concentra a los
+candidatos que, además de ser buenos, tuvieron ruido favorable.
+
+El instrumento correcto para esa pregunta no es el conforme de cobertura sino la
+\emph{selección conforme} \cite{jin2023}, que construye valores $p$ conformes y controla la
+tasa de falsos descubrimientos sobre el conjunto seleccionado. Lo señalamos porque delimita
+honestamente el alcance de lo que medimos: nuestros resultados hablan de cobertura sobre la
+población, no sobre la punta del ranking.
+
+\begin{thebibliography}{99}
+
+\bibitem{albert1984}
+Albert, A.\ y Anderson, J.~A. (1984).
+On the existence of maximum likelihood estimates in logistic regression models.
+\emph{Biometrika} \textbf{71}(1), 1--10.
+
+\bibitem{angelopoulos2023}
+Angelopoulos, A.~N.\ y Bates, S. (2023).
+Conformal prediction: a gentle introduction.
+\emph{Foundations and Trends in Machine Learning} \textbf{16}(4), 494--591.
+
+\bibitem{barber2021}
+Foygel Barber, R., Candès, E.~J., Ramdas, A.\ y Tibshirani, R.~J. (2021).
+The limits of distribution-free conditional predictive inference.
+\emph{Information and Inference} \textbf{10}(2), 455--482.
+
+\bibitem{firth1993}
+Firth, D. (1993).
+Bias reduction of maximum likelihood estimates.
+\emph{Biometrika} \textbf{80}(1), 27--38.
+
+\bibitem{jin2023}
+Jin, Y.\ y Candès, E.~J. (2023).
+Selection by prediction with conformal $p$-values.
+\emph{Journal of Machine Learning Research} \textbf{24}(244), 1--41.
+
+\bibitem{lei2018}
+Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R.~J.\ y Wasserman, L. (2018).
+Distribution-free predictive inference for regression.
+\emph{Journal of the American Statistical Association} \textbf{113}(523), 1094--1111.
+
+\bibitem{leiwasserman2014}
+Lei, J.\ y Wasserman, L. (2014).
+Distribution-free prediction bands for non-parametric regression.
+\emph{Journal of the Royal Statistical Society B} \textbf{76}(1), 71--96.
+
+\bibitem{mccullagh1989}
+McCullagh, P.\ y Nelder, J.~A. (1989).
+\emph{Generalized Linear Models}, segunda edición. Chapman \& Hall, Londres.
+
+\bibitem{nelder1972}
+Nelder, J.~A.\ y Wedderburn, R.~W.~M. (1972).
+Generalized linear models.
+\emph{Journal of the Royal Statistical Society A} \textbf{135}(3), 370--384.
+
+\bibitem{papadopoulos2002}
+Papadopoulos, H., Proedrou, K., Vovk, V.\ y Gammerman, A. (2002).
+Inductive confidence machines for regression.
+\emph{ECML 2002}, LNCS \textbf{2430}, 345--356.
+
+\bibitem{romano2020}
+Romano, Y., Sesia, M.\ y Candès, E.~J. (2020).
+Classification with valid and adaptive coverage.
+\emph{Advances in Neural Information Processing Systems} \textbf{33}.
+
+\bibitem{sadinle2019}
+Sadinle, M., Lei, J.\ y Wasserman, L. (2019).
+Least ambiguous set-valued classifiers with bounded error levels.
+\emph{Journal of the American Statistical Association} \textbf{114}(525), 223--234.
+
+\bibitem{vovk2012}
+Vovk, V. (2012).
+Conditional validity of inductive conformal predictors.
+\emph{Asian Conference on Machine Learning}, PMLR \textbf{25}, 475--490.
+
+\bibitem{vovk2005}
+Vovk, V., Gammerman, A.\ y Shafer, G. (2005).
+\emph{Algorithmic Learning in a Random World}. Springer, Nueva York.
+
+\bibitem{vovk2003}
+Vovk, V., Lindsay, D., Nouretdinov, I.\ y Gammerman, A. (2003).
+Mondrian confidence machine.
+Technical report, Royal Holloway, University of London.
+
+\end{thebibliography}
+
+\end{document}

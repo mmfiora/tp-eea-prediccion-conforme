@@ -102,12 +102,25 @@ source("R/prototipo_conforme.R")
 
 Qué hace el análisis paso por paso, en [`R/README.md`](R/README.md).
 
+## Para entender el método
+
+Dos documentos, según cuánto formalismo quieras:
+
+| Documento | Para qué sirve |
+|---|---|
+| [`docs/explicacion.pdf`](docs/explicacion.pdf) | Las dos ideas contadas sin fórmulas, con un ejemplo numérico de diez péptidos. Cuatro páginas. Es por donde empezar. |
+| [`docs/teoria.pdf`](docs/teoria.pdf) | El marco teórico: familia exponencial, enlace canónico, IRLS, el teorema de cobertura con su demostración, el resultado de imposibilidad para la cobertura condicional y el conforme Mondrian. Diez páginas, con bibliografía. |
+
+Los dos `.tex` están al lado por si hay que corregir algo. Se recompilan con
+`pdflatex <archivo>.tex`.
+
 ## Estructura
 
 ```
 preparacion/   la base cruda y el código que la limpia (Python)
 datos/         la tabla limpia y el reporte de la limpieza
 R/             el análisis (R)
+docs/          la explicación simple y el marco teórico (PDF + fuente LaTeX)
 ```
 
 `bibliografia/` y `consigna/` existen en la copia local pero no se versionan: son materiales
