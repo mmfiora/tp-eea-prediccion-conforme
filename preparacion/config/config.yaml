@@ -1,0 +1,128 @@
+# =============================================================================
+# ml_MIC — Base Configuration
+# =============================================================================
+# DO NOT put absolute paths here. Set paths in config/config.local.yaml
+# which is gitignored and machine-specific.
+
+database:
+  path: null          # Set in config.local.yaml
+  view: "ml_training_view"
+
+paths:
+  results: null       # Set in config.local.yaml (e.g. a Google Drive folder)
+
+# -----------------------------------------------------------------------------
+# Data Cleaning
+# -----------------------------------------------------------------------------
+cleaning:
+  # IQR multiplier for outlier detection (1.5 = standard, 3.0 = conservative)
+  iqr_factor: 1.5
+  # Columns used for outlier detection
+  outlier_columns:
+    - peptide_head_length
+    - molecular_weight
+  # Columns that uniquely identify a peptide-species pair (used for deduplication)
+  duplicate_subset:
+    - sequence
+    - species
+    - long_tail
+    - n_terminus
+    - c_terminus
+  # Rows are DROPPED if these columns are null (cannot compute features without them)
+  critical_columns: []
+  # Rows are IMPUTED (median) if these columns are null
+  impute_columns:
+    - molecular_weight
+
+# -----------------------------------------------------------------------------
+# Analysis Settings
+# -----------------------------------------------------------------------------
+analysis:
+  # Number of top species to include in per-species and global analyses
+  top_n_species: 6
+  # Minimum number of samples required to train a model for a species
+  min_samples: 10
+  # Fraction of data held out for testing
+  test_size: 0.20
+  # Random seed for reproducibility across all operations
+  random_seed: 42
+  # pH for LogD and charge calculations
+  ph: 7.4
+
+# -----------------------------------------------------------------------------
+# Random Forest Hyperparameters
+# -----------------------------------------------------------------------------
+model:
+  # Used directly by the un-tuned repeated-split control analyses
+  # (analysis/morphology_unified_model.py); the main models below tune
+  # this via grid search instead (see cv_folds / param_grid).
+  n_estimators: 100
+  random_state: 42
+  # Number of repeats for permutation importance
+  n_permutation_repeats: 10
+  # Stratified CV folds used by train_pipeline()'s grid search
+  cv_folds: 5
+  # param_grid: null uses DEFAULT_PARAM_GRID in src/models/trainer.py
+
+# -----------------------------------------------------------------------------
+# Gram Status Mapping
+# -----------------------------------------------------------------------------
+gram_map:
+  Staphylococcus aureus: Gram-positive
+  Staphylococcus epidermidis: Gram-positive
+  Enterococcus faecalis: Gram-positive
+  Enterococcus faecium: Gram-positive
+  Bacillus subtilis: Gram-positive
+  Listeria monocytogenes: Gram-positive
+  Escherichia coli: Gram-negative
+  Pseudomonas aeruginosa: Gram-negative
+  Klebsiella pneumoniae: Gram-negative
+  Acinetobacter baumannii: Gram-negative
+  Salmonella typhimurium: Gram-negative
+
+# -----------------------------------------------------------------------------
+# Morphology (curvature minimization results)
+# -----------------------------------------------------------------------------
+morphology:
+  # CSV with one row per Z-encoded peptide (full_code) and its curv_min code.
+  # Relative to the 'data' junction, so it is the same path on every machine.
+  labels_path: "data/output_db/morphology_labels.csv"
+
+# -----------------------------------------------------------------------------
+# Features Used for Model Training
+# -----------------------------------------------------------------------------
+features:
+  # Statistical model: 9 descriptors selected from PHYSCHEM_POOL (80) with four anchored
+  # (tail length, molecular weight, LogP, positive charge): iterative VIF (< 5) and
+  # |r| > 0.3 pruning on the rest, on structures rebuilt from the sequence; see
+  # analysis/feature_selection_physchem.py.
+  base:
+    - long_tail_numeric
+    - molecular_weight
+    - calculated_logp
+    - positive_charge_calculated
+    - hyd_manavalan
+    - hydrophobic_moment
+    - isoelectric_point
+    - fraction_pro
+    - fraction_small
+
+  # Chemical model: raw, directly measurable quantities.
+  # Kept in sync with CHEMICAL_MODEL_FEATURES in analysis/chemical_model_analysis.py.
+  # positive_charge_calculated replaced number_of_positive_charges (26/09/2026): the
+  # count treated histidine like lysine although it carries ~0.04 at pH 7.4, so the
+  # descriptor is now the positive charge each basic group actually has at the pH.
+  # Same discrimination in the validation ladder (AUC +0.003 to +0.007) at a small
+  # cost in top-quarter enrichment (66.1% -> 61.4%).
+  # Eight descriptors chosen for being directly measurable and interpretable; the
+  # isoelectric point and the Trp and Arg fractions were added to the earlier five
+  # (29/10/2026).
+  chemical:
+    - molecular_weight
+    - long_tail_numeric
+    - positive_charge_calculated
+    - calculated_logp
+    - hydrophobic_moment
+    - isoelectric_point
+    - fraction_trp
+    - fraction_arg

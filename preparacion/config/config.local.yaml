@@ -1,0 +1,107 @@
+# =============================================================================
+# ml_MIC — Local Configuration Template
+# =============================================================================
+# 1. Create a local junction/symlink named 'data' pointing to your Google Drive folder.
+#    Run this in your terminal (adjust the path to your Drive):
+#    Windows (cmd): mklink /J data "G:\My Drive\Doctorado\Automatizacion\auto_sqlite\data"
+#    Mac/Linux: ln -s "/Users/yourname/Google Drive/Doctorado/..." data
+# 2. Copy this file and rename it to: config.local.yaml
+# 3. Never commit config.local.yaml to git (it is gitignored)
+# =============================================================================
+
+database:
+  # Path to the sqlite file, relative to the project root.
+  # This requires the 'data' junction to be created as described in step 1.
+  #
+  # 2026-12-14: apunta a la base importada de DBAASP v4 (1.234 compuestos, 175
+  # publicaciones utilizables) en lugar de la v3 local (816 compuestos, 118
+  # publicaciones). La v3 corregida sigue en data/output_db/dbaasp.sqlite y los
+  # resultados calculados sobre ella estan archivados con el sufijo _ANTES_v4.
+  # Para volver atras alcanza con cambiar esta linea.
+  #
+  # La v4 se arma con:
+  #   python -I importar_dbaasp_v4.py --cartas <dir con cards/>
+  #   python create_view.py data/output_db/dbaasp_v4.sqlite
+  path: "dbaasp_v4.sqlite"
+
+paths:
+  # Path where results (figures + CSVs) will be saved.
+  # This requires the 'data' junction to be created as described in step 1.
+  results: "salida/"
+
+# =============================================================================
+# Descriptor sets of the manuscript, appended from features_paper.example.yaml
+# as that file instructs. Lists replace the ones in config/config.yaml.
+# =============================================================================
+features:
+  # 2026-12-14: se agrega calculated_logd (LogD a pH 7.4) a los dos conjuntos.
+  # No es un descriptor nuevo sino LogP corregido por el estado de ionizacion,
+  # que es la forma que corresponde a moleculas con grupos ionizables: estos
+  # peptidos llevan dos o tres cargas positivas a pH fisiologico. Entra al
+  # conjunto quimico por el mismo argumento de literatura que sostiene a LogP,
+  # y el estadistico lo hereda porque se define como el quimico mas ocho del
+  # pool. Se AGREGA y no reemplaza: LogP y LogD correlacionan 0.805, no 1, y la
+  # distancia entre ambos es lo que le cuesta a la molecula su propia carga.
+  # Medido en el peldano por estudio, sin ajuste de hiperparametros:
+  #   quimico  LogP 0.7985 | LogD 0.7935 | los dos 0.8042
+  #   estadistico LogP 0.7944 | LogD 0.7940 | los dos 0.7961
+  # Statistical set: the six chemical descriptors plus eight more from the pool.
+  base:
+    - molecular_weight
+    - long_tail_numeric
+    - positive_charge_calculated
+    - calculated_logp
+    - calculated_logd
+    - hydrophobic_moment
+    - boman_index
+    - aliphatic_index
+    - aromaticity
+    - fraction_anionic
+    - fraction_gly
+    - c_term_amidated
+    - fraction_cationic
+    - fraction_polar_uncharged
+  # Chemical set.
+  chemical:
+    - molecular_weight
+    - long_tail_numeric
+    - positive_charge_calculated
+    - calculated_logp
+    - calculated_logd
+    - hydrophobic_moment
+
+# =============================================================================
+# 2026-12-14: identidad de una medicion y resolucion de contradicciones
+# =============================================================================
+# La unidad de modelado es compuesto + especie, no compuesto + cepa. Es la
+# unidad de la decision: el cribado rankea candidatos contra un organismo, no
+# contra una cepa concreta. Poner la cepa en la clave multiplica las filas de un
+# mismo compuesto (el maximo pasaba de 10 a 25) y las trata como observaciones
+# independientes cuando no lo son. Por eso la clave NO lleva la cepa.
+#
+# La cepa si se usa para resolver las contradicciones, que es otra cosa. Medido
+# sobre la v4: de 1.174 claves repetidas, 224 tenian etiquetas que se
+# contradecian, y el 62% de esas ponia cepas distintas a los dos lados --
+# E. coli ATCC 25922 contra el mutante de permeabilidad MC4100 NR698, por
+# ejemplo. Eso no es un desacuerdo, es biologia que la clave borraba.
+#
+# De ahi la regla "by_strain", de dos niveles:
+#   1. etiqueta por cepa, conservadora adentro de la cepa (si dos mediciones de
+#      la misma cepa se contradicen, inactiva);
+#   2. activa contra la especie si alguna cepa fue inhibida, que es lo que
+#      quiere decir "activo contra E. coli" en la literatura.
+#
+# Antes esto se resolvia con keep="first", o sea por el orden en que el sqlite
+# devuelve las filas. Las alternativas ("conservative", "optimistic", "first",
+# "drop") quedan implementadas para medir cuanto depende el resultado de esta
+# eleccion; ver analysis/duplicate_label_sensitivity.py. La optimista es la que
+# da el AUC mas alto, razon de mas para elegir por el costo de los errores y no
+# por el numero.
+cleaning:
+  duplicate_subset:
+    - sequence
+    - species
+    - long_tail
+    - n_terminus
+    - c_terminus
+  duplicate_conflict_rule: by_strain

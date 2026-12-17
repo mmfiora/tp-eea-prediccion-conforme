@@ -1,0 +1,191 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{parskip}
+\usepackage{xcolor}
+
+\definecolor{gris}{gray}{0.35}
+\newcommand{\idea}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\bfseries Regresión logística y predicción conforme\\[2pt]
+\large explicadas sin vueltas}
+\author{Trabajo final --- Enfoque Estadístico del Aprendizaje}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{El problema}
+
+Tenemos péptidos y queremos saber si matan a una bacteria. Entrenamos un modelo, le damos
+un péptido nuevo y nos devuelve un número: \textbf{0,73}.
+
+¿Y ahora qué? Nosotros no necesitamos un número, necesitamos una decisión: \emph{¿lo
+sintetizamos o no?} Y sintetizar un péptido son semanas de laboratorio.
+
+Este documento explica las dos piezas del trabajo. La primera, la \textbf{regresión
+logística}, es la que produce ese 0,73. La segunda, la \textbf{predicción conforme}, es la
+que le pone un margen de error verificado.
+
+\section{Regresión logística}
+
+Es el modelo lineal generalizado con respuesta binaria. Dicho simple: una regresión lineal
+adaptada para predecir sí o no en lugar de un número.
+
+\idea{Por qué no alcanza con una regresión lineal}
+
+Si ajustáramos una recta, nos devolvería cualquier valor: $-0{,}4$ o $1{,}8$. Y nosotros
+queremos una \emph{probabilidad}, que tiene que quedar entre 0 y 1.
+
+La solución es ajustar la recta y después pasarla por una función que aplaste el resultado
+dentro de ese rango:
+
+\[
+p = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_1 + \dots + \beta_k x_k)}}
+\]
+
+Adentro del paréntesis está la recta de siempre: cada descriptor del péptido ---largo de la
+cola, carga, hidrofobicidad--- multiplicado por su coeficiente. La envoltura es la que
+garantiza que el resultado caiga entre 0 y 1.
+
+\idea{Qué significan los coeficientes}
+
+Cada $\beta$ dice cuánto empuja ese descriptor hacia ``activo''. Si el coeficiente del largo
+de la cola es positivo, colas más largas hacen subir la probabilidad. Esa lectura directa es
+la ventaja del modelo: se puede explicar qué aprendió.
+
+\idea{Qué devuelve}
+
+Un número entre 0 y 1 para cada péptido. En nuestros datos la logística ordena bien ---el
+área bajo la curva ROC es 0,75--- pero cuando cortamos en 0,5 para decidir, acierta
+aproximadamente 7 de cada 10 veces.
+
+\textbf{Y ahí está el problema que motiva todo lo demás: el modelo no nos avisa de ese 7 de
+cada 10.} Nos da el 0,73 con la misma cara de seguridad siempre.
+
+\section{Predicción conforme}
+
+Es un método que se aplica \textbf{arriba} de un modelo ya entrenado. No lo mejora ni lo
+reemplaza: le mide cuánto se equivoca y convierte eso en un margen.
+
+\idea{Una analogía}
+
+Estimamos que una síntesis tarda 5 días. Si revisamos nuestras 100 síntesis anteriores y
+vemos que nunca le erramos por más de 2 días, podemos decir: \emph{``entre 3 y 7 días''}, y
+acertar el 90\% de las veces.
+
+El modelo aporta el 5. La predicción conforme aporta el $\pm 2$.
+
+\idea{La receta}
+
+Hacen falta \textbf{tres} conjuntos de datos, no dos:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Entrenamiento} & el modelo aprende acá \\
+\textbf{Calibración} & el modelo predice acá, y medimos cuánto erró \\
+\textbf{Prueba} & acá verificamos si la promesa se cumple \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La calibración es la pieza nueva, y tiene que ser con datos que el modelo \emph{no} usó para
+entrenar. Si usáramos los mismos, el modelo ya los vio, parecería mejor de lo que es, y el
+margen nos saldría demasiado chico.
+
+\idea{Cómo sale el margen}
+
+Para cada péptido de calibración anotamos cuánta probabilidad le dio el modelo a la etiqueta
+\emph{verdadera}. Si el péptido era activo y el modelo dijo 0,2, se portó mal.
+
+Ordenamos esos valores de menor a mayor y nos quedamos con el que deja al 90\% por encima.
+Ese es el umbral.
+
+Supongamos que las probabilidades que el modelo le dio a la verdad, en diez péptidos de
+calibración, fueron:
+\[
+0{,}95 \quad 0{,}93 \quad 0{,}91 \quad 0{,}88 \quad 0{,}85 \quad
+0{,}83 \quad 0{,}80 \quad 0{,}78 \quad 0{,}75 \quad 0{,}34
+\]
+
+El umbral queda en \textbf{0,34}: el valor más bajo, porque con diez casos necesitamos que
+nueve queden por encima.
+
+\idea{Qué devuelve}
+
+Para un péptido nuevo, el conjunto incluye \emph{toda etiqueta cuya probabilidad supere el
+umbral}. Y como son dos etiquetas, puede pasar cualquiera de estas cuatro cosas:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Conjunto} & \textbf{Cuándo} & \textbf{Qué quiere decir} \\
+\midrule
+$\{$activo$\}$ & $p$ alta & activo, con 90\% de confianza \\
+$\{$inactivo$\}$ & $p$ baja & inactivo, con 90\% de confianza \\
+$\{$activo, inactivo$\}$ & $p$ cerca del medio & \textbf{no sé}: no alcanza para decidir \\
+$\{\,\}$ & ninguna pasa & este caso no se parece a nada de lo que vi \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Ese ``no sé'' es el aporte práctico del método.} Para quien tiene que ir al
+laboratorio, una abstención honesta vale más que un ``activo'' en el que no puede confiar.
+
+\section{Qué garantiza, y qué no}
+
+\idea{De dónde sale el 90\%}
+
+Es más simple de lo que parece. Juntamos los péptidos de calibración y el péptido nuevo en
+una misma bolsa, y los ordenamos según cuánto se equivocó el modelo con cada uno.
+
+Si el péptido nuevo es una bolilla más de esa bolsa, no tiene motivo para caer en ningún
+puesto en particular: puede salir primero, último o en cualquier lugar del medio, todo con
+la misma chance. Con diez péptidos, la probabilidad de que sea el peor es exactamente
+$1/10$, o sea 10\%.
+
+Armamos el intervalo de manera que falle justo cuando cae en ese último puesto. Como eso
+pasa el 10\% de las veces, acertamos el 90\%.
+
+Y acá está lo notable: \textbf{no hicimos ningún supuesto sobre distribuciones.} Ni
+normales, ni gammas, ni nada. La garantía sale de la simetría.
+
+\idea{La letra chica: intercambiabilidad}
+
+Todo depende de esa frase: \emph{``si el péptido nuevo es una bolilla más de la misma
+bolsa''}. En la jerga se dice que los datos son \textbf{intercambiables}: que podríamos
+cambiarlos de lugar y nada cambiaría, porque no hay forma de señalar cuál es el nuevo.
+
+Cuando eso se rompe, la garantía se rompe con ello. Y se rompe seguido:
+
+\begin{itemize}
+\item \textbf{Otro laboratorio.} Si las mediciones nuevas usan otro medio de cultivo u otras
+cepas, el modelo les erra más que a las de calibración. Su error es sistemáticamente mayor,
+cae en los últimos puestos más seguido, y la cobertura baja.
+
+\item \textbf{Elegir los mejores.} Si en vez de tomar un péptido al azar nos quedamos con los
+de puntaje más alto, rompimos la simetría nosotros, con el criterio de selección. Esos no
+son una muestra cualquiera: son justo donde el modelo fue más optimista.
+\end{itemize}
+
+\idea{Lo que el trabajo mide}
+
+Esa es la pregunta: la predicción conforme promete acertar el 90\% de las veces.
+\textbf{¿Se cumple? ¿Y se cumple también entre los candidatos que uno efectivamente
+elegiría?}
+
+La respuesta corta, medida sobre nuestros datos, es que se cumple en promedio y no se
+cumple en el tope del ranking. El detalle está en el repositorio.
+
+\vfill
+\noindent\textcolor{gris}{\footnotesize
+Lecturas: Angelopoulos \& Bates, \emph{A Gentle Introduction to Conformal Prediction}
+(arXiv:2107.07511). Vovk, Gammerman \& Shafer, \emph{Algorithmic Learning in a Random
+World}, Springer.}
+
+\end{document}

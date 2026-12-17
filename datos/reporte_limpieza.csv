@@ -1,0 +1,8 @@
+Stage,Rows Before,Rows Removed,Rows After,% Removed,Notes
+Filter ambiguous labels (activity=-1),8193,370,7823,4.52,
+Remove duplicates,7823,2199,5624,28.11,"subset=['sequence', 'species', 'long_tail', 'n_terminus', 'c_terminus'], conflictos=by_strain"
+Rebuild structures; drop unbuildable,5624,655,4969,11.65,655 records have a residue or terminus without a tabulated structure
+Validate SMILES (tag),4969,0,4969,0.0,"Tags added: smiles_valid, smiles_error"
+Drop invalid/null SMILES,4969,0,4969,0.0,critical=[]
+Impute missing (median),4969,0,4969,0.0,columns=['molecular_weight']
+Remove outliers (IQR),4969,81,4888,1.63,"columns=['peptide_head_length', 'molecular_weight'], factor=1.5"

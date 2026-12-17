@@ -1,17 +1,18 @@
 # =============================================================================
-# TP final EEA - Prototipo
-# GLM ordinal vs Random Forest, con y sin prediccion conforme
+# TP final EEA
+# Regresion logistica vs Random Forest, con y sin prediccion conforme
 #
-# Objetivo de esta prueba: ver si el GLM de odds proporcionales converge en R,
-# si la conforme reproduce los numeros que dio Python, y como queda el codigo.
+# Pregunta: la prediccion conforme promete acertar el 90% de las veces. Se
+# cumple esa promesa? Y se cumple tambien entre los candidatos que el modelo
+# ranquea mas arriba, que son los unicos que uno sintetizaria?
+#
+# Correr desde la raiz del repositorio:  source("R/prototipo_conforme.R")
 # =============================================================================
 
 suppressPackageStartupMessages({
-  library(MASS)      # polr: modelo de odds proporcionales (GLM ordinal)
   library(ranger)    # random forest
 })
 
-# Ruta relativa a la raiz del repositorio: corre el script desde ahi.
 CSV   <- "datos/peptidos_mic.csv"
 ALPHA <- 0.10       # queremos 90% de cobertura
 N_SEM <- 25         # particiones por peldano
@@ -19,68 +20,103 @@ CAL   <- 0.30       # del lado de entrenamiento, cuanto va a calibracion
 
 # ----------------------------------------------------------------- datos
 d <- read.csv(CSV, stringsAsFactors = FALSE)
-d$mic_cat <- factor(d$mic_cat, levels = c("A_le8", "B_8a32", "C_gt32"), ordered = TRUE)
+# "activo" primero: asi la columna 1 de las probabilidades es P(activo), que es
+# por la que se ordena el ranking de candidatos.
+d$actividad <- factor(d$actividad, levels = c("activo", "inactivo"))
 
-# Descriptores fisicoquimicos: todo lo que no es identificador ni respuesta
-desc <- setdiff(names(d), c("especie", "compuesto", "publicacion", "mic_cat"))
+# Descriptores fisicoquimicos: todo lo que no es identificador ni respuesta.
+desc <- setdiff(names(d), c("especie", "compuesto", "publicacion", "actividad"))
 
-# La especie entra como factor, agrupando la cola larga en "otras": son 151
-# especies y la mayoria aporta un punado de filas.
-top <- names(sort(table(d$especie), decreasing = TRUE))[1:8]
-d$sp <- factor(ifelse(d$especie %in% top, d$especie, "otras"))
+# La especie entra como factor, las 151. Agruparlas en las 8 mas frecuentes mas
+# "otras" baja el AUC de 0.896 a 0.884: la cola larga aporta, asi que entra entera.
+d$sp <- factor(d$especie)
 
-# Estandarizo los descriptores: polr converge mucho mejor y no cambia el ajuste.
-X <- scale(as.matrix(d[, desc]))
-X <- cbind(X, model.matrix(~ sp - 1, data = d)[, -1, drop = FALSE])
-X <- as.data.frame(X)
+# Estandarizar los descriptores ayuda a que la logistica converja y no cambia el ajuste.
+X <- as.data.frame(cbind(scale(as.matrix(d[, desc])),
+                         model.matrix(~ sp - 1, data = d)[, -1, drop = FALSE]))
 names(X) <- make.names(names(X))
-y <- d$mic_cat
-K <- nlevels(y)
+y   <- d$actividad
+y01 <- as.integer(y == "activo")
 
-cat(sprintf("%d filas, %d predictores, %d categorias\n", nrow(X), ncol(X), K))
+cat(sprintf("%d filas | %d predictores | %d compuestos | %d publicaciones\n",
+            nrow(X), ncol(X), length(unique(d$compuesto)), length(unique(d$publicacion))))
 print(table(y))
 
-# ----------------------------------------------------- conjuntos de prediccion
-# (a) El modelo solo: agrega categorias de mayor a menor probabilidad hasta
-#     acumular 1-alpha. Confia en las probabilidades tal como vienen.
-conj_modelo <- function(P, alpha = ALPHA) {
-  t(apply(P, 1, function(p) {
-    o <- order(p, decreasing = TRUE); s <- 0; keep <- logical(length(p))
-    for (j in o) { keep[j] <- TRUE; s <- s + p[j]; if (s >= 1 - alpha) break }
-    keep
-  }))
+# ===================================================================== metodos
+# Las tres formas de pasar de probabilidades a una decision.
+
+# (a) El modelo solo: se queda con la clase mas probable. Es lo que se hace
+#     siempre, y no viene con ninguna promesa sobre la tasa de error.
+conj_modelo <- function(P) {
+  S <- matrix(FALSE, nrow(P), ncol(P), dimnames = dimnames(P))
+  S[cbind(seq_len(nrow(P)), max.col(P))] <- TRUE
+  S
+}
+
+# El cuantil conforme: el valor que deja (1-alpha) de los puntajes por debajo.
+# El +1 del numerador es lo que hace valida la garantia con muestra finita.
+cuantil <- function(s) {
+  n <- length(s)
+  if (n == 0) return(NA_real_)
+  k <- ceiling((n + 1) * (1 - ALPHA))
+  if (k > n) NA_real_ else sort(s)[k]
 }
 
 # (b) Conforme por division. El puntaje de un caso de calibracion es cuanta
-#     probabilidad le NEGO el modelo a la categoria verdadera. El umbral es el
-#     cuantil (n+1)(1-alpha)/n de esos puntajes.
-conj_conforme <- function(P_cal, y_cal, P_test, alpha = ALPHA) {
-  s <- 1 - P_cal[cbind(seq_along(y_cal), as.integer(y_cal))]
-  n <- length(s)
-  q <- sort(s)[min(ceiling((n + 1) * (1 - alpha)), n)]
-  P_test >= (1 - q)
+#     probabilidad le NEGO el modelo a la etiqueta verdadera: si le erro feo,
+#     el puntaje es alto. La vara sale del cuantil de esos puntajes.
+conj_conforme <- function(P_cal, y_cal, P_te) {
+  q <- cuantil(1 - P_cal[cbind(seq_along(y_cal), as.integer(y_cal))])
+  P_te >= (1 - q)
 }
 
-metricas <- function(S, y_true, top_mask = NULL) {
-  if (!is.null(top_mask)) { S <- S[top_mask, , drop = FALSE]; y_true <- y_true[top_mask] }
-  hit <- S[cbind(seq_along(y_true), as.integer(y_true))]
-  c(cobertura = mean(hit), tamano = mean(rowSums(S)), unico = mean(rowSums(S) == 1))
+# (c) Mondrian: una vara por clase, calculada solo con los casos de ESA clase.
+#     Corrige el desbalance -- con una vara sola, la clase mayoritaria se lleva
+#     puesta a la otra -- y garantiza el 90% dentro de cada clase, no en promedio.
+conj_mondrian <- function(P_cal, y_cal, P_te) {
+  S <- matrix(FALSE, nrow(P_te), ncol(P_te), dimnames = dimnames(P_te))
+  for (k in seq_len(ncol(P_te))) {
+    m <- as.integer(y_cal) == k
+    q <- cuantil(1 - P_cal[m, k])
+    # Sin casos suficientes no hay vara: la etiqueta entra siempre, que es la
+    # forma correcta de decir "no me alcanza para descartarla".
+    S[, k] <- if (is.na(q)) TRUE else P_te[, k] >= (1 - q)
+  }
+  S
 }
 
-# ----------------------------------------------------------------- escalera
+# --------------------------------------------------------------- las metricas
+# cobertura: cuantas veces la verdad quedo adentro del conjunto. Es la promesa.
+# tamano:    cuantas etiquetas trae. En binario 1 es una respuesta, 2 es "no se",
+#            0 es "este caso no se parece a nada de lo que vi".
+# Las dos se leen juntas: cubrir el 90% es trivial si contestas siempre "no se".
+metricas <- function(S, y_true, m = NULL) {
+  if (!is.null(m)) { S <- S[m, , drop = FALSE]; y_true <- y_true[m] }
+  tam <- rowSums(S)
+  c(cobertura = mean(S[cbind(seq_along(y_true), as.integer(y_true))]),
+    tamano = mean(tam), unico = mean(tam == 1),
+    no_se = mean(tam == 2), vacio = mean(tam == 0))
+}
+
+# ==================================================================== escalera
+# Cada peldano rompe un poco mas la intercambiabilidad, que es el supuesto del
+# que depende la garantia conforme:
+#   al azar         -- calibracion y prueba salen del mismo monton
+#   por compuesto   -- los peptidos de prueba no estuvieron en entrenamiento
+#   por publicacion -- ademas vienen de otro laboratorio, con otro medio y otras cepas
+#
 # La calibracion sale SIEMPRE del lado de entrenamiento: es el escenario real,
-# calibras con lo que tenes y predecis sobre un grupo que no viste.
+# calibras con lo que tenes y predecis sobre algo que no viste.
 particiona <- function(peldano, semilla) {
   set.seed(semilla); n <- nrow(X)
-  if (peldano == "al azar") {
-    te <- sample(n, round(0.25 * n))
+  te <- if (peldano == "al azar") {
+    sample(n, round(0.25 * n))
   } else {
     g  <- if (peldano == "por compuesto") d$compuesto else d$publicacion
     gs <- sample(unique(g))
-    acum <- cumsum(table(g)[gs]) / n
-    te <- which(g %in% gs[acum <= 0.25])
+    which(g %in% gs[cumsum(table(g)[gs]) / n <= 0.25])
   }
-  tr <- setdiff(seq_len(n), te)
+  tr  <- setdiff(seq_len(n), te)
   cal <- sample(tr, round(CAL * length(tr)))
   list(tr = setdiff(tr, cal), cal = cal, te = te)
 }
@@ -91,54 +127,54 @@ for (peldano in c("al azar", "por compuesto", "por publicacion")) {
     p <- particiona(peldano, sem)
     if (length(p$te) < 100 || length(p$cal) < 100) next
 
-    dtr <- data.frame(X[p$tr, ], y = y[p$tr])
+    # --- regresion logistica (el GLM de la materia) -----------------------
+    m   <- glm(y01 ~ ., data = cbind(X[p$tr, ], y01 = y01[p$tr]), family = binomial)
+    pa  <- predict(m, X[p$cal, ], type = "response")
+    pb  <- predict(m, X[p$te, ],  type = "response")
+    P_glm <- list(cal = cbind(activo = pa, inactivo = 1 - pa),
+                  te  = cbind(activo = pb, inactivo = 1 - pb))
 
-    # --- GLM ordinal (odds proporcionales) -------------------------------
-    P_glm <- tryCatch({
-      m <- polr(y ~ ., data = dtr, method = "logistic", Hess = FALSE)
-      list(cal = predict(m, X[p$cal, ], type = "probs"),
-           te  = predict(m, X[p$te, ],  type = "probs"))
-    }, error = function(e) { cat("  polr fallo:", conditionMessage(e), "\n"); NULL })
-
-    # --- Random Forest ----------------------------------------------------
-    rf <- ranger(y ~ ., data = dtr, num.trees = 300, min.node.size = 3,
-                 probability = TRUE, seed = sem, num.threads = 0)
+    # --- random forest ----------------------------------------------------
+    rf <- ranger(y ~ ., data = cbind(X[p$tr, ], y = y[p$tr]), num.trees = 300,
+                 min.node.size = 3, probability = TRUE, seed = sem, num.threads = 0)
     P_rf <- list(cal = predict(rf, X[p$cal, ])$predictions,
                  te  = predict(rf, X[p$te, ])$predictions)
 
-    for (nm in c("GLM ordinal", "Random Forest")) {
-      P <- if (nm == "GLM ordinal") P_glm else P_rf
-      if (is.null(P)) next
+    for (nm in c("Logistica", "Random Forest")) {
+      P <- if (nm == "Logistica") P_glm else P_rf
       yte <- y[p$te]
-      # decil de arriba del ranking: los que se sintetizarian
-      top_mask <- P$te[, 1] >= quantile(P$te[, 1], 0.90)
-
-      S_mod <- conj_modelo(P$te)
-      S_con <- conj_conforme(P$cal, y[p$cal], P$te)
-      res[[length(res) + 1]] <- data.frame(
-        peldano = peldano, semilla = sem, modelo = nm, metodo = "modelo solo",
-        t(metricas(S_mod, yte)), cob_top = metricas(S_mod, yte, top_mask)[["cobertura"]])
-      res[[length(res) + 1]] <- data.frame(
-        peldano = peldano, semilla = sem, modelo = nm, metodo = "conforme",
-        t(metricas(S_con, yte)), cob_top = metricas(S_con, yte, top_mask)[["cobertura"]])
+      # el decil de arriba del ranking: los que uno mandaria a sintetizar
+      top10 <- P$te[, "activo"] >= quantile(P$te[, "activo"], 0.90)
+      for (met in c("modelo solo", "conforme", "Mondrian")) {
+        S <- switch(met,
+                    "modelo solo" = conj_modelo(P$te),
+                    "conforme"    = conj_conforme(P$cal, y[p$cal], P$te),
+                    "Mondrian"    = conj_mondrian(P$cal, y[p$cal], P$te))
+        res[[length(res) + 1]] <- data.frame(
+          peldano = peldano, semilla = sem, modelo = nm, metodo = met,
+          t(metricas(S, yte)),
+          cob_top = metricas(S, yte, top10)[["cobertura"]])
+      }
     }
   }
   cat("  listo:", peldano, "\n")
 }
-
 res <- do.call(rbind, res)
 
-# ----------------------------------------------------------------- salida
-ee <- function(v) sd(v) / sqrt(length(v))   # error estandar entre particiones
+# ===================================================================== salida
+ee  <- function(v) sd(v) / sqrt(length(v))
 tab <- do.call(rbind, by(res, list(res$peldano, res$modelo, res$metodo), function(z)
   data.frame(peldano = z$peldano[1], modelo = z$modelo[1], metodo = z$metodo[1],
-             cobertura = mean(z$cobertura), ee_cob = ee(z$cobertura),
-             tamano = mean(z$tamano), unico = mean(z$unico),
+             cobertura = mean(z$cobertura), ee = ee(z$cobertura),
+             no_se = mean(z$no_se), vacio = mean(z$vacio),
              cob_top = mean(z$cob_top), ee_top = ee(z$cob_top))))
 tab <- tab[order(match(tab$peldano, c("al azar", "por compuesto", "por publicacion")),
-                 tab$modelo, tab$metodo), ]
-cat(sprintf("\n%s\nOBJETIVO %.0f%%   %d particiones   (ee = error estandar entre particiones)\n%s\n",
+                 tab$modelo, match(tab$metodo, c("modelo solo", "conforme", "Mondrian"))), ]
+
+cat(sprintf("\n%s\nOBJETIVO %.0f%%   %d particiones\n%s\n",
             strrep("=", 92), 100 * (1 - ALPHA), N_SEM, strrep("=", 92)))
 print(tab, row.names = FALSE, digits = 3)
-cat("\ncob_top = cobertura en el decil de arriba del ranking\n")
+cat('\nno_se   = fraccion de casos donde el conjunto trae las dos etiquetas\n',
+    'vacio   = fraccion donde no trae ninguna (el caso no se parece a la calibracion)\n',
+    'cob_top = cobertura en el decil de arriba del ranking\n', sep = "")
 saveRDS(res, "datos/resultados_R.rds")

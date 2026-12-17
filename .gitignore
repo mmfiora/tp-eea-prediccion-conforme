@@ -2,10 +2,10 @@
 bibliografia/
 consigna/
 
-# Datos: el CSV está en la carpeta pero no se versiona hasta resolver dos cosas
-# (ver datos/README.md). Para publicarlo, borrar la línea de peptidos_mic.csv.
-datos/peptidos_mic.csv
+# El CSV y la base sí se versionan: el repo tiene que correr de punta a punta.
+# Lo que no entra es la salida, que se regenera corriendo el análisis.
 datos/resultados_R.rds
+preparacion/salida/
 
 # R
 .Rhistory
@@ -21,3 +21,12 @@ datos/resultados_R.rds
 # Sistema
 Thumbs.db
 .DS_Store
+
+# LaTeX
+docs/*.aux
+docs/*.log
+docs/*.out
+
+# Python
+__pycache__/
+*.pyc
