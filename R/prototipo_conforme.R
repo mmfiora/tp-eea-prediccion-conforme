@@ -6,17 +6,45 @@
 # cumple esa promesa? Y se cumple tambien entre los candidatos que el modelo
 # ranquea mas arriba, que son los unicos que uno sintetizaria?
 #
-# Correr desde la raiz del repositorio:  source("R/prototipo_conforme.R")
+# Correr con:  source("R/prototipo_conforme.R")
+# Da igual desde que carpeta: el script busca solo el CSV.
 # =============================================================================
 
+if (!requireNamespace("ranger", quietly = TRUE)) {
+  stop("Falta el paquete ranger. Instalalo con:  install.packages(\"ranger\")",
+       call. = FALSE)
+}
 suppressPackageStartupMessages({
   library(ranger)    # random forest
 })
 
-CSV   <- "datos/peptidos_mic.csv"
 ALPHA <- 0.10       # queremos 90% de cobertura
 N_SEM <- 25         # particiones por peldano
 CAL   <- 0.30       # del lado de entrenamiento, cuanto va a calibracion
+
+# Busca datos/peptidos_mic.csv sin depender del directorio de trabajo. Hace falta
+# porque RStudio no siempre lo deja en la raiz del repositorio: con el archivo
+# abierto y apretando Source, suele quedar parado en R/.
+busca_csv <- function() {
+  cand <- c("datos/peptidos_mic.csv", "../datos/peptidos_mic.csv")
+  arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)   # si corre con Rscript
+  if (length(arg)) {
+    aqui <- dirname(normalizePath(sub("^--file=", "", arg[1]), mustWork = FALSE))
+    cand <- c(cand, file.path(dirname(aqui), "datos", "peptidos_mic.csv"))
+  }
+  hay <- cand[file.exists(cand)]
+  if (!length(hay)) {
+    stop("No encuentro datos/peptidos_mic.csv.\n",
+         "  Estoy parado en: ", getwd(), "\n",
+         "  Abri el repositorio como proyecto en RStudio, o corre antes:\n",
+         "    setwd(\"<la carpeta del repositorio>\")",
+         call. = FALSE)
+  }
+  hay[1]
+}
+
+CSV <- busca_csv()
+SALIDA <- file.path(dirname(dirname(normalizePath(CSV))), "datos")
 
 # ----------------------------------------------------------------- datos
 d <- read.csv(CSV, stringsAsFactors = FALSE)
@@ -178,4 +206,4 @@ print(tab, row.names = FALSE, digits = 3)
 cat('\nno_se   = fraccion de casos donde el conjunto trae las dos etiquetas\n',
     'vacio   = fraccion donde no trae ninguna (el caso no se parece a la calibracion)\n',
     'cob_top = cobertura en el decil de arriba del ranking\n', sep = "")
-saveRDS(res, "datos/resultados_R.rds")
+saveRDS(res, file.path(SALIDA, "resultados_R.rds"))

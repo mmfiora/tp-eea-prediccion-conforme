@@ -95,12 +95,15 @@ pip install -r requirements.txt
 python exporta_csv.py
 ```
 
-**Correr el análisis**, parado en la raíz del repositorio:
+**Correr el análisis**:
 
 ```r
 install.packages("ranger")
 source("R/prototipo_conforme.R")
 ```
+
+Da igual desde qué carpeta: el script busca solo el CSV. Si no lo encuentra, te dice dónde
+está parado y qué hacer.
 
 Qué hace el análisis paso por paso, en [`R/README.md`](R/README.md).
 
