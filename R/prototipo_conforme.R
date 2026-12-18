@@ -10,6 +10,7 @@
 # Da igual desde que carpeta: el script busca solo el CSV.
 # =============================================================================
 
+## ---- preparacion ----
 if (!requireNamespace("ranger", quietly = TRUE)) {
   stop("Falta el paquete ranger. Instalalo con:  install.packages(\"ranger\")",
        call. = FALSE)
@@ -25,6 +26,7 @@ CAL   <- 0.30       # del lado de entrenamiento, cuanto va a calibracion
 # Busca datos/peptidos_mic.csv sin depender del directorio de trabajo. Hace falta
 # porque RStudio no siempre lo deja en la raiz del repositorio: con el archivo
 # abierto y apretando Source, suele quedar parado en R/.
+## ---- busca-csv ----
 busca_csv <- function() {
   cand <- c("datos/peptidos_mic.csv", "../datos/peptidos_mic.csv")
   arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)   # si corre con Rscript
@@ -46,7 +48,8 @@ busca_csv <- function() {
 CSV <- busca_csv()
 SALIDA <- file.path(dirname(dirname(normalizePath(CSV))), "datos")
 
-# ----------------------------------------------------------------- datos
+# ================================================================= datos
+## ---- datos ----
 d <- read.csv(CSV, stringsAsFactors = FALSE)
 # "activo" primero: asi la columna 1 de las probabilidades es P(activo), que es
 # por la que se ordena el ranking de candidatos.
@@ -76,6 +79,7 @@ print(table(y))
 
 # (a) El modelo solo: se queda con la clase mas probable. Es lo que se hace
 #     siempre, y no viene con ninguna promesa sobre la tasa de error.
+## ---- metodo-modelo ----
 conj_modelo <- function(P) {
   S <- matrix(FALSE, nrow(P), ncol(P), dimnames = dimnames(P))
   S[cbind(seq_len(nrow(P)), max.col(P))] <- TRUE
@@ -84,6 +88,7 @@ conj_modelo <- function(P) {
 
 # El cuantil conforme: el valor que deja (1-alpha) de los puntajes por debajo.
 # El +1 del numerador es lo que hace valida la garantia con muestra finita.
+## ---- cuantil ----
 cuantil <- function(s) {
   n <- length(s)
   if (n == 0) return(NA_real_)
@@ -94,6 +99,7 @@ cuantil <- function(s) {
 # (b) Conforme por division. El puntaje de un caso de calibracion es cuanta
 #     probabilidad le NEGO el modelo a la etiqueta verdadera: si le erro feo,
 #     el puntaje es alto. La vara sale del cuantil de esos puntajes.
+## ---- metodo-conforme ----
 conj_conforme <- function(P_cal, y_cal, P_te) {
   q <- cuantil(1 - P_cal[cbind(seq_along(y_cal), as.integer(y_cal))])
   P_te >= (1 - q)
@@ -102,6 +108,7 @@ conj_conforme <- function(P_cal, y_cal, P_te) {
 # (c) Mondrian: una vara por clase, calculada solo con los casos de ESA clase.
 #     Corrige el desbalance -- con una vara sola, la clase mayoritaria se lleva
 #     puesta a la otra -- y garantiza el 90% dentro de cada clase, no en promedio.
+## ---- metodo-mondrian ----
 conj_mondrian <- function(P_cal, y_cal, P_te) {
   S <- matrix(FALSE, nrow(P_te), ncol(P_te), dimnames = dimnames(P_te))
   for (k in seq_len(ncol(P_te))) {
@@ -114,11 +121,12 @@ conj_mondrian <- function(P_cal, y_cal, P_te) {
   S
 }
 
-# --------------------------------------------------------------- las metricas
+# =============================================================== las metricas
 # cobertura: cuantas veces la verdad quedo adentro del conjunto. Es la promesa.
 # tamano:    cuantas etiquetas trae. En binario 1 es una respuesta, 2 es "no se",
 #            0 es "este caso no se parece a nada de lo que vi".
 # Las dos se leen juntas: cubrir el 90% es trivial si contestas siempre "no se".
+## ---- metricas ----
 metricas <- function(S, y_true, m = NULL) {
   if (!is.null(m)) { S <- S[m, , drop = FALSE]; y_true <- y_true[m] }
   tam <- rowSums(S)
@@ -136,6 +144,7 @@ metricas <- function(S, y_true, m = NULL) {
 #
 # La calibracion sale SIEMPRE del lado de entrenamiento: es el escenario real,
 # calibras con lo que tenes y predecis sobre algo que no viste.
+## ---- particiona ----
 particiona <- function(peldano, semilla) {
   set.seed(semilla); n <- nrow(X)
   te <- if (peldano == "al azar") {
@@ -150,6 +159,7 @@ particiona <- function(peldano, semilla) {
   list(tr = setdiff(tr, cal), cal = cal, te = te)
 }
 
+## ---- experimento ----
 res <- list()
 for (peldano in c("al azar", "por compuesto", "por publicacion")) {
   for (sem in seq_len(N_SEM)) {
@@ -191,6 +201,7 @@ for (peldano in c("al azar", "por compuesto", "por publicacion")) {
 res <- do.call(rbind, res)
 
 # ===================================================================== salida
+## ---- resumen ----
 ee  <- function(v) sd(v) / sqrt(length(v))
 tab <- do.call(rbind, by(res, list(res$peldano, res$modelo, res$metodo), function(z)
   data.frame(peldano = z$peldano[1], modelo = z$modelo[1], metodo = z$metodo[1],
@@ -200,10 +211,14 @@ tab <- do.call(rbind, by(res, list(res$peldano, res$modelo, res$metodo), functio
 tab <- tab[order(match(tab$peldano, c("al azar", "por compuesto", "por publicacion")),
                  tab$modelo, match(tab$metodo, c("modelo solo", "conforme", "Mondrian"))), ]
 
+# Se guardan los resultados crudos, una fila por particion, para que la
+# presentacion y el notebook no tengan que volver a calcularlos.
+saveRDS(res, file.path(SALIDA, "resultados_R.rds"))
+
+## ---- impresion ----
 cat(sprintf("\n%s\nOBJETIVO %.0f%%   %d particiones\n%s\n",
             strrep("=", 92), 100 * (1 - ALPHA), N_SEM, strrep("=", 92)))
 print(tab, row.names = FALSE, digits = 3)
 cat('\nno_se   = fraccion de casos donde el conjunto trae las dos etiquetas\n',
     'vacio   = fraccion donde no trae ninguna (el caso no se parece a la calibracion)\n',
     'cob_top = cobertura en el decil de arriba del ranking\n', sep = "")
-saveRDS(res, file.path(SALIDA, "resultados_R.rds"))

@@ -2,9 +2,9 @@
 bibliografia/
 consigna/
 
-# El CSV y la base sí se versionan: el repo tiene que correr de punta a punta.
-# Lo que no entra es la salida, que se regenera corriendo el análisis.
-datos/resultados_R.rds
+# El CSV, la base y los resultados sí se versionan: el repo tiene que correr de
+# punta a punta, y así la presentación compila leyendo los resultados en vez de
+# recalcularlos, que son dos minutos.
 preparacion/salida/
 
 # R
@@ -17,6 +17,10 @@ preparacion/salida/
 *_files/
 *.html
 *.rds
+# ...salvo los entregables, que sí van al repo
+!notebook.html
+!presentacion.html
+!datos/resultados_R.rds
 
 # Sistema
 Thumbs.db

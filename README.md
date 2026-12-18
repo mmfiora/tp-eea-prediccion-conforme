@@ -163,6 +163,25 @@ que uno efectivamente mira. El instrumento correcto para esa pregunta es la *sel
 conforme* con control de FDR, que queda señalada en [`docs/teoria.pdf`](docs/teoria.pdf) como
 lo que haría falta.
 
+## Los entregables
+
+| Archivo | Qué es |
+|---|---|
+| [`notebook.html`](notebook.html) | **El informe completo.** Todo el análisis comentado paso por paso, con el código a la vista y los gráficos. Se abre en el navegador, no hace falta R. |
+| [`presentacion.html`](presentacion.html) | La presentación, repartida en tres partes, una por integrante. Se pasa con las flechas. |
+
+Los dos se generan de los `.Rmd` del mismo nombre:
+
+```r
+rmarkdown::render("notebook.Rmd")
+rmarkdown::render("presentacion.Rmd")
+```
+
+El notebook **no duplica el código del análisis**: lo lee del propio
+[`R/prototipo_conforme.R`](R/prototipo_conforme.R) con `knitr::read_chunk`, así hay una sola
+fuente de verdad y el código igual se ve intercalado con la explicación. La presentación lee
+los resultados ya calculados de `datos/resultados_R.rds`, por eso compila en segundos.
+
 ## Para entender el método
 
 Dos documentos, según cuánto formalismo quieras:
@@ -178,10 +197,12 @@ Los dos `.tex` están al lado por si hay que corregir algo. Se recompilan con
 ## Estructura
 
 ```
-preparacion/   la base cruda y el código que la limpia (Python)
-datos/         la tabla limpia y el reporte de la limpieza
-R/             el análisis (R)
-docs/          la explicación simple y el marco teórico (PDF + fuente LaTeX)
+notebook.Rmd       el informe completo, y su HTML
+presentacion.Rmd   la presentación, y su HTML
+preparacion/       la base cruda y el código que la limpia (Python)
+datos/             la tabla limpia, el reporte de limpieza y los resultados
+R/                 el análisis (R)
+docs/              la explicación simple y el marco teórico (PDF + fuente LaTeX)
 ```
 
 `bibliografia/` y `consigna/` existen en la copia local pero no se versionan: son materiales
@@ -201,7 +222,8 @@ de la cátedra y no nos corresponde redistribuirlos.
 - [x] Preparación de datos reproducible de punta a punta
 - [x] Prototipo en R: logística, Random Forest, conforme y Mondrian
 - [x] Correr el prototipo sobre la versión binaria y actualizar los resultados
-- [ ] Notebook final comentado
+- [x] Notebook final comentado
+- [x] Presentación preliminar
 - [ ] Guion y grabación de los videos
 
 ## Fuentes
