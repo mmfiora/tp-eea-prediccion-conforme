@@ -21,9 +21,13 @@ install.packages("ranger")
 
 ### 1. Arma la matriz de predictores
 
-Lee `datos/peptidos_mic.csv`, estandariza los 14 descriptores fisicoquímicos y convierte la
-especie en variables indicadoras. Quedan 22 columnas: los 14 descriptores más 8 indicadoras,
-una menos que las 9 bacterias porque la primera queda como nivel de referencia.
+Lee `datos/peptidos_mic.csv` y convierte la especie en variables indicadoras. Quedan 22
+columnas: los 14 descriptores fisicoquímicos más 8 indicadoras, una menos que las 9 bacterias
+porque la primera queda como nivel de referencia.
+
+Los descriptores se estandarizan **adentro de cada partición**, con la media y el desvío del
+entrenamiento solamente. Hacerlo antes de partir, sobre la tabla entera, filtraría los
+momentos marginales de la prueba al ajuste.
 
 Las 9 bacterias son el panel de la Tabla 1 del paper, y el recorte ya viene hecho en el CSV.
 Ninguna es rara: la más chica aporta decenas de mediciones y todas tienen casos activos e
@@ -71,13 +75,17 @@ El resultado no es una etiqueta sino un **conjunto**:
 
 | Conjunto | Tamaño | Significa |
 |---|---|---|
-| `{activo}` | 1 | activo, con 90% de confianza |
-| `{inactivo}` | 1 | inactivo, con 90% de confianza |
+| `{activo}` | 1 | el método se queda con activo |
+| `{inactivo}` | 1 | se queda con inactivo |
 | `{activo, inactivo}` | 2 | **no sé**: no alcanza para decidir |
 | `{ }` | 0 | este caso no se parece a nada de lo que vi |
 
 Ese "no sé" es el aporte práctico. Para quien va al laboratorio —sintetizar un péptido son
 semanas— una abstención es más útil que un "activo" en el que no puede confiar.
+
+Ojo con leer `{activo}` como "90% de probabilidad de ser activo": no es eso. El 90% es una
+propiedad del procedimiento a lo largo de muchas predicciones, no de ninguna en particular.
+Un conjunto de tamaño 1 no viene con un número pegado.
 
 ### 5. Mide cuatro cosas en el conjunto de prueba
 
@@ -88,7 +96,7 @@ semanas— una abstención es más útil que un "activo" en el que no puede conf
   los que uno mandaría a sintetizar.
 - Todo se repite **25 veces** con particiones distintas, para tener error estándar.
 
-### 6. Repite todo en tres peldaños
+### 6. Repite todo en cuatro peldaños
 
 Cada uno rompe un poco más el supuesto del que depende la garantía conforme — que los casos
 nuevos sean **intercambiables** con los de calibración, o sea que no haya forma de
@@ -99,20 +107,31 @@ distinguirlos:
 | **al azar** | nada: calibración y prueba del mismo montón | no |
 | **por compuesto** | los péptidos de prueba no estuvieron en entrenamiento | un poco |
 | **por publicación** | además vienen de otro laboratorio, con otro medio y otras cepas | sí |
+| **pub., cal. aparte** | lo mismo, pero la **calibración** también sale de publicaciones no vistas | sí |
+
+Los primeros tres sortean la calibración por filas del lado de entrenamiento, así que la
+calibración **comparte publicaciones con el entrenamiento**: el modelo ya vio esos
+compuestos y los puntajes salen optimistas. El cuarto peldaño existe para separar cuánto de
+la degradación es eso y cuánto es que los datos nuevos son distintos.
 
 ---
 
 ## Qué sale
 
-Una tabla de 18 filas: 3 peldaños × 2 modelos × 3 métodos. Y ahí está la historia del
+Una tabla de 24 filas: 4 peldaños × 2 modelos × 3 métodos. Y ahí está la historia del
 trabajo:
 
 1. El modelo solo no cumple ninguna promesa: acierta lo que acierta.
-2. Con conforme, los dos llegan al 90% pedido.
-3. Pero en `cob_top` ninguno llega. **La garantía es en promedio, no en el subgrupo que uno
-   mira** — y uno siempre mira el mismo: el tope del ranking.
-4. Mondrian recupera parte de esa cobertura, a cambio de respuestas más vagas.
-5. Al partir por publicación, se degrada igual: ahí se rompió el supuesto, no la
-   calibración.
+2. Con conforme, los dos llegan al 90% pedido, y con precisión.
+3. Pero la cobertura global **puede cumplirse tapando una clase con la otra**: con una sola
+   vara, el bosque cubre el 93% de los activos y el 70% de los inactivos. Por eso se miden
+   `cob_activo` y `cob_inactivo`, y por eso Mondrian —que con cobertura global parece no
+   aportar nada— es el que empareja las dos.
+4. Al partir por publicación la cobertura se degrada, **pero buena parte de eso era la
+   calibración y no el corrimiento**: calibrando con publicaciones no vistas vuelve a 0,900,
+   al precio de que los conjuntos casi se duplican.
+5. En `cob_top` la garantía no rige, aunque a veces se cumpla igual: va de 0,696 a 0,966
+   según el modelo y el peldaño. **La garantía es en promedio y sobre la población, no en el
+   subgrupo que uno mira** — y uno siempre mira el mismo: el tope del ranking.
 
 El detalle crudo de las 25 particiones queda en `datos/resultados_R.rds`.

@@ -80,6 +80,16 @@ acertar el 90\% de las veces.
 
 El modelo aporta el 5. La predicción conforme aporta el $\pm 2$.
 
+\idea{Cuidado con qué quiere decir ese 90\%}
+
+Quiere decir: \emph{de cada 100 síntesis, unas 90 van a caer entre 3 y 7 días.} Es una
+propiedad del procedimiento a lo largo de muchas predicciones.
+
+No quiere decir que \emph{esta} síntesis tenga 90\% de probabilidad de caer ahí. Y, sobre
+todo, no quiere decir que el 90\% se reparta parejo: un promedio del 90\% es perfectamente
+compatible con acertarle al 97\% de las síntesis fáciles y al 70\% de las difíciles. Esa
+distinción parece una sutileza y es, en realidad, casi todo lo que mide este trabajo.
+
 \idea{La receta}
 
 Hacen falta \textbf{tres} conjuntos de datos, no dos:
@@ -175,12 +185,20 @@ son una muestra cualquiera: son justo donde el modelo fue más optimista.
 
 \idea{Lo que el trabajo mide}
 
-Esa es la pregunta: la predicción conforme promete acertar el 90\% de las veces.
-\textbf{¿Se cumple? ¿Y se cumple también entre los candidatos que uno efectivamente
-elegiría?}
+Esa es la pregunta: la predicción conforme promete que la respuesta verdadera va a estar
+adentro del conjunto el 90\% de las veces. \textbf{¿Se cumple? ¿Y se cumple también entre
+los candidatos que uno efectivamente elegiría?}
 
-La respuesta corta, medida sobre nuestros datos, es que se cumple en promedio y no se
-cumple en el tope del ranking. El detalle está en el repositorio.
+La respuesta corta, medida sobre nuestros datos, es que \textbf{en promedio se cumple con
+precisión} ---da 0,902 y 0,903 contra un objetivo de 0,90--- y que en el tope del ranking
+\textbf{no rige}: ahí la cobertura va de 0,70 a 0,97 según el modelo y según cuán parecidos
+sean los datos nuevos a los de calibración, sin que uno pueda saber de antemano cuál le toca.
+Que a veces dé bien no la vuelve una garantía.
+
+Hay otras dos cosas que el trabajo mide y que no se ven en el promedio: que la cobertura
+global puede cumplirse \emph{tapando a una clase con la otra}, y que buena parte de lo que
+parecía una falla frente a datos de otro laboratorio era, en realidad, haber calibrado con
+datos demasiado parecidos a los de entrenamiento. El detalle está en el repositorio.
 
 \vfill
 \noindent\textcolor{gris}{\footnotesize

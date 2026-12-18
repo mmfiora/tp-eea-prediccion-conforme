@@ -29,17 +29,33 @@ El resultado no es una etiqueta sino un **conjunto** de etiquetas posibles:
 
 | Conjunto | Significa |
 |---|---|
-| `{activo}` | activo, con 90% de confianza |
-| `{inactivo}` | inactivo, con 90% de confianza |
+| `{activo}` | el método se queda con activo |
+| `{inactivo}` | se queda con inactivo |
 | `{activo, inactivo}` | **no sé**: no alcanza para decidir |
 | `{ }` | este caso no se parece a nada de lo que vi |
 
 Ese "no sé" es el aporte práctico. Para quien va al laboratorio, una abstención es más útil
 que un "activo" en el que no puede confiar.
 
-La promesa es que la etiqueta verdadera está adentro del conjunto el 90% de las veces, y se
-cumple **sin suponer ninguna distribución**. Lo único que pide es que los casos nuevos sean
-*intercambiables* con los de calibración: que no haya forma de distinguirlos.
+La garantía se cumple **sin suponer ninguna distribución**. Lo único que pide es que los
+casos nuevos sean *intercambiables* con los de calibración: que no haya forma de
+distinguirlos.
+
+### Qué quiere decir, y qué no, ese 90%
+
+Conviene ser preciso con esto, porque la lectura intuitiva es la equivocada.
+
+> **Dice:** de cada 100 péptidos, en unos 90 la etiqueta verdadera va a estar adentro del
+> conjunto.
+>
+> **No dice:** que *este* péptido tenga 90% de probabilidad de ser activo. Un conjunto
+> `{activo}` no viene con un 90% pegado: el 90% es una propiedad del procedimiento a lo
+> largo de muchas predicciones, no de ninguna en particular.
+
+La diferencia no es una sutileza de redacción. Un promedio del 90% es compatible con cubrir
+el 97% de una clase y el 71% de la otra, o el 96% de los casos fáciles y el 70% de los que a
+uno le interesan. **Las dos cosas pasan en nuestros datos**, y medirlas es buena parte de lo
+que hace este trabajo.
 
 ## Qué compara el trabajo
 
@@ -109,59 +125,109 @@ Qué hace el análisis paso por paso, en [`R/README.md`](R/README.md).
 
 ## Resultados
 
-Objetivo 90%, promedio de 25 particiones por peldaño. "No sé" es la fracción de casos donde
-el conjunto trae las dos etiquetas.
+Objetivo 90%, promedio de 25 particiones por peldaño. **Activo** e **inactivo** son la
+cobertura adentro de cada clase; **no sé**, la fracción de casos donde el conjunto trae las
+dos etiquetas; **decil**, la cobertura en el 10% mejor ranqueado.
 
-| Peldaño | Modelo | Método | Cobertura | "No sé" | Decil superior |
-|---|---|---|---:|---:|---:|
-| al azar | Logística | solo el modelo | 0,691 | 0% | 0,733 |
-| al azar | Logística | conforme | **0,902** | 55,5% | 0,733 |
-| al azar | Logística | Mondrian | 0,903 | 61,1% | 0,733 |
-| al azar | Random Forest | solo el modelo | 0,821 | 0% | 0,966 |
-| al azar | Random Forest | conforme | **0,904** | 20,1% | 0,966 |
-| al azar | Random Forest | Mondrian | 0,901 | 22,3% | 0,966 |
-| por compuesto | Logística | conforme | 0,897 | 56,5% | 0,715 |
-| por compuesto | Random Forest | conforme | 0,885 | 27,3% | 0,951 |
-| por publicación | Logística | conforme | 0,877 | 54,7% | 0,696 |
-| por publicación | Random Forest | conforme | **0,838** | 31,7% | 0,883 |
-| por publicación | Random Forest | Mondrian | 0,859 | 38,8% | 0,883 |
+| Peldaño | Modelo | Método | Cob. | e.e. | Activo | Inactivo | No sé | Decil |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| al azar | Logística | solo el modelo | 0,691 | 0,003 | 0,809 | 0,529 | 0% | 0,733 |
+| al azar | Logística | conforme | **0,902** | 0,003 | 0,968 | 0,811 | 56% | 0,733 |
+| al azar | Logística | Mondrian | 0,903 | 0,003 | 0,906 | 0,900 | 61% | 0,733 |
+| al azar | Random Forest | solo el modelo | 0,821 | 0,003 | 0,872 | 0,751 | 0% | 0,966 |
+| al azar | Random Forest | conforme | **0,903** | 0,003 | 0,941 | 0,852 | 20% | 0,966 |
+| al azar | Random Forest | Mondrian | 0,901 | 0,003 | 0,901 | 0,901 | 22% | 0,966 |
+| por compuesto | Logística | conforme | 0,897 | 0,004 | 0,966 | 0,807 | 56% | 0,715 |
+| por compuesto | Logística | Mondrian | 0,896 | 0,003 | 0,892 | 0,903 | 61% | 0,717 |
+| por compuesto | Random Forest | conforme | 0,884 | 0,005 | 0,934 | 0,818 | 27% | 0,955 |
+| por compuesto | Random Forest | Mondrian | 0,887 | 0,004 | 0,882 | 0,892 | 30% | 0,955 |
+| por publicación | Logística | conforme | 0,877 | 0,005 | 0,947 | 0,778 | 55% | 0,696 |
+| por publicación | Logística | Mondrian | 0,882 | 0,004 | 0,879 | 0,882 | 61% | 0,699 |
+| por publicación | Random Forest | conforme | **0,838** | 0,007 | 0,931 | **0,705** | 32% | 0,884 |
+| por publicación | Random Forest | Mondrian | 0,859 | 0,005 | 0,875 | 0,832 | 39% | 0,884 |
+| pub., cal. aparte | Logística | conforme | **0,909** | 0,005 | 0,963 | 0,835 | 69% | 0,700 |
+| pub., cal. aparte | Logística | Mondrian | 0,903 | 0,006 | 0,891 | 0,920 | 70% | 0,768 |
+| pub., cal. aparte | Random Forest | conforme | **0,900** | 0,007 | 0,964 | 0,810 | 52% | 0,874 |
+| pub., cal. aparte | Random Forest | Mondrian | 0,897 | 0,006 | 0,895 | 0,901 | 55% | 0,882 |
 
-Los errores estándar van de 0,003 a 0,007. La tabla completa, con las 18 filas y los dos
-métodos restantes en cada peldaño, la imprime el script.
+Las filas de "solo el modelo" de los dos últimos peldaños se omiten acá por espacio; están en
+[`notebook.html`](notebook.html), igual que los gráficos.
 
 ### 1. Conforme cumple lo que promete, y los modelos solos no
 
-En el peldaño al azar, que es donde vale la intercambiabilidad, la cobertura da **0,902 y
-0,904** contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691 y 0,821**:
-la logística se equivoca tres veces más de lo que declara. No es un ajuste fino, es la
-diferencia entre una garantía y una esperanza.
+**0,902** y **0,903** contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan
+**0,691** y **0,821**: la logística se equivoca tres veces más de lo que declara.
 
-### 2. La validez es gratis, la eficiencia no
+Sobre el peldaño al azar hay que ser preciso. La intercambiabilidad ahí vale **por
+construcción**: la partición es un sorteo sobre una tabla fija, así que los puntajes de
+calibración y el del caso nuevo son permutaciones de un mismo conjunto, y la garantía sale
+del argumento combinatorio sin pedir nada más. Lo que importa es **sobre qué población**: es
+una garantía sobre *otra fila de esta misma tabla*, que bien puede ser el mismo compuesto
+medido contra otra bacteria. No es la pregunta del laboratorio, y por eso siguen los otros
+peldaños.
 
-Los dos modelos llegan a 0,90. La logística lo paga con **55% de "no sé"**; el Random Forest,
-con **20%**. Misma garantía, casi el triple de ambigüedad. Un modelo peor no pierde validez:
-paga su error en conjuntos más grandes. Es exactamente la separación que predice la teoría,
-medida.
+### 2. La cobertura global esconde a la clase minoritaria
 
-### 3. La escalera degrada la cobertura
+Mirando solo la cobertura global, Mondrian parece no aportar nada: 0,901 contra 0,903.
+Mirando adentro de cada clase, aporta justamente lo que promete.
 
-Random Forest con conforme: **0,904** al azar → **0,885** por compuesto → **0,838** por
-publicación. Esa última está **nueve errores estándar por debajo** del objetivo. No es ruido
-de partición: es la intercambiabilidad rompiéndose cuando el péptido viene de un laboratorio
-que el modelo no vio.
+| al azar, Random Forest | Activo | Inactivo | Global |
+|---|---:|---:|---:|
+| conforme | 0,941 | **0,852** | 0,903 |
+| Mondrian | 0,901 | **0,901** | 0,901 |
 
-### 4. En la punta del ranking, conforme no aporta nada
+Conforme con una sola vara llega al 90% global **sobrecubriendo la clase mayoritaria y
+dejando corta a la otra**. El caso peor está en el peldaño por publicación: el bosque cubre
+el 93,1% de los activos y apenas el **70,5%** de los inactivos, con un global de 0,838 que no
+deja ver nada de eso. Mondrian empareja las dos en 0,875 y 0,832.
 
-La última columna es idéntica para los tres métodos del mismo modelo. No es un error: en el
-decil superior las probabilidades son tan extremas que **todos los conjuntos tienen una sola
-etiqueta**, así que conforme no cambia ninguna decisión. Y ahí la cobertura queda **por
-debajo del objetivo**: 0,883 para el Random Forest por publicación, y entre 0,696 y 0,733
-para la logística en los tres peldaños.
+### 3. El problema no era el corrimiento, era la calibración
 
-**La hipótesis se confirma.** La garantía se cumple globalmente y no se cumple en el subgrupo
-que uno efectivamente mira. El instrumento correcto para esa pregunta es la *selección
-conforme* con control de FDR, que queda señalada en [`docs/teoria.pdf`](docs/teoria.pdf) como
-lo que haría falta.
+En los primeros tres peldaños la calibración se sortea por filas, así que **comparte
+publicaciones con el entrenamiento**: el modelo ya vio esos compuestos, los puntajes de
+calibración salen optimistas y la vara queda más corta de lo que le corresponde a un caso
+nuevo. El cuarto peldaño calibra con publicaciones que el modelo tampoco vio.
+
+| Random Forest, conforme | Cobertura | No sé |
+|---|---:|---:|
+| por publicación, calibrando por filas | 0,838 | 32% |
+| por publicación, calibrando por publicación | **0,900** | **52%** |
+
+La garantía **se recupera entera**. Lo que parecía una falla del método frente al corrimiento
+de distribución era en buena medida una falla de la calibración, y se arregla calibrando con
+grupos apartados. No sale gratis: el precio es que los conjuntos casi se duplican, del 32% al
+52% de casos sin decidir. Esa es la medida honesta de lo que cuesta predecir sobre otro
+laboratorio.
+
+### 4. El decil superior: la hipótesis se confirma a medias
+
+La última columna no se mueve entre métodos en los primeros tres peldaños. En el decil de
+arriba las probabilidades son tan extremas que todos los conjuntos tienen una sola etiqueta,
+así que conforme **no cambia ninguna decisión** justo donde uno la tomaría. (En el cuarto
+peldaño Mondrian sí mueve algo: 0,700 a 0,768 en la logística.)
+
+Pero la cobertura ahí **no siempre queda por debajo del objetivo**:
+
+| Decil superior, conforme | Logística | Random Forest |
+|---|---:|---:|
+| al azar | 0,733 | **0,966** |
+| por compuesto | 0,715 | **0,955** |
+| por publicación | 0,696 | 0,884 |
+| pub., cal. aparte | 0,700 | 0,874 |
+
+El bosque **supera** el 90% en dos de los cuatro escenarios. La hipótesis se cumple siempre
+para la logística y solo bajo corrimiento para el bosque.
+
+Eso no la debilita, la precisa. Cuando el modelo es bueno y los datos son intercambiables, el
+decil de arriba es **más fácil** que el promedio: son los casos donde el modelo está seguro y
+tiene razón. El punto no es que la cobertura del subgrupo sea mala, es que **no está
+garantizada**: 0,966 es suerte y 0,874 es el mismo método fallando, y por construcción no hay
+forma de saber de antemano en cuál de los dos casos uno está.
+
+La razón es que un candidato del decil superior no fue muestreado al azar: fue elegido
+*porque* su puntaje era extremo, y condicionar por ese evento rompe la intercambiabilidad con
+la calibración. Es la **maldición del ganador**. El instrumento correcto para esa pregunta es
+la *selección conforme* con control de FDR, señalada en [`docs/teoria.pdf`](docs/teoria.pdf).
 
 ## Los entregables
 

@@ -171,40 +171,78 @@ de cada clase**, no en promedio.
 
 # Qué se mide
 
-Dos cosas que hay que leer juntas, porque por separado engañan:
+Tres cosas, y hay que leerlas juntas porque por separado engañan:
 
 - **Cobertura**: cuántas veces la verdad quedó adentro del conjunto. Es la promesa.
+- **Cobertura por clase**: la misma cuenta, pero adentro de los activos y adentro de los
+  inactivos por separado. La global se puede cumplir **tapando una clase con la otra**, y
+  entonces el promedio miente.
 - **Tamaño**: cuántas etiquetas trae. En binario, 1 es una respuesta, **2 es "no sé"**, y 0
   es "este caso no se parece a nada de lo que vi".
 
-Cubrir el 90% es trivial si contestás siempre "no sé". Por eso ninguna de las dos métricas
-significa nada sola.
+Cubrir el 90% es trivial si contestás siempre "no sé". Ninguna de las tres significa nada
+sola.
 
 ```{r metricas}
 ```
 
+## Qué quiere decir, y qué no, ese 90%
+
+> **Dice:** de cada 100 péptidos, en unos 90 la etiqueta verdadera va a estar adentro del
+> conjunto.
+>
+> **No dice:** que *este* péptido tenga 90% de probabilidad de ser activo. Un conjunto
+> `{activo}` no viene con un 90% pegado. El 90% es una propiedad del **procedimiento a lo
+> largo de muchas predicciones**, no de ninguna predicción en particular.
+
+La distinción no es una sutileza de redacción: es la diferencia entre cobertura **marginal**
+y cobertura **condicional**. Un promedio del 90% es compatible con cubrir el 97% de una clase
+y el 71% de la otra, o el 96% de los casos fáciles y el 70% de los que a uno le interesan.
+Las dos cosas pasan en estos datos, y medirlas es buena parte de lo que sigue.
+
+Que no se pueda pedir cobertura condicional sin pagarla no es un defecto de este método: hay
+un resultado de imposibilidad que lo prohíbe en general, y está en
+[`docs/teoria.pdf`](docs/teoria.pdf).
+
 # La escalera de validación
 
-La garantía conforme descansa sobre un solo supuesto: **intercambiabilidad**. Así que la
-pregunta empírica es si ese supuesto se sostiene. Cada peldaño lo rompe un poco más:
+La garantía descansa sobre un solo supuesto, así que la pregunta empírica es si ese supuesto
+se sostiene. Cada peldaño lo rompe un poco más:
 
 ```
-al azar          calibración y prueba salen del mismo montón
-por compuesto    los péptidos de prueba no estuvieron en entrenamiento
-por publicación  además vienen de otro laboratorio, con otro medio y otras cepas
+al azar             calibración y prueba salen del mismo montón
+por compuesto       los péptidos de prueba no estuvieron en entrenamiento
+por publicación     además vienen de otro laboratorio, con otro medio y otras cepas
+pub., cal. aparte   lo mismo, pero además la CALIBRACIÓN sale de publicaciones no vistas
 ```
 
-La calibración sale **siempre** del lado de entrenamiento. Es el escenario real: calibrás
-con lo que tenés y predecís sobre algo que no viste.
+Los primeros tres sortean la calibración **por filas** del lado de entrenamiento. Eso es
+deliberado y modela el escenario real: uno calibra con lo que tiene. Pero tiene una
+consecuencia que conviene separar, y es el cuarto peldaño: si la calibración comparte
+publicaciones con el entrenamiento, **el modelo ya vio esos compuestos**, los puntajes de
+calibración salen optimistas y la vara queda más corta de lo que le corresponde a un caso
+nuevo. El cuarto peldaño aparta grupos enteros también para calibrar, y así se puede ver
+cuánto de la degradación es corrimiento de distribución y cuánto es calibración mal hecha.
 
 ```{r particiona}
 ```
 
 # El experimento
 
-Para cada peldaño y cada una de las 25 particiones: se ajustan los dos modelos, se aplican
-los tres métodos de decisión, y se miden las métricas sobre la prueba y sobre el decil
-superior del ranking.
+## La estandarización va adentro de la partición
+
+La media y el desvío con los que se centra y escala se calculan **solo con el entrenamiento
+de cada partición**. Estandarizar sobre la tabla entera, antes de partir, filtra los momentos
+marginales de la prueba al ajuste. En este caso el efecto es chico —a los árboles la escala
+les da igual, y a la logística solo le cambia la velocidad de convergencia— pero es una fuga,
+y no hay razón para dejarla.
+
+```{r estandariza}
+```
+
+Para cada peldaño y cada una de las 25 particiones: se estandariza, se ajustan los dos
+modelos, se aplican los tres métodos de decisión, y se miden las métricas sobre la prueba y
+sobre el decil superior del ranking.
 
 ```{r experimento}
 ```
@@ -212,155 +250,193 @@ superior del ranking.
 ```{r resumen}
 ```
 
+```{r etiquetas, include=FALSE}
+PELD_CORTO <- c("al azar", "por compuesto", "por publicación", "pub., cal. aparte")
+tab$peldano <- factor(tab$peldano, PELDANOS, PELD_CORTO)
+tab$metodo  <- factor(tab$metodo, c("modelo solo", "conforme", "Mondrian"))
+res$peldano <- factor(res$peldano, PELDANOS, PELD_CORTO)
+```
+
 # Resultados
 
 ```{r tabla-resultados, echo=FALSE}
 t2 <- tab
-t2$cobertura <- sprintf("%.3f", t2$cobertura)
-t2$ee <- sprintf("%.3f", t2$ee)
-t2$`no sé` <- pct(t2$no_se)
-t2$`decil sup.` <- sprintf("%.3f", t2$cob_top)
-knitr::kable(t2[, c("peldano", "modelo", "metodo", "cobertura", "ee", "no sé", "decil sup.")],
-             row.names = FALSE, align = "lllrrrr",
-             col.names = c("peldaño", "modelo", "método", "cobertura", "e.e.",
-                           "no sé", "decil sup."),
-             caption = "Objetivo 90%, promedio de 25 particiones por peldaño.")
+knitr::kable(data.frame(
+  peldaño = t2$peldano, modelo = t2$modelo, método = t2$metodo,
+  cobertura = sprintf("%.3f", t2$cobertura), `e.e.` = sprintf("%.3f", t2$ee),
+  activo = sprintf("%.3f", t2$cob_activo), inactivo = sprintf("%.3f", t2$cob_inactivo),
+  `no sé` = pct(t2$no_se), decil = sprintf("%.3f", t2$cob_top),
+  check.names = FALSE), row.names = FALSE, align = "lllrrrrrr",
+  caption = "Objetivo 90%, promedio de 25 particiones por peldaño.")
 ```
 
-## Conforme cumple, y los modelos solos no
+## 1. Conforme cumple lo que promete, y los modelos solos no
 
-```{r g-cobertura, echo=FALSE, fig.height=4.2}
-tab$peldano <- factor(tab$peldano, c("al azar", "por compuesto", "por publicacion"),
-                      c("al azar", "por compuesto", "por publicación"))
-tab$metodo <- factor(tab$metodo, c("modelo solo", "conforme", "Mondrian"))
-
+```{r g-cobertura, echo=FALSE, fig.height=4.4}
 ggplot(tab, aes(peldano, cobertura, fill = metodo)) +
   geom_hline(yintercept = 0.90, linetype = "dashed", colour = TINTA2, linewidth = 0.4) +
-  geom_col(position = position_dodge(width = 0.78), width = 0.66) +
-  geom_text(aes(label = sprintf("%.3f", cobertura)),
-            position = position_dodge(width = 0.78), vjust = -0.5,
-            size = 2.7, colour = TINTA) +
-  annotate("text", x = 0.42, y = 0.915, label = "objetivo 0,90",
-           hjust = 0, size = 2.9, colour = TINTA2) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(aes(label = sprintf("%.2f", cobertura)),
+            position = position_dodge(width = 0.8), vjust = -0.45,
+            size = 2.4, colour = TINTA) +
   scale_fill_manual(values = COL_METODO) +
-  scale_y_continuous(limits = c(0, 1.02), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1.04), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
   facet_wrap(~ modelo) +
-  labs(title = "Cobertura por peldaño y método",
+  labs(title = "Cobertura global por peldaño y método",
        subtitle = "La línea punteada es lo que se prometió. Sin conforme, ningún modelo la alcanza.",
        x = NULL, y = "cobertura") +
-  tema()
+  tema() + theme(axis.text.x = element_text(angle = 20, hjust = 1))
 ```
 
-En el peldaño al azar, que es donde vale la intercambiabilidad, conforme da **0,902** con la
-logística y **0,904** con el bosque, contra un objetivo de 0,90. Los mismos modelos sin
-envoltorio dan **0,691** y **0,821**: la logística se equivoca tres veces más de lo que
-declara. No es un ajuste fino, es la diferencia entre una garantía y una esperanza.
+En el peldaño al azar, conforme da **0,902** con la logística y **0,903** con el bosque,
+contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691** y **0,821**: la
+logística se equivoca tres veces más de lo que declara.
 
-## La validez es gratis, la eficiencia no
+Sobre ese primer peldaño hay que ser preciso. La intercambiabilidad ahí vale **por
+construcción**: la partición es un sorteo sobre una tabla fija, así que los puntajes de
+calibración y el del caso nuevo son permutaciones de un mismo conjunto, y el argumento
+combinatorio del teorema se aplica sin pedir nada más. El dato de que haya varias filas del
+mismo compuesto no lo rompe. Lo que sí hace es cambiar **sobre qué población** es la
+garantía: es una garantía sobre *otra fila de esta misma tabla*, que bien puede ser el mismo
+compuesto medido contra otra bacteria. Esa no es la pregunta del laboratorio, y por eso
+siguen los otros peldaños.
 
-```{r g-eficiencia, echo=FALSE, fig.height=4.2}
-amb <- tab[tab$metodo != "modelo solo", ]
-ggplot(amb, aes(peldano, no_se, fill = metodo)) +
-  geom_col(position = position_dodge(width = 0.72), width = 0.6) +
-  geom_text(aes(label = pct(no_se)), position = position_dodge(width = 0.72),
-            vjust = -0.5, size = 2.7, colour = TINTA) +
-  scale_fill_manual(values = COL_METODO[c("conforme", "Mondrian")]) +
-  scale_y_continuous(limits = c(0, 0.74), labels = pct, expand = c(0, 0)) +
-  facet_wrap(~ modelo) +
-  labs(title = "Lo que cuesta la garantía",
-       subtitle = "Fracción de casos donde el conjunto trae las dos etiquetas, o sea \"no sé\".",
-       x = NULL, y = "casos sin decidir") +
-  tema()
-```
+## 2. La cobertura global esconde a la clase minoritaria
 
-Los dos modelos llegan a 0,90. La logística lo paga con **55% de "no sé"**; el Random
-Forest, con **20%**. Misma garantía, casi el triple de ambigüedad.
+Mirando solo la columna global, Mondrian parece no aportar nada: 0,901 contra 0,903. Mirando
+adentro de cada clase, aporta exactamente lo que promete.
 
-Esto es exactamente lo que predice la teoría: la validez está garantizada para cualquier
-modelo, hasta para uno que ignore las covariables. Lo que cambia es el **tamaño** de los
-conjuntos. **Un modelo peor no pierde validez: paga su error en ambigüedad.** Por eso el
-tamaño, y no la cobertura, es la métrica que discrimina entre modelos.
-
-## La escalera degrada la cobertura
-
-Random Forest con conforme: **0,904** al azar → **0,885** por compuesto → **0,838** por
-publicación. Esa última está **nueve errores estándar por debajo** del objetivo.
-
-```{r g-escalera, echo=FALSE, fig.height=3.8}
-esc <- tab[tab$metodo == "conforme", ]
-ggplot(esc, aes(peldano, cobertura, group = modelo, colour = modelo)) +
-  geom_hline(yintercept = 0.90, linetype = "dashed", colour = TINTA2, linewidth = 0.4) +
-  geom_errorbar(aes(ymin = cobertura - ee, ymax = cobertura + ee), width = 0.08,
-                linewidth = 0.5) +
-  geom_line(linewidth = 0.7) +
-  geom_point(size = 2.6) +
-  geom_text(aes(label = sprintf("%.3f", cobertura)), vjust = -1.4, size = 2.8,
-            show.legend = FALSE) +
-  scale_colour_manual(values = c("Logistica" = AZUL, "Random Forest" = NARANJA)) +
-  scale_y_continuous(limits = c(0.80, 0.94)) +
-  labs(title = "La garantía se cae a medida que el supuesto se rompe",
-       subtitle = "Método conforme. Las barras son un error estándar sobre 25 particiones.",
-       x = NULL, y = "cobertura") +
-  tema()
-```
-
-No es ruido de partición: es la intercambiabilidad rompiéndose cuando el péptido viene de un
-laboratorio que el modelo no vio. El protocolo experimental, el medio de cultivo y las cepas
-cambian, y los puntajes de calibración dejan de representar al caso nuevo.
-
-## En la punta del ranking, conforme no aporta nada
-
-Esta es la parte que contesta la hipótesis.
-
-```{r g-decil, echo=FALSE, fig.height=4.2}
-dec <- tab[tab$metodo == "conforme", c("peldano", "modelo", "cobertura", "cob_top")]
+```{r g-clase, echo=FALSE, fig.height=5}
+cl <- tab[tab$metodo != "modelo solo", ]
 largo <- rbind(
-  data.frame(peldano = dec$peldano, modelo = dec$modelo, tipo = "todos los casos",
-             v = dec$cobertura),
-  data.frame(peldano = dec$peldano, modelo = dec$modelo, tipo = "decil superior",
-             v = dec$cob_top))
-largo$tipo <- factor(largo$tipo, c("todos los casos", "decil superior"))
-
-ggplot(largo, aes(peldano, v, fill = tipo)) +
+  data.frame(cl[, c("peldano", "modelo", "metodo")], clase = "activo",   v = cl$cob_activo),
+  data.frame(cl[, c("peldano", "modelo", "metodo")], clase = "inactivo", v = cl$cob_inactivo))
+ggplot(largo, aes(peldano, v, fill = clase)) +
   geom_hline(yintercept = 0.90, linetype = "dashed", colour = TINTA2, linewidth = 0.4) +
-  geom_col(position = position_dodge(width = 0.72), width = 0.6) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.62) +
   geom_text(aes(label = sprintf("%.2f", v)), position = position_dodge(width = 0.72),
-            vjust = -0.5, size = 2.7, colour = TINTA) +
+            vjust = -0.45, size = 2.3, colour = TINTA) +
+  scale_fill_manual(values = c("activo" = AZUL, "inactivo" = NARANJA)) +
+  scale_y_continuous(limits = c(0, 1.06), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
+  facet_grid(modelo ~ metodo) +
+  labs(title = "Cobertura adentro de cada clase",
+       subtitle = "Con una sola vara, la clase mayoritaria se lleva puesta a la otra. Mondrian las empareja.",
+       x = NULL, y = "cobertura") +
+  tema() + theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+Conforme con una sola vara llega al 90% global **sobrecubriendo la clase mayoritaria y
+dejando corta a la otra**. El caso peor está en el peldaño por publicación: el bosque cubre
+el **93,1%** de los activos y apenas el **70,5%** de los inactivos, con un global de 0,838
+que no deja ver nada de eso. Mondrian empareja las dos en 0,875 y 0,832.
+
+Es la diferencia entre cobertura marginal y cobertura condicional, medida: Mondrian compra
+cobertura condicional **por clase** a cambio de conjuntos más grandes.
+
+## 3. El problema no era el corrimiento, era la calibración
+
+```{r g-calibracion, echo=FALSE, fig.height=4}
+cal <- tab[tab$metodo == "conforme" &
+           tab$peldano %in% c("por publicación", "pub., cal. aparte"), ]
+largo2 <- rbind(
+  data.frame(cal[, c("peldano", "modelo")], medida = "cobertura", v = cal$cobertura),
+  data.frame(cal[, c("peldano", "modelo")], medida = "casos sin decidir", v = cal$no_se))
+largo2$medida <- factor(largo2$medida, c("cobertura", "casos sin decidir"))
+ggplot(largo2, aes(modelo, v, fill = peldano)) +
+  geom_hline(data = data.frame(medida = factor("cobertura", levels = levels(largo2$medida))),
+             aes(yintercept = 0.90), linetype = "dashed", colour = TINTA2, linewidth = 0.4) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.58) +
+  geom_text(aes(label = sprintf("%.2f", v)), position = position_dodge(width = 0.7),
+            vjust = -0.45, size = 2.8, colour = TINTA) +
+  scale_fill_manual(values = c("por publicación" = NARANJA, "pub., cal. aparte" = AQUA)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  facet_wrap(~ medida, scales = "free_y") +
+  labs(title = "Calibrar con publicaciones no vistas recupera la garantía",
+       subtitle = "Método conforme. Dos medidas en escalas distintas, en paneles separados.",
+       x = NULL, y = NULL) +
+  tema()
+```
+
+La garantía **se recupera entera**: el bosque pasa de **0,838** a **0,900** y la logística de
+0,877 a **0,909**. Lo que parecía una falla del método frente al corrimiento de distribución
+era en buena medida una falla de la calibración.
+
+No sale gratis. Los conjuntos casi se duplican: del **32% al 52%** de casos sin decidir en el
+bosque, y del 55% al 69% en la logística. Esa es la medida honesta de lo que cuesta predecir
+sobre otro laboratorio — y es una medida que la versión anterior de este trabajo no tenía,
+porque confundía las dos fuentes de degradación.
+
+## 4. El decil superior: la hipótesis se confirma a medias
+
+```{r g-decil, echo=FALSE, fig.height=4.4}
+dec <- tab[tab$metodo == "conforme", ]
+largo3 <- rbind(
+  data.frame(dec[, c("peldano", "modelo")], tipo = "todos los casos",  v = dec$cobertura),
+  data.frame(dec[, c("peldano", "modelo")], tipo = "decil superior",   v = dec$cob_top))
+largo3$tipo <- factor(largo3$tipo, c("todos los casos", "decil superior"))
+ggplot(largo3, aes(peldano, v, fill = tipo)) +
+  geom_hline(yintercept = 0.90, linetype = "dashed", colour = TINTA2, linewidth = 0.4) +
+  geom_col(position = position_dodge(width = 0.72), width = 0.62) +
+  geom_text(aes(label = sprintf("%.2f", v)), position = position_dodge(width = 0.72),
+            vjust = -0.45, size = 2.5, colour = TINTA) +
   scale_fill_manual(values = c("todos los casos" = AZUL, "decil superior" = NARANJA)) +
-  scale_y_continuous(limits = c(0, 1.05), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1.06), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
   facet_wrap(~ modelo) +
-  labs(title = "La garantía global no se traslada a los candidatos elegidos",
+  labs(title = "La garantía global no dice nada sobre los candidatos elegidos",
        subtitle = "Cobertura sobre toda la prueba contra cobertura en el 10% mejor ranqueado.",
        x = NULL, y = "cobertura") +
-  tema()
+  tema() + theme(axis.text.x = element_text(angle = 20, hjust = 1))
 ```
 
-Hay dos cosas acá, y las dos importan.
+Dos cosas, y las dos importan.
 
-**Primero: la columna del decil superior es idéntica para los tres métodos.** No es un error
-de cálculo. En el decil de arriba las probabilidades son tan extremas que todos los
-conjuntos tienen una sola etiqueta, así que conforme no cambia **ninguna** decisión
-justamente donde uno la tomaría. Se puede verificar:
+**Primero: en los primeros tres peldaños, conforme no cambia ninguna decisión ahí arriba.**
+La columna del decil es idéntica para los tres métodos. No es un error de cálculo: en el
+decil de arriba las probabilidades son tan extremas que todos los conjuntos tienen una sola
+etiqueta.
 
 ```{r verifica-top, echo=FALSE}
-chk <- do.call(rbind, by(res[res$peldano == "al azar", ], res[res$peldano == "al azar", "metodo"],
-  function(z) data.frame(metodo = z$metodo[1], `cobertura decil` = mean(z$cob_top),
-                         check.names = FALSE)))
+chk <- do.call(rbind, by(res[res$peldano == "al azar", ], res$metodo[res$peldano == "al azar"],
+  function(z) data.frame(metodo = as.character(z$metodo[1]),
+                         `cobertura decil` = mean(z$cob_top), check.names = FALSE)))
 knitr::kable(chk, row.names = FALSE, digits = 4,
              caption = "Peldaño al azar: los tres métodos coinciden hasta el cuarto decimal.")
 ```
 
-**Segundo: ahí la cobertura queda por debajo del objetivo.** 0,883 para el Random Forest por
-publicación, y entre 0,696 y 0,733 para la logística en los tres peldaños.
+En el cuarto peldaño Mondrian sí mueve algo —0,700 a 0,768 en la logística, 0,874 a 0,882 en
+el bosque— pero poco.
 
-## La hipótesis se confirma
+**Segundo, y acá hay que corregir lo que decía la versión anterior: la cobertura del decil
+no siempre queda por debajo del objetivo.**
 
-La garantía se cumple globalmente y **no** se cumple en el subgrupo que uno efectivamente
-mira. La razón es que un candidato del decil superior no fue muestreado al azar: fue elegido
-*porque* su puntaje era extremo. Condicionar por ese evento destruye la intercambiabilidad
-con los puntos de calibración, así que la garantía no se transfiere. Es la **maldición del
-ganador**: el extremo de un ranking concentra a los candidatos que, además de ser buenos,
-tuvieron ruido favorable.
+```{r tabla-decil, echo=FALSE}
+td <- tab[tab$metodo == "conforme", c("peldano", "modelo", "cob_top")]
+td <- reshape(td, idvar = "peldano", timevar = "modelo", direction = "wide")
+names(td) <- c("peldaño", "Logística", "Random Forest")
+td[[2]] <- sprintf("%.3f", td[[2]]); td[[3]] <- sprintf("%.3f", td[[3]])
+knitr::kable(td, row.names = FALSE, align = "lrr",
+             caption = "Cobertura en el decil superior, método conforme.")
+```
+
+El bosque **supera** el 90% en dos de los cuatro escenarios: 0,966 al azar y 0,955 por
+compuesto. La hipótesis se cumple siempre para la logística y solo bajo corrimiento para el
+bosque.
+
+## Qué significa que se confirme a medias
+
+Eso no debilita la conclusión, la precisa. Cuando el modelo es bueno y los datos son
+intercambiables, el decil de arriba es **más fácil** que el promedio: son justamente los
+casos donde el modelo está seguro y tiene razón.
+
+El punto no es que la cobertura del subgrupo sea mala. Es que **no está garantizada**. 0,966
+es suerte y 0,874 es el mismo método fallando, y por construcción no hay forma de saber de
+antemano en cuál de los dos casos uno está. Una garantía que a veces se cumple y a veces no,
+sin que uno pueda distinguir cuándo, no es una garantía sobre ese subgrupo.
+
+La razón es que un candidato del decil superior no fue muestreado al azar: fue elegido
+*porque* su puntaje era extremo, y condicionar por ese evento rompe la intercambiabilidad con
+los puntos de calibración. Es la **maldición del ganador**: el extremo de un ranking
+concentra a los candidatos que, además de ser buenos, tuvieron ruido favorable.
 
 El instrumento correcto para esa pregunta no es el conforme de cobertura sino la **selección
 conforme**, que construye valores $p$ conformes y controla la tasa de falsos descubrimientos
@@ -369,18 +445,28 @@ lo que haría falta.
 
 # Qué nos llevamos
 
-1. **Conforme cumple lo que promete**, y los modelos solos no. 0,902 y 0,904 contra 0,69 y
-   0,82.
+1. **Conforme cumple lo que promete**, y los modelos solos no: 0,902 y 0,903 contra 0,691 y
+   0,821.
+
 2. **La validez es gratis; la eficiencia, no.** El modelo peor alcanza la misma cobertura y
-   paga la diferencia en ambigüedad: 55% contra 20%.
-3. **La garantía vale lo que vale el supuesto.** Cuando el caso nuevo viene de otro
-   laboratorio, la cobertura cae a 0,838 y la promesa deja de cumplirse.
-4. **Y no vale donde uno la necesita.** En la punta del ranking conforme no cambia ninguna
-   decisión, y la cobertura queda por debajo del objetivo.
+   paga la diferencia en ambigüedad: 56% de "no sé" contra 20%.
+
+3. **La cobertura global puede esconder a una clase entera.** Con una sola vara, el bosque
+   cubre el 93% de los activos y el 70% de los inactivos con un global de 0,838. Mondrian las
+   empareja, y eso no se ve si uno mira solo el promedio.
+
+4. **Buena parte de la degradación era calibración, no corrimiento.** Calibrando con
+   publicaciones no vistas la cobertura vuelve a 0,900, al precio de que los conjuntos casi
+   se duplican.
+
+5. **En la punta del ranking la garantía no rige**, aunque a veces se cumpla igual. Conforme
+   no cambia ninguna decisión ahí arriba, y la cobertura va de 0,696 a 0,966 según el modelo
+   y el peldaño, sin que se pueda saber de antemano cuál toca.
 
 La conclusión práctica no es que la predicción conforme no sirva. Es que **la garantía es
-sobre la población, no sobre los candidatos que uno elige**, y confundir las dos cosas es
-exactamente el error que uno comete cuando lee un número y lo toma por una promesa.
+marginal y es sobre la población**, no sobre una predicción individual ni sobre los
+candidatos que uno elige — y confundir esas cosas es exactamente el error que uno comete
+cuando lee un número y lo toma por una promesa.
 
 ```{r info, echo=FALSE}
 cat(R.version.string, "\n")

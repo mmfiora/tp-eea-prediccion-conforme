@@ -2,9 +2,11 @@
 # TP final EEA
 # Regresion logistica vs Random Forest, con y sin prediccion conforme
 #
-# Pregunta: la prediccion conforme promete acertar el 90% de las veces. Se
-# cumple esa promesa? Y se cumple tambien entre los candidatos que el modelo
-# ranquea mas arriba, que son los unicos que uno sintetizaria?
+# Pregunta: la prediccion conforme promete que la etiqueta verdadera va a estar
+# adentro del conjunto el 90% de las veces. Es una promesa PROMEDIO, no sobre una
+# prediccion individual. Se cumple ese promedio? Se cumple adentro de cada clase?
+# Y se cumple entre los candidatos que el modelo ranquea mas arriba, que son los
+# unicos que uno sintetizaria?
 #
 # Correr con:  source("R/prototipo_conforme.R")
 # Da igual desde que carpeta: el script busca solo el CSV.
@@ -63,12 +65,27 @@ desc <- setdiff(names(d), c("especie", "compuesto", "publicacion", "actividad"))
 # el recorte se hace en preparacion/exporta_csv.py y no aca.
 d$sp <- factor(d$especie)
 
-# Estandarizar los descriptores ayuda a que la logistica converja y no cambia el ajuste.
-X <- as.data.frame(cbind(scale(as.matrix(d[, desc])),
+# La matriz entra SIN estandarizar. La media y el desvio se calculan mas tarde,
+# adentro de cada particion y solo con el entrenamiento: estandarizar sobre la
+# tabla entera filtra los momentos marginales de la prueba al ajuste.
+X <- as.data.frame(cbind(as.matrix(d[, desc]),
                          model.matrix(~ sp - 1, data = d)[, -1, drop = FALSE]))
 names(X) <- make.names(names(X))
+DESC <- names(X)[seq_along(desc)]   # las columnas que se estandarizan
 y   <- d$actividad
 y01 <- as.integer(y == "activo")
+
+## ---- estandariza ----
+# Centra y escala los descriptores con la media y el desvio DEL ENTRENAMIENTO, y
+# aplica esos mismos numeros a calibracion y prueba. Ayuda a que la logistica
+# converja; al bosque le da igual, porque los arboles no miran la escala.
+estandariza <- function(Z, idx_tr) {
+  m <- colMeans(Z[idx_tr, DESC, drop = FALSE])
+  s <- apply(Z[idx_tr, DESC, drop = FALSE], 2, sd)
+  s[!is.finite(s) | s == 0] <- 1
+  Z[, DESC] <- sweep(sweep(Z[, DESC, drop = FALSE], 2, m, "-"), 2, s, "/")
+  Z
+}
 
 cat(sprintf("%d filas | %d predictores | %d compuestos | %d publicaciones\n",
             nrow(X), ncol(X), length(unique(d$compuesto)), length(unique(d$publicacion))))
@@ -130,7 +147,13 @@ conj_mondrian <- function(P_cal, y_cal, P_te) {
 metricas <- function(S, y_true, m = NULL) {
   if (!is.null(m)) { S <- S[m, , drop = FALSE]; y_true <- y_true[m] }
   tam <- rowSums(S)
-  c(cobertura = mean(S[cbind(seq_along(y_true), as.integer(y_true))]),
+  cub <- S[cbind(seq_along(y_true), as.integer(y_true))]
+  # La cobertura global puede cumplirse tapando a una clase con la otra, asi que
+  # se mide tambien adentro de cada clase. Es lo que Mondrian promete y lo que la
+  # cobertura global no deja ver.
+  por_clase <- function(k) if (any(y_true == k)) mean(cub[y_true == k]) else NA_real_
+  c(cobertura = mean(cub),
+    cob_activo = por_clase("activo"), cob_inactivo = por_clase("inactivo"),
     tamano = mean(tam), unico = mean(tam == 1),
     no_se = mean(tam == 2), vacio = mean(tam == 0))
 }
@@ -145,39 +168,62 @@ metricas <- function(S, y_true, m = NULL) {
 # La calibracion sale SIEMPRE del lado de entrenamiento: es el escenario real,
 # calibras con lo que tenes y predecis sobre algo que no viste.
 ## ---- particiona ----
+CAL_GRUPO <- "por publicacion, cal. aparte"
+
 particiona <- function(peldano, semilla) {
   set.seed(semilla); n <- nrow(X)
-  te <- if (peldano == "al azar") {
-    sample(n, round(0.25 * n))
-  } else {
-    g  <- if (peldano == "por compuesto") d$compuesto else d$publicacion
-    gs <- sample(unique(g))
-    which(g %in% gs[cumsum(table(g)[gs]) / n <= 0.25])
+  g <- switch(peldano, "al azar" = NULL, "por compuesto" = d$compuesto, d$publicacion)
+
+  if (is.null(g)) {
+    te  <- sample(n, round(0.25 * n))
+    tr  <- setdiff(seq_len(n), te)
+    cal <- sample(tr, round(CAL * length(tr)))
+    return(list(tr = setdiff(tr, cal), cal = cal, te = te))
   }
-  tr  <- setdiff(seq_len(n), te)
-  cal <- sample(tr, round(CAL * length(tr)))
+
+  gs    <- sample(unique(g))
+  acum  <- cumsum(table(g)[gs]) / n
+  te    <- which(g %in% gs[acum <= 0.25])
+  resto <- gs[acum > 0.25]
+  tr    <- setdiff(seq_len(n), te)
+
+  cal <- if (peldano == CAL_GRUPO) {
+    # La calibracion sale de publicaciones que el modelo tampoco vio. Asi los
+    # puntajes de calibracion dejan de ser optimistas: en los otros peldanos la
+    # calibracion comparte publicaciones con el entrenamiento, y entonces la vara
+    # sale mas corta de lo que corresponde al caso nuevo.
+    acum2 <- cumsum(table(g)[resto]) / length(tr)
+    which(g %in% resto[acum2 <= CAL])
+  } else {
+    sample(tr, round(CAL * length(tr)))
+  }
   list(tr = setdiff(tr, cal), cal = cal, te = te)
 }
 
 ## ---- experimento ----
 res <- list()
-for (peldano in c("al azar", "por compuesto", "por publicacion")) {
+PELDANOS <- c("al azar", "por compuesto", "por publicacion", CAL_GRUPO)
+
+for (peldano in PELDANOS) {
   for (sem in seq_len(N_SEM)) {
     p <- particiona(peldano, sem)
     if (length(p$te) < 100 || length(p$cal) < 100) next
 
+    # Estandarizacion con los momentos del entrenamiento de ESTA particion.
+    Xs <- estandariza(X, p$tr)
+
     # --- regresion logistica (el GLM de la materia) -----------------------
-    m   <- glm(y01 ~ ., data = cbind(X[p$tr, ], y01 = y01[p$tr]), family = binomial)
-    pa  <- predict(m, X[p$cal, ], type = "response")
-    pb  <- predict(m, X[p$te, ],  type = "response")
+    m   <- glm(y01 ~ ., data = cbind(Xs[p$tr, ], y01 = y01[p$tr]), family = binomial)
+    pa  <- predict(m, Xs[p$cal, ], type = "response")
+    pb  <- predict(m, Xs[p$te, ],  type = "response")
     P_glm <- list(cal = cbind(activo = pa, inactivo = 1 - pa),
                   te  = cbind(activo = pb, inactivo = 1 - pb))
 
     # --- random forest ----------------------------------------------------
-    rf <- ranger(y ~ ., data = cbind(X[p$tr, ], y = y[p$tr]), num.trees = 300,
+    rf <- ranger(y ~ ., data = cbind(Xs[p$tr, ], y = y[p$tr]), num.trees = 300,
                  min.node.size = 3, probability = TRUE, seed = sem, num.threads = 0)
-    P_rf <- list(cal = predict(rf, X[p$cal, ])$predictions,
-                 te  = predict(rf, X[p$te, ])$predictions)
+    P_rf <- list(cal = predict(rf, Xs[p$cal, ])$predictions,
+                 te  = predict(rf, Xs[p$te, ])$predictions)
 
     for (nm in c("Logistica", "Random Forest")) {
       P <- if (nm == "Logistica") P_glm else P_rf
@@ -206,10 +252,11 @@ ee  <- function(v) sd(v) / sqrt(length(v))
 tab <- do.call(rbind, by(res, list(res$peldano, res$modelo, res$metodo), function(z)
   data.frame(peldano = z$peldano[1], modelo = z$modelo[1], metodo = z$metodo[1],
              cobertura = mean(z$cobertura), ee = ee(z$cobertura),
+             cob_activo = mean(z$cob_activo), cob_inactivo = mean(z$cob_inactivo),
              no_se = mean(z$no_se), vacio = mean(z$vacio),
              cob_top = mean(z$cob_top), ee_top = ee(z$cob_top))))
-tab <- tab[order(match(tab$peldano, c("al azar", "por compuesto", "por publicacion")),
-                 tab$modelo, match(tab$metodo, c("modelo solo", "conforme", "Mondrian"))), ]
+tab <- tab[order(match(tab$peldano, PELDANOS), tab$modelo,
+                 match(tab$metodo, c("modelo solo", "conforme", "Mondrian"))), ]
 
 # Se guardan los resultados crudos, una fila por particion, para que la
 # presentacion y el notebook no tengan que volver a calcularlos.
@@ -218,7 +265,10 @@ saveRDS(res, file.path(SALIDA, "resultados_R.rds"))
 ## ---- impresion ----
 cat(sprintf("\n%s\nOBJETIVO %.0f%%   %d particiones\n%s\n",
             strrep("=", 92), 100 * (1 - ALPHA), N_SEM, strrep("=", 92)))
-print(tab, row.names = FALSE, digits = 3)
-cat('\nno_se   = fraccion de casos donde el conjunto trae las dos etiquetas\n',
-    'vacio   = fraccion donde no trae ninguna (el caso no se parece a la calibracion)\n',
-    'cob_top = cobertura en el decil de arriba del ranking\n', sep = "")
+print(tab[, c("peldano", "modelo", "metodo", "cobertura", "ee",
+              "cob_activo", "cob_inactivo", "no_se", "cob_top")],
+      row.names = FALSE, digits = 3)
+cat('\ncob_activo / cob_inactivo = cobertura adentro de cada clase. La global puede\n',
+    '            cumplirse tapando a una clase con la otra; esto no deja.\n',
+    'no_se     = fraccion de casos donde el conjunto trae las dos etiquetas\n',
+    'cob_top   = cobertura en el decil de arriba del ranking\n', sep = "")
