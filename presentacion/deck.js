@@ -1170,11 +1170,11 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     line: { color: [HEX.verde, HEX.azul, HEX.coral][i], width: 1.5 },
     objectName: `anillo ${i + 1}` }));
   s.addText("Gracias", { placeholder: "title" });
-  // La URL va entera y visible porque esto se mira en video, donde nadie puede
-  // hacer clic; el hipervinculo es para el .pptx y el PDF.
+  // El texto visible no lleva el usuario: la URL completa va en la descripcion
+  // del video, que es donde las pautas piden el link.
   s.addText([
     { text: "Código, datos y documentación\n", options: { bold: true, color: "FFFFFF", fontSize: 18, breakLine: true } },
-    { text: "github.com/mmfiora/tp-eea-prediccion-conforme\n", options: { color: HEX.verde, fontSize: 18, fontFace: "Consolas", breakLine: true,
+    { text: "Ver el repositorio en GitHub\n", options: { color: HEX.verde, fontSize: 19, bold: true, underline: true, breakLine: true,
         hyperlink: { url: "https://github.com/mmfiora/tp-eea-prediccion-conforme" } } },
     { text: "El experimento completo en R, el notebook con los resultados, el marco teórico con las demostraciones y el pipeline de datos reproducible de punta a punta.\n\n", options: { color: HEX.celeste, fontSize: 15, breakLine: true } },
     { text: "Datos: DBAASP (dbaasp.org), Nucleic Acids Research 49(D1), D288–D297, doi:10.1093/nar/gkaa991", options: { color: HEX.apagado, fontSize: 12,
