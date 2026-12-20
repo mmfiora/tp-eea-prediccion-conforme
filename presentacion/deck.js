@@ -568,15 +568,35 @@ pres.addSection({ title: "Parte 2 · Conforme" });
 // =================================================== 21 · intercambiabilidad
 {
   const s = hoja("Intercambiabilidad: el único supuesto");
-  formulaCaja(s, "intercambio", { y: CY, w: 6.6, relleno: 0.4 });
-  txt(s, "Si barajás el orden de los datos, nada cambia. Ninguna observación es especial.",
-    { x: M, y: CY + 1.62, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
-  const b = fila(2, { y: CY + 2.1, h: 1.9 });
-  bloque(s, b[0], { ficha: 1, color: HEX.azul, titulo: "No es independencia",
-    cuerpo: "Más débil: pueden estar correlacionados." });
-  bloque(s, b[1], { ficha: 2, color: HEX.verde, titulo: "Es el único supuesto",
+  txt(s, "Barajar el orden de los datos no cambia nada. Ninguna observación es especial.",
+    { x: M, y: CY - 0.04, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
+
+  // los mismos cinco casos, en otro orden: el color es la identidad
+  const COL = [HEX.azul, HEX.verde, HEX.coral, HEX.ambar, HEX.celeste];
+  const BARAJA = [2, 4, 0, 3, 1];
+  const d = 0.66, hu = 0.17, grupo = 5 * d + 4 * hu;
+  const sep = 1.5, yF = CY + 0.9;
+  const x0 = M + (CW - (2 * grupo + sep)) / 2;
+  tarjeta(s, { x: M, y: CY + 0.44, w: CW, h: 2.0, fill: HEX.tinte, name: "baraja" });
+  [[x0, [0, 1, 2, 3, 4], "los datos como vinieron"],
+   [x0 + grupo + sep, BARAJA, "los mismos, barajados"],
+  ].forEach(([xg, orden, pie]) => {
+    orden.forEach((c, i) => ficha(s, { x: xg + i * (d + hu), y: yF, d,
+      texto: c + 1, color: COL[c], fs: 19 }));
+    txt(s, pie, { x: xg - 0.3, y: yF + d + 0.26, w: grupo + 0.6, h: 0.3, align: "center",
+      fontSize: SUB, color: HEX.apagado });
+  });
+  s.addText("=", { isTextBox: true, x: x0 + grupo, y: yF - 0.12, w: sep, h: 0.9,
+    margin: 0, fontSize: 40, bold: true, color: HEX.tinta, align: "center",
+    valign: "middle", fontFace: THEME.headFontFace });
+  txt(s, "misma probabilidad", { x: x0 + grupo - 0.4, y: yF + d + 0.26, w: sep + 0.8,
+    h: 0.3, align: "center", fontSize: SUB, bold: true, color: HEX.tinta });
+
+  const c = fila(2, { y: CY + 2.64, h: 1.62 });
+  bloque(s, c[0], { ficha: 1, color: HEX.azul, titulo: "No es independencia",
+    cuerpo: "Es más débil: pueden estar correlacionados." });
+  bloque(s, c[1], { ficha: 2, color: HEX.verde, titulo: "Es el único supuesto",
     cuerpo: "El modelo puede ser pésimo e igual vale." });
-  remate(s, "Eso último lo vamos a ver medido.", { y: CY + 4.14, color: HEX.verde });
   notas(s, "Intercambiabilidad: el único supuesto");
 }
 
@@ -605,33 +625,72 @@ pres.addSection({ title: "Parte 2 · Conforme" });
 
 // =================================================== 23 · la vara
 {
-  const s = hoja("La vara: el cuantil, y el +1 que lo cambia todo");
-  formulaCaja(s, "cuantil", { y: CY, w: 4.6, relleno: 0.42 });
-  const b = fila(2, { y: CY + 1.6, h: 2.0 });
-  bloque(s, b[0], { ficha: "+1", color: HEX.verde, fsT: TIT_TARJ,
-    titulo: "El +1 es el caso nuevo",
-    cuerpo: "No tenés n puntajes: tenés n+1, contando el que todavía no viste." });
-  bloque(s, b[1], { ficha: "9", color: HEX.ambar, titulo: "Y un piso aritmético",
-    cuerpo: "Con α = 0,10 hacen falta 9 puntos de calibración como mínimo." });
-  remate(s, "Sin ese +1 la cobertura sería asintótica. Con él vale para cualquier n.",
-    { y: CY + 3.86, color: HEX.verde });
-  notas(s, "La vara: el cuantil, y el +1 que lo cambia todo");
+  const s = hoja("La vara: ordenás los puntajes y cortás");
+  txt(s, "Los puntajes de calibración, de menor a mayor. La vara es el que deja el 90% abajo.",
+    { x: M, y: CY - 0.04, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
+
+  // veinte barras crecientes: dieciocho abajo de la vara y dos arriba
+  const NB = 20, ab = 0.4, hb = 0.1, corte = 18;
+  const ancho = NB * ab + (NB - 1) * hb;
+  const xb = M + (CW - ancho) / 2, base = CY + 2.3, alto0 = 0.3, alto1 = 1.45;
+  for (let i = 0; i < NB; i++) {
+    const h = alto0 + (alto1 - alto0) * i / (NB - 1);
+    s.addShape("roundRect", { x: xb + i * (ab + hb), y: base - h, w: ab, h,
+      rectRadius: 0.05, fill: { color: i < corte ? HEX.azul : HEX.celeste },
+      line: { width: 0 }, objectName: `puntaje ${i + 1}` });
+  }
+  const xc = xb + corte * (ab + hb) - hb / 2;
+  // el guardia rechaza w <= 0, y una vertical de ancho cero lo dispara
+  s.addShape("line", { x: xc, y: CY + 0.5, w: 0.01, h: 1.95,
+    line: { color: HEX.coral, width: 2, dashType: "dash" }, objectName: "la vara" });
+  txt(s, "la vara", { x: xc - 1.3, y: CY + 0.5, w: 1.2, h: 0.3, align: "right",
+    fontSize: SUB + 1, bold: true, color: HEX.coral });
+  txt(s, "el 90% más bajo", { x: xb, y: base + 0.12, w: xc - xb, h: 0.3,
+    align: "center", fontSize: SUB, color: HEX.apagado });
+  txt(s, "el 10% más alto", { x: xc, y: base + 0.12, w: xb + ancho - xc + 0.9, h: 0.3,
+    align: "center", fontSize: SUB, color: HEX.apagado });
+
+  const c = fila(2, { y: CY + 2.86, h: 1.62 });
+  bloque(s, c[0], { ficha: "+1", color: HEX.verde, titulo: "Se cuenta uno de más",
+    cuerpo: "El caso nuevo entra en la cuenta." });
+  bloque(s, c[1], { ficha: "9", color: HEX.ambar, titulo: "Y hay un piso",
+    cuerpo: "Con α = 0,10, hacen falta 9 puntos." });
+  notas(s, "La vara: ordenás los puntajes y cortás");
 }
 
-// =================================================== 24 · el teorema
+// =================================================== 24 · por que funciona
 {
-  const s = hoja("El teorema: la demostración es contar posiciones");
-  txt(s, "Si los n+1 puntajes son intercambiables, el nuevo tiene la misma chance de caer en cualquiera de las n+1 posiciones.",
-    { x: M, y: CY, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
-  formulaCaja(s, "teorema", { y: CY + 0.56, w: 6.8, relleno: 0.44 });
-  const b = fila(2, { y: CY + 2.3, h: 1.68 });
-  bloque(s, b[0], { titulo: "La cota de abajo", color: HEX.verde,
+  const s = hoja("Por qué funciona: contar posiciones");
+  txt(s, "Si los puntajes son intercambiables, el del caso nuevo puede caer en cualquier posición, todas con la misma chance.",
+    { x: M, y: CY - 0.04, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
+
+  // diez ranuras: en nueve la verdad queda adentro del conjunto, en una se escapa
+  const NR = 10, ar = 1.04, hr = 0.16;
+  const anchoR = NR * ar + (NR - 1) * hr;
+  const xr = M + (CW - anchoR) / 2, yr = CY + 0.62;
+  for (let i = 0; i < NR; i++) {
+    const fuera = i === NR - 1;
+    s.addShape("roundRect", { x: xr + i * (ar + hr), y: yr, w: ar, h: 1.22,
+      rectRadius: 0.1, fill: { color: fuera ? HEX.coral : HEX.verde },
+      line: { width: 0 }, objectName: `posicion ${i + 1}` });
+    s.addText(fuera ? "✗" : "✓", { isTextBox: true, x: xr + i * (ar + hr), y: yr,
+      w: ar, h: 1.22, margin: 0, fontSize: 30, bold: true, color: HEX.blanco,
+      align: "center", valign: "middle" });
+  }
+  txt(s, "nueve de cada diez: la verdad queda adentro del conjunto",
+    { x: xr, y: yr + 1.34, w: anchoR - ar - hr, h: 0.3, align: "center",
+      fontSize: SUB + 1, color: HEX.verde, bold: true });
+  txt(s, "se escapa", { x: xr + (NR - 1) * (ar + hr) - 0.3, y: yr + 1.34, w: ar + 0.6,
+    h: 0.3, align: "center", fontSize: SUB + 1, color: HEX.coral, bold: true });
+
+  const c = fila(2, { y: CY + 2.42, h: 1.66 });
+  bloque(s, c[0], { color: HEX.verde, titulo: "La cota de abajo",
     cuerpo: "Pasarse de la vara es que se escape." });
-  bloque(s, b[1], { titulo: "La cota de arriba", color: HEX.azul,
+  bloque(s, c[1], { color: HEX.azul, titulo: "La cota de arriba",
     cuerpo: "No sobrecubre: da lo que pediste." });
-  remate(s, "No aparece ninguna distribución: la demostración es combinatoria.",
-    { y: CY + 4.14, color: HEX.verde });
-  notas(s, "El teorema: la demostración es contar posiciones");
+  remate(s, "Con nuestros 717 casos de calibración, la cobertura queda entre 0,900 y 0,901.",
+    { y: CY + 4.3, color: HEX.verde });
+  notas(s, "Por qué funciona: contar posiciones");
 }
 
 // =================================================== 25 · la vara medida
@@ -672,7 +731,8 @@ pres.addSection({ title: "Parte 2 · Conforme" });
 // =================================================== 26 · una etiqueta entra
 {
   const s = hoja("Una etiqueta entra si supera 0,317");
-  formula(s, "conjunto", { y: CY, w: 2.7 });
+  txt(s, "El conjunto se queda con todas las etiquetas a las que el modelo les dio al menos 0,317.",
+    { x: M, y: CY - 0.04, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
   tabla(s, ["", "P(activo)", "P(inactivo)", "Verdad", "Conjunto"], [
     ["muy seguro", "0,917", "0,083", "activo",
       { text: "{activo}", color: HEX.verde, bold: true }],
@@ -682,8 +742,8 @@ pres.addSection({ title: "Parte 2 · Conforme" });
       { text: "{activo, inactivo}", color: HEX.ambar, bold: true }],
     ["casi no opina", "0,513", "0,487", "activo",
       { text: "{activo, inactivo}", color: HEX.ambar, bold: true }],
-  ], { x: M, y: CY + 0.72, w: CW, anchos: [3.17, 1.7, 1.7, 1.7, 3.7], rowH: 0.44,
-       fs: 15, alinea: "center" });
+  ], { x: M, y: CY + 0.58, w: CW, anchos: [3.17, 1.7, 1.7, 1.7, 3.7], rowH: 0.5,
+       fs: 16, alinea: "center" });
   remate(s, "El tercero: 0,322 supera a 0,317 por cinco milésimas, así que inactivo también entra.",
     { y: CY + 3.14, color: HEX.ambar });
   remate(s, "Todos los “no sé” son así: una opinión que no alcanza para descartar la otra.",
@@ -1110,10 +1170,15 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     line: { color: [HEX.verde, HEX.azul, HEX.coral][i], width: 1.5 },
     objectName: `anillo ${i + 1}` }));
   s.addText("Gracias", { placeholder: "title" });
+  // La URL va entera y visible porque esto se mira en video, donde nadie puede
+  // hacer clic; el hipervinculo es para el .pptx y el PDF.
   s.addText([
     { text: "Código, datos y documentación\n", options: { bold: true, color: "FFFFFF", fontSize: 18, breakLine: true } },
-    { text: "github.com/mmfiora/tp-eea-prediccion-conforme\n\n", options: { color: HEX.verde, fontSize: 18, fontFace: "Consolas", breakLine: true } },
-    { text: "El experimento completo en R, el notebook con los resultados, el marco teórico con las demostraciones y el pipeline de datos reproducible de punta a punta.", options: { color: HEX.celeste, fontSize: 15 } },
+    { text: "github.com/mmfiora/tp-eea-prediccion-conforme\n", options: { color: HEX.verde, fontSize: 18, fontFace: "Consolas", breakLine: true,
+        hyperlink: { url: "https://github.com/mmfiora/tp-eea-prediccion-conforme" } } },
+    { text: "El experimento completo en R, el notebook con los resultados, el marco teórico con las demostraciones y el pipeline de datos reproducible de punta a punta.\n\n", options: { color: HEX.celeste, fontSize: 15, breakLine: true } },
+    { text: "Datos: DBAASP (dbaasp.org), Nucleic Acids Research 49(D1), D288–D297, doi:10.1093/nar/gkaa991", options: { color: HEX.apagado, fontSize: 12,
+        hyperlink: { url: "https://doi.org/10.1093/nar/gkaa991" } } },
   ], { placeholder: "sub" });
   s.addNotes("Gracias.\n\nTodo está en el repositorio: el script de R con el experimento completo, el notebook con los resultados y los gráficos, un documento con el marco teórico y las demostraciones, y el pipeline de preparación de datos que va de la base cruda al CSV final.");
 }

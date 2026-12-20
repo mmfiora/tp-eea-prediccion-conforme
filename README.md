@@ -82,6 +82,12 @@ Es una hipótesis, no un anuncio. Si los datos dicen otra cosa, se reporta eso.
 [DBAASP](https://dbaasp.org/), de acceso público. Péptidos anfifílicos: péptidos cortos con
 una cola de ácido graso, una familia prometedora de antibióticos.
 
+> Los datos provienen de DBAASP (<https://dbaasp.org>), un recurso de acceso abierto de
+> péptidos antimicrobianos. Sus términos permiten acceder, descargar, copiar, usar, adaptar
+> y redistribuir los datos sin restricción, a cambio de acreditar la fuente, también cuando
+> se los redistribuye modificados o combinados con otros. Por eso este repositorio incluye
+> `preparacion/dbaasp_v4.sqlite` y esta nota.
+
 - Cada fila es **un péptido ensayado contra una bacteria**: 3.185 filas, 790 compuestos,
   174 publicaciones.
 - Las bacterias son **nueve**, el panel contra el que se decide un candidato. Están listadas
@@ -297,5 +303,9 @@ de la cátedra y no nos corresponde redistribuirlos.
 - Angelopoulos & Bates, *A Gentle Introduction to Conformal Prediction and Distribution-Free
   Uncertainty Quantification*, arXiv:2107.07511.
 - Vovk, Gammerman & Shafer, *Algorithmic Learning in a Random World*, Springer.
-- [DBAASP](https://dbaasp.org/).
+- *DBAASP v3: database of antimicrobial/cytotoxic activity and structure of peptides as a
+  resource for development of new therapeutics*, Nucleic Acids Research 49(D1), D288–D297,
+  [doi:10.1093/nar/gkaa991](https://doi.org/10.1093/nar/gkaa991). Datos tomados de
+  [DBAASP](https://dbaasp.org/) bajo sus
+  [términos de uso](https://dbaasp.org/terms-and-conditions).
 - Material de la cátedra de Enfoque Estadístico del Aprendizaje.
