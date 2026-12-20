@@ -22,7 +22,8 @@ suppressPackageStartupMessages({
 })
 
 ALPHA <- 0.10       # queremos 90% de cobertura
-N_SEM <- 25         # particiones por peldano
+N_SEM <- 25         # primigenias: particiones por peldano
+N_BOSQ<- 10         # semillero: bosques por primigenia
 CAL   <- 0.30       # del lado de entrenamiento, cuanto va a calibracion
 
 # Busca datos/peptidos_mic.csv sin depender del directorio de trabajo. Hace falta
@@ -211,20 +212,40 @@ particiona <- function(peldano, semilla) {
 res <- list()
 PELDANOS <- c("al azar", "por compuesto", "por publicacion", CAL_GRUPO)
 
+METODOS <- c("modelo solo", "conforme", "Mondrian")
+
+# Aplica las tres formas de decidir a un mismo juego de probabilidades y
+# devuelve las metricas de cada una.
+mide <- function(P, y_cal, y_te) {
+  # el decil de arriba del ranking: los que uno mandaria a sintetizar
+  top10 <- P$te[, "activo"] >= quantile(P$te[, "activo"], 0.90)
+  sapply(METODOS, function(met) {
+    S <- switch(met,
+                "modelo solo" = conj_modelo(P$te),
+                "conforme"    = conj_conforme(P$cal, y_cal, P$te),
+                "Mondrian"    = conj_mondrian(P$cal, y_cal, P$te))
+    c(metricas(S, y_te), cob_top = metricas(S, y_te, top10)[["cobertura"]])
+  }, simplify = FALSE)
+}
+
 for (peldano in PELDANOS) {
-  for (sem in seq_len(N_SEM)) {
+  for (sem in seq_len(N_SEM)) {              # las primigenias
     p <- particiona(peldano, sem)
     if (length(p$te) < 100 || length(p$cal) < 100) next
 
     # Estandarizacion con los momentos del entrenamiento de ESTA particion.
     Xs <- estandariza(X, p$tr)
+    yc <- y[p$cal]; yt <- y[p$te]
 
     # --- regresion logistica (el GLM de la materia) -----------------------
+    # Se ajusta UNA sola vez por primigenia: el IRLS no tiene azar interno, asi
+    # que correrla N_BOSQ veces daria N_BOSQ copias identicas. Medido: 30
+    # corridas sobre la misma particion dan 1 solo valor distinto.
     m   <- glm(y01 ~ ., data = cbind(Xs[p$tr, ], y01 = y01[p$tr]), family = binomial)
     pa  <- predict(m, Xs[p$cal, ], type = "response")
     pb  <- predict(m, Xs[p$te, ],  type = "response")
-    P_glm <- list(cal = cbind(activo = pa, inactivo = 1 - pa),
-                  te  = cbind(activo = pb, inactivo = 1 - pb))
+    M_glm <- mide(list(cal = cbind(activo = pa, inactivo = 1 - pa),
+                       te  = cbind(activo = pb, inactivo = 1 - pb)), yc, yt)
 
     # --- random forest ----------------------------------------------------
     # Los hiperparametros no se ajustan, y es una decision medida y no comodidad.
@@ -237,26 +258,28 @@ for (peldano in PELDANOS) {
     # proyecto ya habia explorado. Ajustar aca agregaria otra fuga -- el mismo
     # error que la estandarizacion y que calibrar por filas -- sin aportar al
     # punto, que no es quien predice mejor sino si la garantia se cumple.
-    rf <- ranger(y ~ ., data = cbind(Xs[p$tr, ], y = y[p$tr]), num.trees = 300,
-                 min.node.size = 3, probability = TRUE, seed = sem, num.threads = 0)
-    P_rf <- list(cal = predict(rf, Xs[p$cal, ])$predictions,
-                 te  = predict(rf, Xs[p$te, ])$predictions)
+    #
+    # El semillero: N_BOSQ bosques sobre la MISMA primigenia, y se promedian las
+    # METRICAS de cada uno. No se promedian las probabilidades: eso seria otro
+    # modelo, un ensamble de N_BOSQ bosques, y cambiaria lo que se esta midiendo.
+    # Promediar metricas solo saca el ruido del bosque y deja el de la particion,
+    # que es el que domina (97% de la varianza, medido).
+    bosques <- lapply(seq_len(N_BOSQ), function(sb) {
+      rf <- ranger(y ~ ., data = cbind(Xs[p$tr, ], y = y[p$tr]), num.trees = 300,
+                   min.node.size = 3, probability = TRUE, seed = 1000 * sem + sb,
+                   num.threads = 0)
+      mide(list(cal = predict(rf, Xs[p$cal, ])$predictions,
+                te  = predict(rf, Xs[p$te, ])$predictions), yc, yt)
+    })
+    M_rf <- sapply(METODOS, function(met)
+      rowMeans(sapply(bosques, function(z) z[[met]]), na.rm = TRUE),
+      simplify = FALSE)
 
     for (nm in c("Logistica", "Random Forest")) {
-      P <- if (nm == "Logistica") P_glm else P_rf
-      yte <- y[p$te]
-      # el decil de arriba del ranking: los que uno mandaria a sintetizar
-      top10 <- P$te[, "activo"] >= quantile(P$te[, "activo"], 0.90)
-      for (met in c("modelo solo", "conforme", "Mondrian")) {
-        S <- switch(met,
-                    "modelo solo" = conj_modelo(P$te),
-                    "conforme"    = conj_conforme(P$cal, y[p$cal], P$te),
-                    "Mondrian"    = conj_mondrian(P$cal, y[p$cal], P$te))
+      M <- if (nm == "Logistica") M_glm else M_rf
+      for (met in METODOS)
         res[[length(res) + 1]] <- data.frame(
-          peldano = peldano, semilla = sem, modelo = nm, metodo = met,
-          t(metricas(S, yte)),
-          cob_top = metricas(S, yte, top10)[["cobertura"]])
-      }
+          peldano = peldano, semilla = sem, modelo = nm, metodo = met, t(M[[met]]))
     }
   }
   cat("  listo:", peldano, "\n")
