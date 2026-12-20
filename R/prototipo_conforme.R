@@ -159,14 +159,21 @@ metricas <- function(S, y_true, m = NULL) {
 }
 
 # ==================================================================== escalera
-# Cada peldano rompe un poco mas la intercambiabilidad, que es el supuesto del
-# que depende la garantia conforme:
+# Los tres primeros peldanos rompen cada vez un poco mas la intercambiabilidad,
+# que es el supuesto del que depende la garantia conforme, y el cuarto repara la
+# calibracion:
 #   al azar         -- calibracion y prueba salen del mismo monton
 #   por compuesto   -- los peptidos de prueba no estuvieron en entrenamiento
 #   por publicacion -- ademas vienen de otro laboratorio, con otro medio y otras cepas
+#   + cal. aparte   -- ademas la calibracion sale de publicaciones que el modelo
+#                      tampoco vio
 #
-# La calibracion sale SIEMPRE del lado de entrenamiento: es el escenario real,
-# calibras con lo que tenes y predecis sobre algo que no viste.
+# En los tres primeros la calibracion se sortea por filas del lado de
+# entrenamiento, que es lo que uno hace por defecto. El cuarto muestra que eso
+# era justamente el problema: esas filas vienen de publicaciones que el modelo ya
+# habia visto, asi que los puntajes salen optimistas y la vara queda corta.
+# Apartando publicaciones enteras para calibrar, la cobertura del bosque en el
+# peldano por publicacion vuelve de 0.838 a 0.900.
 ## ---- particiona ----
 CAL_GRUPO <- "por publicacion, cal. aparte"
 

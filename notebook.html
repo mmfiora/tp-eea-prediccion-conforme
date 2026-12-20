@@ -1988,14 +1988,21 @@ tres significa nada sola.</p>
 <span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>}</span>
 <span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a></span>
 <span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co"># ==================================================================== escalera</span></span>
-<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co"># Cada peldano rompe un poco mas la intercambiabilidad, que es el supuesto del</span></span>
-<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co"># que depende la garantia conforme:</span></span>
-<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#   al azar         -- calibracion y prueba salen del mismo monton</span></span>
-<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#   por compuesto   -- los peptidos de prueba no estuvieron en entrenamiento</span></span>
-<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#   por publicacion -- ademas vienen de otro laboratorio, con otro medio y otras cepas</span></span>
-<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co"># La calibracion sale SIEMPRE del lado de entrenamiento: es el escenario real,</span></span>
-<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co"># calibras con lo que tenes y predecis sobre algo que no viste.</span></span></code></pre></div>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co"># Los tres primeros peldanos rompen cada vez un poco mas la intercambiabilidad,</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co"># que es el supuesto del que depende la garantia conforme, y el cuarto repara la</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co"># calibracion:</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#   al azar         -- calibracion y prueba salen del mismo monton</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#   por compuesto   -- los peptidos de prueba no estuvieron en entrenamiento</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#   por publicacion -- ademas vienen de otro laboratorio, con otro medio y otras cepas</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#   + cal. aparte   -- ademas la calibracion sale de publicaciones que el modelo</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#                      tampoco vio</span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co"># En los tres primeros la calibracion se sortea por filas del lado de</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co"># entrenamiento, que es lo que uno hace por defecto. El cuarto muestra que eso</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co"># era justamente el problema: esas filas vienen de publicaciones que el modelo ya</span></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co"># habia visto, asi que los puntajes salen optimistas y la vara queda corta.</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co"># Apartando publicaciones enteras para calibrar, la cobertura del bosque en el</span></span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a><span class="co"># peldano por publicacion vuelve de 0.838 a 0.900.</span></span></code></pre></div>
 <div id="qué-quiere-decir-y-qué-no-ese-90" class="section level2" number="5.1">
 <h2><span class="header-section-number">5.1</span> Qué quiere decir, y
 qué no, ese 90%</h2>

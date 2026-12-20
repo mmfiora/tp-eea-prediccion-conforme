@@ -44,8 +44,11 @@ calibración    →  el modelo predice acá, y se mide cuánto erró
 prueba         →  acá se verifica si la promesa se cumple
 ```
 
-La calibración sale siempre del lado de entrenamiento. Es el escenario real: calibrás con
-lo que tenés y predecís sobre algo que no viste.
+La calibración sale del lado de entrenamiento, que es el escenario real: calibrás con lo
+que tenés y predecís sobre algo que no viste. En los tres primeros peldaños se sortea por
+filas, que es lo que uno hace por defecto. El cuarto la arma con **publicaciones enteras**
+que el modelo tampoco vio, y es el que muestra que ese sorteo por filas era justamente el
+problema: la vara salía corta porque se medía sobre casos que el modelo ya conocía.
 
 ### 3. Ajusta los dos modelos
 
