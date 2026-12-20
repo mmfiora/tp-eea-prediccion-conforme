@@ -1,0 +1,78 @@
+{
+  "peldanos": ["al azar", "por compuesto", "por publicacion", "pub. + cal. aparte"],
+  "metodos": ["modelo solo", "conforme", "Mondrian"],
+  "modelos": ["Logistica", "Random Forest"],
+  "cobertura": {
+    "Logistica|modelo solo": [0.6914, 0.6849, 0.6548, 0.6392],
+    "Logistica|conforme": [0.902, 0.8974, 0.8767, 0.9092],
+    "Logistica|Mondrian": [0.9033, 0.8964, 0.8815, 0.9025],
+    "Random Forest|modelo solo": [0.8215, 0.7744, 0.6975, 0.693],
+    "Random Forest|conforme": [0.9035, 0.8842, 0.8371, 0.9008],
+    "Random Forest|Mondrian": [0.9018, 0.8867, 0.8592, 0.8957]
+  },
+  "cob_activo": {
+    "Logistica|modelo solo": [0.8092, 0.8057, 0.7754, 0.7562],
+    "Logistica|conforme": [0.9682, 0.9663, 0.9467, 0.9631],
+    "Logistica|Mondrian": [0.9055, 0.8917, 0.8789, 0.8912],
+    "Random Forest|modelo solo": [0.8733, 0.8479, 0.8284, 0.8349],
+    "Random Forest|conforme": [0.9413, 0.9345, 0.9285, 0.9632],
+    "Random Forest|Mondrian": [0.9005, 0.8824, 0.8725, 0.8927]
+  },
+  "cob_inactivo": {
+    "Logistica|modelo solo": [0.5286, 0.5249, 0.4883, 0.4848],
+    "Logistica|conforme": [0.8106, 0.8065, 0.7776, 0.8354],
+    "Logistica|Mondrian": [0.9004, 0.9035, 0.8822, 0.9195],
+    "Random Forest|modelo solo": [0.75, 0.6755, 0.5099, 0.4934],
+    "Random Forest|conforme": [0.8512, 0.8168, 0.7051, 0.814],
+    "Random Forest|Mondrian": [0.9033, 0.8916, 0.836, 0.9003]
+  },
+  "no_se": {
+    "Logistica|modelo solo": [0, 0, 0, 0],
+    "Logistica|conforme": [0.555, 0.5647, 0.5469, 0.6881],
+    "Logistica|Mondrian": [0.6109, 0.6128, 0.6068, 0.7014],
+    "Random Forest|modelo solo": [0, 0, 0, 0],
+    "Random Forest|conforme": [0.1996, 0.2725, 0.3179, 0.5259],
+    "Random Forest|Mondrian": [0.2218, 0.2976, 0.3917, 0.5432]
+  },
+  "unico": {
+    "Logistica|modelo solo": [1, 1, 1, 1],
+    "Logistica|conforme": [0.445, 0.4353, 0.4531, 0.3119],
+    "Logistica|Mondrian": [0.3891, 0.3872, 0.3932, 0.2986],
+    "Random Forest|modelo solo": [1, 1, 1, 1],
+    "Random Forest|conforme": [0.8004, 0.7275, 0.6821, 0.4741],
+    "Random Forest|Mondrian": [0.7782, 0.7024, 0.6083, 0.4568]
+  },
+  "cob_top": {
+    "Logistica|modelo solo": [0.7327, 0.7153, 0.6957, 0.6999],
+    "Logistica|conforme": [0.7327, 0.7153, 0.6957, 0.6999],
+    "Logistica|Mondrian": [0.7327, 0.7173, 0.6992, 0.7677],
+    "Random Forest|modelo solo": [0.9665, 0.9564, 0.8825, 0.8785],
+    "Random Forest|conforme": [0.9665, 0.9564, 0.8825, 0.8785],
+    "Random Forest|Mondrian": [0.9665, 0.9564, 0.8825, 0.8813]
+  },
+  "ee": {
+    "Logistica|modelo solo": [0.003, 0.0044, 0.0049, 0.0059],
+    "Logistica|conforme": [0.0031, 0.0038, 0.0047, 0.0054],
+    "Logistica|Mondrian": [0.0029, 0.0032, 0.0038, 0.0058],
+    "Random Forest|modelo solo": [0.0027, 0.0041, 0.0049, 0.0045],
+    "Random Forest|conforme": [0.0026, 0.0043, 0.0065, 0.0069],
+    "Random Forest|Mondrian": [0.0027, 0.0047, 0.0052, 0.0055]
+  },
+  "min": {
+    "Logistica|modelo solo": [0.6658, 0.6562, 0.6144, 0.5864],
+    "Logistica|conforme": [0.8668, 0.8501, 0.8356, 0.8588],
+    "Logistica|Mondrian": [0.8706, 0.8555, 0.8506, 0.8471],
+    "Random Forest|modelo solo": [0.7996, 0.7311, 0.6277, 0.6535],
+    "Random Forest|conforme": [0.881, 0.8355, 0.7686, 0.83],
+    "Random Forest|Mondrian": [0.8807, 0.8173, 0.8083, 0.8515]
+  },
+  "max": {
+    "Logistica|modelo solo": [0.7224, 0.7361, 0.6973, 0.6924],
+    "Logistica|conforme": [0.9271, 0.9281, 0.9194, 0.9578],
+    "Logistica|Mondrian": [0.9284, 0.9347, 0.9207, 0.9533],
+    "Random Forest|modelo solo": [0.8554, 0.8206, 0.7405, 0.7355],
+    "Random Forest|conforme": [0.9337, 0.9299, 0.8889, 0.9508],
+    "Random Forest|Mondrian": [0.9339, 0.9185, 0.9022, 0.949]
+  },
+  "n_filas": 600
+}
