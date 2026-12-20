@@ -280,7 +280,7 @@ de la cátedra y no nos corresponde redistribuirlos.
 - *(nombre)*
 - *(nombre)*
 
-**Contacto:** *(correo del grupo)*
+**Contacto:** mariamercedesfiora@gmail.com
 
 ## Estado
 
