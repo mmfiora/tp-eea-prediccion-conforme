@@ -160,8 +160,10 @@ pres.addSection({ title: "Apertura" });
     x: 11.05 - d / 2, y: 3.75 - d / 2, w: d, h: d, fill: { type: "none" },
     line: { color: [HEX.verde, HEX.azul, HEX.coral][i], width: 1.5 },
     objectName: `anillo ${i + 1}` }));
-  s.addText("GLM y predicción conforme", { placeholder: "title" });
-  s.addText("Qué garantiza cada enfoque, sobre datos de actividad\nde péptidos antimicrobianos",
+  // Son tres nombres pero no tres pares: la logistica y el bosque son los
+  // modelos, el conforme es la capa que va encima. El subtitulo lo aclara.
+  s.addText("GLM, Random Forest\ny predicción conforme", { placeholder: "title" });
+  s.addText("Dos modelos y tres formas de responder, sobre datos\nde actividad de péptidos antimicrobianos",
     { placeholder: "sub" });
   s.addText("Trabajo final  ·  Enfoque Estadístico del Aprendizaje  ·  diciembre de 2026",
     { placeholder: "pie" });

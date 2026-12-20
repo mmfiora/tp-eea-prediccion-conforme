@@ -1,4 +1,4 @@
-# ¿Cuánto vale una garantía? GLM y predicción conforme sobre péptidos antimicrobianos
+# GLM, Random Forest y predicción conforme sobre péptidos antimicrobianos
 
 Trabajo final de **Enfoque Estadístico del Aprendizaje** (Maestría en Explotación de Datos y
 Descubrimiento del Conocimiento, UBA). Es una serie de videos tutoriales más el código que

@@ -52,14 +52,14 @@ function nuevo() {
 
   // Ojo: un arreglo de runs dentro de un layout se escribe como "[object Object]".
   // En defineSlideMaster el texto del pie tiene que ser una cadena sola.
-  const pie = "Enfoque Estadístico del Aprendizaje  ·  GLM y predicción conforme sobre péptidos antimicrobianos";
+  const pie = "Enfoque Estadístico del Aprendizaje  ·  GLM, Random Forest y predicción conforme";
 
   pres.defineSlideMaster({
     title: "PORTADA",
     background: { color: HEX.tinta },
     objects: [
-      { placeholder: { options: { name: "title", type: "title", x: M, y: 2.35, w: CW - 1.2,
-          h: 1.9, fontSize: 48, bold: true, color: HEX.blanco, align: "left", valign: "bottom" },
+      { placeholder: { options: { name: "title", type: "title", x: M, y: 2.1, w: CW - 1.2,
+          h: 2.15, fontSize: 44, bold: true, color: HEX.blanco, align: "left", valign: "bottom" },
         text: " " } },
       { placeholder: { options: { name: "sub", type: "body", x: M, y: 4.32, w: CW - 1.2,
           h: 0.85, fontSize: 19, color: HEX.celeste, align: "left", valign: "top" }, text: " " } },
