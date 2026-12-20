@@ -5,17 +5,30 @@ author: "Trabajo final — Enfoque Estadístico del Aprendizaje"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 output:
   powerpoint_presentation:
+    reference_doc: plantilla.pptx
     slide_level: 2
-    fig_width: 7.5
-    fig_height: 4.2
+    fig_width: 8.0
+    fig_height: 3.4
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
-                      dpi = 160, fig.align = "center")
+# AVISO para quien edite este archivo: el escritor de pptx de pandoc elige el
+# layout segun cuantos bloques tiene la diapositiva. Si una diapositiva lleva una
+# tabla o un grafico Y ADEMAS texto suelto, usa el layout de dos columnas y el
+# titulo queda aplastado a un tercio del ancho. Por eso cada diapositiva lleva o
+# bien texto, o bien UNA tabla o UN grafico, nunca las dos cosas: el mensaje va
+# en el titulo y el detalle en las notas del orador.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, dpi = 170)
+
+# knitr cierra cada grafico con un comentario <!-- --> y pandoc lo cuenta como
+# un bloque mas, asi que abria una diapositiva vacia despues de cada uno. Este
+# hook emite solo la imagen, y de paso fija el ancho.
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf("![](%s){width=7.4in}", x)
+})
+
 library(ggplot2)
 
-# Los resultados crudos los escribe R/prototipo_conforme.R. Si no estan, se corre.
 RDS <- "datos/resultados_R.rds"
 if (!file.exists(RDS)) source("R/prototipo_conforme.R")
 res <- readRDS(RDS)
@@ -49,6 +62,7 @@ tema <- function() {
           legend.position = "top", legend.title = element_blank(),
           legend.text = element_text(colour = TINTA2),
           plot.subtitle = element_text(colour = TINTA2, size = 10),
+          plot.margin = margin(2, 6, 2, 2),
           plot.title.position = "plot")
 }
 pct <- function(x) sprintf("%.0f%%", 100 * x)
@@ -62,12 +76,10 @@ Un péptido candidato a antibiótico. El modelo dice:
 
 > **"Activo contra *E. coli*, con probabilidad 0,87."**
 
-Sintetizar y ensayar ese péptido cuesta tiempo y plata.
+Sintetizarlo y ensayarlo cuesta tiempo y plata. **¿Qué quiere decir ese 0,87?**
 
-**¿Qué quiere decir ese 0,87?**
-
-Si el modelo dice 0,87 mil veces, ¿acierta 870? Casi nunca. Esa probabilidad sale de un
-modelo ajustado, no de una garantía.
+Si el modelo dijera 0,87 mil veces, ¿acertaría 870? Casi nunca. Esa probabilidad sale de un
+modelo ajustado a datos, no de una garantía.
 
 ::: notes
 ⏱ ~1 min
@@ -75,23 +87,17 @@ modelo ajustado, no de una garantía.
 Arrancamos con el problema concreto, que no es abstracto: viene de un proyecto real de
 búsqueda de péptidos antimicrobianos.
 
-La situación es esta. Tenés un modelo que te dice "este péptido es activo contra E. coli
-con probabilidad 0,87". Y con eso tenés que decidir si lo mandás a sintetizar, que cuesta
-tiempo y plata.
+Tenés un modelo que te dice "este péptido es activo contra E. coli con probabilidad 0,87". Y
+con eso tenés que decidir si lo mandás a sintetizar, que cuesta tiempo y plata.
 
-La pregunta que nos hicimos es la más básica de todas: ¿qué significa ese 0,87? Uno
-esperaría que si el modelo dice 0,87 mil veces, acierte unas 870. Y resulta que casi nunca
-es así. Ese número sale de un modelo ajustado a datos, no de ninguna garantía.
+La pregunta que nos hicimos es la más básica de todas: ¿qué significa ese 0,87? Uno esperaría
+que si el modelo dice 0,87 mil veces, acierte unas 870. Y resulta que casi nunca es así. Ese
+número sale de un modelo ajustado a datos, no de ninguna garantía.
 
 Todo el trabajo sale de esa pregunta.
 :::
 
-## Qué comparamos
-
-Dos formas de poner un número de incertidumbre al lado de una predicción:
-
-Supuestos fuertes y conclusiones fuertes, contra supuestos débiles y conclusiones débiles.
-**No compiten: contestan preguntas distintas.**
+## No compiten: contestan preguntas distintas
 
 | | De dónde sale la garantía | Qué te da |
 |---|---|---|
@@ -104,125 +110,129 @@ Supuestos fuertes y conclusiones fuertes, contra supuestos débiles y conclusion
 El tema que elegimos de la lista de la cátedra es la comparación entre el enfoque GLM y la
 predicción conforme.
 
-Y lo primero que hay que aclarar es a qué nivel se compara. No comparamos dos modelos:
+Lo primero que hay que aclarar es a qué nivel se compara. No comparamos dos modelos:
 comparamos dos marcos, y los dos contestan la misma pregunta —de dónde sale la
 incertidumbre— de maneras opuestas.
 
-El GLM te da una garantía que depende de que el modelo esté bien especificado. A cambio te
-da mucho: errores estándar, intervalos de confianza, test de hipótesis sobre los
-coeficientes. Supuestos fuertes, conclusiones fuertes.
+El GLM te da una garantía que depende de que el modelo esté bien especificado. A cambio te da
+mucho: errores estándar, intervalos de confianza, test sobre los coeficientes. Supuestos
+fuertes, conclusiones fuertes.
 
-La predicción conforme casi no pide nada: un solo supuesto, que se llama intercambiabilidad.
-A cambio te da una sola cosa, pero te la da con muestra finita y sin suponer ninguna
-distribución.
+La predicción conforme casi no pide nada: un solo supuesto, la intercambiabilidad. A cambio
+te da una sola cosa, pero te la da con muestra finita y sin suponer ninguna distribución.
+Supuestos débiles, conclusiones débiles.
 
 La conclusión del trabajo es que no compiten. El GLM contesta "qué maneja la actividad"; el
-conforme contesta "cuánta confianza le tengo a este péptido". Son preguntas distintas.
+conforme contesta "cuánta confianza le tengo a este péptido".
 :::
 
-## La hipótesis
+## La hipótesis, en tres preguntas
 
-> La predicción conforme promete que la etiqueta verdadera va a caer adentro del conjunto
-> el 90% de las veces.
-
-Tres preguntas:
+> La predicción conforme promete que la etiqueta verdadera cae adentro del conjunto el 90% de
+> las veces.
 
 1. ¿Se cumple ese promedio?
 2. ¿Se cumple **adentro de cada clase**?
-3. ¿Se cumple entre los candidatos que el modelo **ranquea más arriba**, que son los que
-   uno manda a sintetizar?
+3. ¿Se cumple entre los candidatos que el modelo **ranquea más arriba**, que son los que uno
+   manda a sintetizar?
 
 ::: notes
 ⏱ ~1 min
 
-La hipótesis del trabajo es la promesa del método: la etiqueta verdadera cae adentro del
-conjunto el 90% de las veces.
-
-Y la desarmamos en tres preguntas, que son las tres partes de los resultados.
+La hipótesis del trabajo es la promesa del método, y la desarmamos en tres preguntas que son
+las tres partes de los resultados.
 
 La primera es la obvia: ¿se cumple ese promedio? La respuesta va a ser que sí, y clavado,
 cuando el supuesto se cumple.
 
-La segunda es más fina: ese 90% es un promedio sobre todo. ¿Se cumple también adentro de
-cada clase, o hay una clase que se está llevando puesta a la otra?
+La segunda es más fina: ese 90% es un promedio sobre todo. ¿Se cumple también adentro de cada
+clase, o hay una clase que se está llevando puesta a la otra?
 
-Y la tercera es la que importa en la práctica: el 90% es sobre todos los candidatos, pero
-uno no sintetiza todos. Sintetiza los diez o veinte mejores. ¿La garantía vale ahí?
+Y la tercera es la que importa en la práctica: uno no sintetiza todos los candidatos,
+sintetiza los diez o veinte mejores. ¿La garantía vale ahí?
 
 Spoiler: la primera da que sí, la segunda da que no, y la tercera da que a veces.
 :::
 
 # Parte 1 · El problema y el enfoque GLM
 
-## Los datos
+## Los datos: 8.193 ensayos de DBAASP
 
-**DBAASP v4** — base pública de péptidos antimicrobianos.
+Base pública de péptidos antimicrobianos, versión 4.
 
-```
-8.193 ensayos crudos
-```
-
-Cada fila trae: la secuencia, la estructura química (SMILES), la bacteria, la cepa, el
-medio de cultivo, la publicación de donde salió, y el **MIC medido**.
-
-El MIC es la concentración mínima que inhibe el crecimiento. De ahí sale la etiqueta:
+Cada fila trae la secuencia, la estructura química completa, la bacteria, la cepa, el medio de
+cultivo, la publicación de origen y el **MIC medido**.
 
 $$\text{activo} \iff \text{MIC} \le 32\ \mu g/mL$$
 
 ::: notes
 ⏱ ~1,5 min
 
-Los datos salen de DBAASP, que es la base pública de péptidos antimicrobianos. Versión 4.
+Los datos salen de DBAASP, la base pública de péptidos antimicrobianos, versión 4. De ahí
+leemos una vista ya armada que trae 8.193 ensayos crudos.
 
-De ahí leemos una vista ya armada que trae 8.193 ensayos crudos. Cada fila trae la
-secuencia del péptido, su estructura química completa en formato SMILES, contra qué bacteria
-lo probaron, qué cepa, en qué medio de cultivo, de qué paper salió, y el resultado: el MIC
-medido.
+Cada fila trae la secuencia del péptido, su estructura química completa en formato SMILES,
+contra qué bacteria lo probaron, qué cepa, en qué medio de cultivo, de qué paper salió, y el
+resultado: el MIC medido.
 
 El MIC es la concentración mínima que inhibe el crecimiento de la bacteria. Cuanto más bajo,
 más potente el péptido.
 
-Y la etiqueta sale de ahí con un umbral: un péptido es activo si inhibe a 32 microgramos
-por mililitro o menos. Ese umbral es el que se usa en la literatura del área.
+Y la etiqueta sale de ahí con un umbral: un péptido es activo si inhibe a 32 microgramos por
+mililitro o menos, que es el umbral que se usa en la literatura del área.
+:::
+
+## Así es uno de los candidatos: RRRR con cola C14
+
+![](figuras/peptido.png){width=7.4in}
+
+::: notes
+⏱ ~1 min
+
+Para que no quede abstracto: esto es un compuesto real de la base, de los que la hipótesis va
+a clasificar.
+
+Es un tetrapéptido de cuatro argininas. A la izquierda ven la cola lipídica de catorce
+carbonos, que es lo que le permite insertarse en la membrana bacteriana. Las cuatro ramas con
+nitrógenos en azul son los grupos guanidinio de las argininas, que a pH fisiológico están
+cargados positivamente: esa carga es la que lo atrae a la membrana bacteriana, que es
+negativa. Y el extremo de abajo a la izquierda está amidado.
+
+Peso molecular 852, sesenta átomos. Activo contra Staphylococcus epidermidis.
+
+Los catorce descriptores que usa el modelo son justamente medidas de esto: cuánta carga
+positiva tiene, qué largo es la cola, cuán hidrofóbico es.
 :::
 
 ## Una fila es un ensayo, no un péptido
 
-La vista agrupa por **péptido × bacteria × cepa × publicación**.
+La vista agrupa por **péptido × bacteria × cepa × publicación**. El mismo péptido aparece en
+varias filas si lo probaron contra varias bacterias.
 
-El mismo péptido aparece en varias filas si lo probaron contra varias bacterias:
+**3.185 filas, pero solo 790 compuestos.** Cada compuesto aparece, en promedio, cuatro veces.
 
-```
-3.185 filas  pero  790 compuestos
-```
-
-Cada compuesto aparece, en promedio, **cuatro veces**.
-
-**Este detalle explica la mitad del trabajo.**
+Este detalle explica la mitad del trabajo.
 
 ::: notes
 ⏱ ~1,5 min
 
-Y acá hay un detalle que parece menor y que explica la mitad del trabajo.
+Y acá hay un detalle que parece menor y explica la mitad del trabajo.
 
-Una fila no es un péptido. Es un ensayo: un péptido probado contra una bacteria, en una
-cepa, reportado en una publicación.
+Una fila no es un péptido: es un ensayo. Un péptido probado contra una bacteria, en una cepa,
+reportado en una publicación. Entonces el mismo péptido aparece en varias filas.
 
-Entonces el mismo péptido aparece en varias filas. Al final de la limpieza nos quedan 3.185
-filas pero solo 790 compuestos distintos. O sea que cada compuesto aparece en promedio
-cuatro veces.
+Al final de la limpieza nos quedan 3.185 filas pero solo 790 compuestos distintos. Cada
+compuesto aparece en promedio cuatro veces.
 
-¿Por qué importa? Porque si partís los datos al azar para validar, el mismo péptido va a
-quedar de los dos lados. El modelo entrena con él y después lo evaluás con él, contra otra
-bacteria. Eso infla cualquier medición de performance.
+¿Por qué importa? Porque si partís los datos al azar para validar, el mismo péptido queda de
+los dos lados: el modelo entrena con él y después lo evaluás con él, contra otra bacteria. Eso
+infla cualquier medición de performance.
 
-Y, como vamos a ver, es exactamente lo que pone en duda el supuesto de la predicción
-conforme. Guárdense este número: 3.185 filas, 790 compuestos.
+Y es exactamente lo que pone en duda el supuesto de la predicción conforme. Guárdense el
+número: 3.185 filas, 790 compuestos.
 :::
 
-## El embudo
-
-Se va el 61%. Las dos etapas grandes son **los duplicados** y **el panel**.
+## De 8.193 a 3.185: se va el 61%
 
 | Etapa | Quedan |
 |---|---:|
@@ -236,60 +246,54 @@ Se va el 61%. Las dos etapas grandes son **los duplicados** y **el panel**.
 ::: notes
 ⏱ ~2 min
 
-Este es el embudo de la preparación. De 8.193 a 3.185, se va el 61% de los datos. Todo está
-en un solo script de Python y queda registrado en un reporte, etapa por etapa.
+Este es el embudo de la preparación. Todo está en un solo script de Python y queda registrado
+en un reporte, etapa por etapa.
 
 Las dos etapas grandes son los duplicados y el panel de bacterias.
 
-Los duplicados se llevan el 28%, y ahí hubo que tomar una decisión interesante. Dos filas
-son "la misma medición" si coinciden en secuencia, especie y terminales, pero
-deliberadamente NO en la cepa. ¿Por qué? Porque la unidad de la decisión es "¿este
-compuesto sirve contra E. coli?", no contra una cepa puntual.
+Los duplicados se llevan el 28%, y ahí hubo que tomar una decisión interesante. Dos filas son
+"la misma medición" si coinciden en secuencia, especie y terminales, pero deliberadamente NO
+en la cepa, porque la unidad de la decisión es "¿este compuesto sirve contra E. coli?", no
+contra una cepa puntual.
 
 Pero la cepa sí se usa para resolver contradicciones. De 1.174 claves repetidas, 224 tenían
-etiquetas que se contradecían, y el 62% de esas tenía cepas distintas a los dos lados. Eso
-no es un desacuerdo entre laboratorios: es biología real que la clave estaba borrando.
+etiquetas que se contradecían, y el 62% de esas tenía cepas distintas a los dos lados. Eso no
+es desacuerdo entre laboratorios: es biología real que la clave estaba borrando.
 
 Así que la regla es de dos niveles: conservadora adentro de una cepa, y activa contra la
 especie si alguna cepa fue inhibida. Antes esto se resolvía por el orden en que la base
 devolvía las filas, o sea al azar.
-
-Del panel de 9 bacterias hablamos en dos diapositivas, cuando lleguemos a la separación.
 :::
 
 ## Qué es un GLM
-
-Tres componentes:
 
 1. **Aleatorio** — $Y$ viene de una familia exponencial de dispersión
 2. **Sistemático** — un predictor lineal $\eta = x^{\top}\beta$
 3. **Enlace** — una función $g$ que los conecta: $g(\mu) = \eta$
 
-La regresión lineal común es el caso $Y$ normal con $g$ la identidad.
-
-**Con respuesta binaria, la regresión lineal no sirve:** predice probabilidades fuera de
-$[0,1]$ y supone varianza constante, que es falso.
+La regresión lineal común es el caso $Y$ normal con $g$ la identidad. Con respuesta binaria no
+sirve: predice probabilidades fuera de $[0,1]$ y supone varianza constante, que es falso.
 
 ::: notes
 ⏱ ~2 min
 
-Vamos al GLM. Un modelo lineal generalizado tiene tres componentes, y conviene nombrarlos
-porque después cada uno hace algo distinto.
+Un modelo lineal generalizado tiene tres componentes, y conviene nombrarlos porque después
+cada uno hace algo distinto.
 
-El componente aleatorio dice de qué familia viene la respuesta. El sistemático es el
-predictor lineal de toda la vida, los x por los beta. Y el enlace es la función que conecta
-la media de la respuesta con ese predictor lineal.
+El componente aleatorio dice de qué familia viene la respuesta. El sistemático es el predictor
+lineal de toda la vida. Y el enlace es la función que conecta la media de la respuesta con ese
+predictor lineal.
 
 La regresión lineal común es un caso particular: respuesta normal y enlace identidad.
 
-Ahora, ¿por qué no alcanza con eso cuando la respuesta es cero o uno? Por dos razones. La
-primera es obvia: una recta te puede predecir una probabilidad de 1,3 o de menos 0,2, que no
-quieren decir nada. La segunda es más de fondo: la regresión lineal supone varianza
-constante, y en una variable binaria la varianza depende de la media. Cerca de cero y cerca
-de uno hay poca varianza, en el medio hay mucha.
+¿Por qué no alcanza con eso cuando la respuesta es cero o uno? Por dos razones. Una obvia: una
+recta te puede predecir una probabilidad de 1,3 o de menos 0,2, que no quieren decir nada. Y
+otra más de fondo: la regresión lineal supone varianza constante, y en una variable binaria la
+varianza depende de la media. Cerca de cero y cerca de uno hay poca varianza, en el medio hay
+mucha.
 
-El GLM arregla las dos cosas de un saque, y por eso el problema binario no es una excepción
-al GLM: es el motivo por el que se usa un GLM.
+El GLM arregla las dos cosas de un saque. Por eso el problema binario no es una excepción al
+GLM: es el motivo por el que se usa un GLM.
 :::
 
 ## La familia exponencial de dispersión
@@ -300,49 +304,43 @@ De esa forma salen dos resultados que valen para **toda** la familia:
 
 $$\mathbb{E}[Y] = b'(\theta) = \mu \qquad \text{Var}(Y) = a(\phi)\, b''(\theta)$$
 
-La varianza es el producto de un parámetro de escala por una **función de la media**.
-
-Eso es lo que hace que la familia sea un marco y no una lista de modelos sueltos.
+La varianza es un parámetro de escala por una **función de la media**.
 
 ::: notes
 ⏱ ~2 min
 
-Esta es la forma de la familia exponencial de dispersión, y es la pieza que le da unidad a
-todo.
+Esta es la forma de la familia exponencial de dispersión, la pieza que le da unidad a todo.
 
 Lo que importa no es la fórmula en sí, es lo que se deduce de ella. De esa forma salen dos
-resultados que valen para cualquier miembro de la familia: la esperanza es la derivada
-primera de b, y la varianza es el parámetro de dispersión por la derivada segunda.
+resultados que valen para cualquier miembro de la familia: la esperanza es la derivada primera
+de b, y la varianza es el parámetro de dispersión por la derivada segunda.
 
-Y fijensé en el segundo: la varianza queda escrita como un parámetro de escala multiplicado
-por una función de la media. Eso es lo que se llama la función de varianza.
+Fíjense en el segundo: la varianza queda escrita como un parámetro de escala multiplicado por
+una función de la media. Eso es lo que se llama la función de varianza.
 
-Por eso la familia es un marco y no una lista de modelos. Demostrás algo una vez con esta
-forma, y vale para la normal, la Bernoulli, la Poisson, la Gamma, todas. El algoritmo de
-estimación también es uno solo, y la teoría asintótica también.
+Por eso la familia es un marco y no una lista de modelos sueltos. Demostrás algo una vez con
+esta forma y vale para la normal, la Bernoulli, la Poisson, la Gamma, todas. El algoritmo de
+estimación es uno solo y la teoría asintótica también.
 
-Nosotros usamos un solo miembro, porque nuestra respuesta es binaria. Pero lo planteamos
-desde acá porque la comparación con el conforme es a nivel del marco.
+Nosotros usamos un solo miembro, porque nuestra respuesta es binaria. Pero lo planteamos desde
+acá porque la comparación con el conforme es a nivel del marco.
 :::
 
 ## La Bernoulli es miembro de la familia
-
-Con $Y \in \{0,1\}$ y $\mathbb{P}(Y=1) = \pi$:
 
 $$f(y;\pi) = \pi^{y}(1-\pi)^{1-y} = \exp\left\{y\log\frac{\pi}{1-\pi} + \log(1-\pi)\right\}$$
 
 Que es exactamente la forma anterior, con
 
-$$\theta = \log\frac{\pi}{1-\pi} = \text{logit}(\pi), \quad b(\theta) = \log(1+e^{\theta}), \quad a(\phi) = 1$$
+$$\theta = \text{logit}(\pi), \qquad b(\theta) = \log(1+e^{\theta}), \qquad a(\phi) = 1$$
 
 **No es una analogía: es una verificación.** La regresión logística *es* un GLM.
 
 ::: notes
 ⏱ ~1,5 min
 
-Y acá lo verificamos. Tomás la densidad de una Bernoulli, que es pi a la y por uno menos pi
-a la uno menos y, y la escribís como exponencial del logaritmo. Lo que queda es exactamente
-la forma de la familia.
+Y acá lo verificamos. Tomás la densidad de una Bernoulli y la escribís como exponencial del
+logaritmo. Lo que queda es exactamente la forma de la familia.
 
 El parámetro natural resulta ser el logit de pi. La función b es el logaritmo de uno más e a
 la theta. Y el parámetro de dispersión es uno, o sea que la Bernoulli no tiene dispersión
@@ -350,93 +348,78 @@ libre.
 
 Esto contesta una pregunta que nos hicimos varias veces en el grupo: ¿la regresión logística
 es un GLM, o lo estamos llamando así de prestado? Es un GLM, literalmente, y esta cuenta lo
-demuestra. La Bernoulli es un miembro de la familia y el logit es su parámetro natural.
+demuestra.
 :::
 
-## El enlace canónico
+## El enlace canónico es el logit
 
-$$\mu = \mathbb{E}[Y] = \pi \quad\Longrightarrow\quad V(\mu) = \mu(1-\mu)$$
+$$\mu = \pi \;\Longrightarrow\; V(\mu) = \mu(1-\mu), \qquad g(\mu) = \theta = \text{logit}(\pi)$$
 
-Y como $\theta = \text{logit}(\pi)$, el enlace que cumple $g(\mu) = \theta$ es el **logit**.
-
-¿Por qué importa que sea el canónico?
+Usar el canónico tiene tres consecuencias concretas:
 
 - $x^{\top}y$ es **suficiente** para $\beta$
-- la matriz de información observada coincide con la esperada
-- la log-verosimilitud es **cóncava**: hay un solo máximo, sin óptimos locales
+- la información observada coincide con la esperada
+- la log-verosimilitud es **cóncava**: un solo máximo, sin óptimos locales
 
 ::: notes
 ⏱ ~2 min
 
-De la función b sale la función de varianza: mu por uno menos mu. Esa es exactamente la
-varianza de una Bernoulli, así que todo cierra.
+De la función b sale la función de varianza: mu por uno menos mu, que es exactamente la
+varianza de una Bernoulli. Todo cierra.
 
-Y el enlace que iguala la media transformada con el parámetro natural es el logit. A ese se
-lo llama el enlace canónico.
+Y el enlace que iguala la media transformada con el parámetro natural es el logit. A ese se lo
+llama el enlace canónico.
 
-Usar el canónico no es una cuestión estética, tiene tres consecuencias concretas.
+Usarlo no es una cuestión estética, tiene tres consecuencias.
 
-Primero: el estadístico x traspuesta por y es suficiente para beta. Toda la información de
-la muestra sobre los coeficientes está en ese producto.
+Primero: el estadístico x traspuesta por y es suficiente para beta. Toda la información de la
+muestra sobre los coeficientes está en ese producto.
 
-Segundo: la información observada coincide con la esperada, lo cual simplifica el algoritmo
-de ajuste.
+Segundo: la información observada coincide con la esperada, lo cual simplifica el ajuste.
 
-Y tercero, que es el que más nos importó: la log-verosimilitud queda cóncava. Eso significa
-que hay un solo máximo. No hay óptimos locales, no depende de dónde arranques. Si el máximo
-existe, lo encontrás. Y el "si existe" va a ser importante en dos diapositivas.
+Y tercero, el que más nos importó: la log-verosimilitud queda cóncava. Hay un solo máximo. No
+hay óptimos locales, no depende de dónde arranques. Si el máximo existe, lo encontrás. Y ese
+"si existe" va a ser importante en dos diapositivas.
 :::
 
 ## Cómo se estima: IRLS
 
-Las ecuaciones de verosimilitud no tienen solución cerrada. Se resuelven por
-**mínimos cuadrados ponderados iterados**:
-
 $$\beta^{(t+1)} = (X^{\top}WX)^{-1}X^{\top}Wz$$
 
-con pesos $W$ y respuesta de trabajo $z$ que se recalculan en cada paso.
+Los pesos $W$ y la respuesta de trabajo $z$ se recalculan en cada paso. Es Newton-Raphson, y
+con enlace canónico coincide con el *scoring* de Fisher.
 
-Es Newton-Raphson, y con enlace canónico coincide con el *scoring* de Fisher.
-
-En R eso es una sola línea:
-
-```r
-glm(y ~ ., family = binomial)
-```
+En R es una sola línea: `glm(y ~ ., family = binomial)`. En nuestros datos converge en
+**cuatro iteraciones**.
 
 ::: notes
 ⏱ ~1,5 min
 
-A diferencia de la regresión lineal, acá no hay fórmula cerrada para los coeficientes. Las
-ecuaciones de verosimilitud son no lineales en beta.
+A diferencia de la regresión lineal, acá no hay fórmula cerrada: las ecuaciones de
+verosimilitud son no lineales en beta.
 
 Se resuelven iterando. El algoritmo se llama mínimos cuadrados ponderados iterados, IRLS, y
-lo que hace es resolver en cada paso una regresión lineal ponderada, con pesos y con una
-respuesta de trabajo que se recalculan usando la estimación anterior.
+resuelve en cada paso una regresión lineal ponderada, con pesos y respuesta de trabajo que se
+recalculan usando la estimación anterior.
 
 Es Newton-Raphson aplicado a este problema. Y con enlace canónico, como la información
 observada coincide con la esperada, coincide también con el scoring de Fisher.
 
-En la práctica todo eso es una línea de R: glm, con family igual a binomial. Ese argumento
-family no es decorativo: es el que le dice a R qué familia y qué enlace usar, y es lo que
-hace que estemos usando la maquinaria de los GLM y no una logística hecha a mano.
-
-En nuestros datos converge en cuatro iteraciones.
+En la práctica todo eso es una línea de R. Ese argumento family no es decorativo: es el que le
+dice a R qué familia y qué enlace usar, y es lo que hace que estemos usando la maquinaria de
+los GLM y no una logística hecha a mano.
 :::
 
 ## Qué te da el GLM que un bosque no
 
-Cada coeficiente es un **odds ratio** con error estándar:
-
-$$\frac{\text{odds}(x_j + 1)}{\text{odds}(x_j)} = e^{\beta_j}$$
+Cada coeficiente es un **odds ratio** con error estándar: $e^{\beta_j}$.
 
 Y de la teoría asintótica general de la familia:
 
 $$\hat\beta \;\overset{a}{\sim}\; \mathcal{N}\!\left(\beta,\; (X^{\top}WX)^{-1}\right)$$
 
-De ahí salen los intervalos, los test de Wald y la devianza.
-
-**El bosque predice mejor y no puede decir nada de esto.**
+De ahí salen los intervalos, los test de Wald y la devianza. **El bosque predice mejor y no
+puede decir nada de esto.**
 
 ::: notes
 ⏱ ~1,5 min
@@ -444,18 +427,17 @@ De ahí salen los intervalos, los test de Wald y la devianza.
 Acá está lo que el GLM aporta y un bosque no.
 
 Cada coeficiente se interpreta como un odds ratio: e elevado al beta es por cuánto se
-multiplica la chance de ser activo cuando ese descriptor sube una unidad. Para un proyecto
-que quiere entender qué propiedades fisicoquímicas manejan la actividad, eso no es
-decoración: es el objetivo.
+multiplica la chance de ser activo cuando ese descriptor sube una unidad. Para un proyecto que
+quiere entender qué propiedades fisicoquímicas manejan la actividad, eso no es decoración: es
+el objetivo.
 
-Y además, de la teoría asintótica general de la familia —no de algo especial de la
-logística— sale que el estimador es asintóticamente normal, con matriz de covarianza igual
-a la inversa de X traspuesta W X. De ahí salen los errores estándar, los intervalos, los
-test de Wald y la devianza.
+Y además, de la teoría asintótica general de la familia —no de algo especial de la logística—
+sale que el estimador es asintóticamente normal. De ahí salen los errores estándar, los
+intervalos, los test de Wald y la devianza.
 
-El random forest predice mejor que la logística en nuestros datos, 82% contra 69%. Y no
-puede decir absolutamente nada de esto. Esa es la diferencia entre un modelo estadístico y
-un predictor.
+El random forest predice mejor que la logística en nuestros datos, 82% contra 69%. Y no puede
+decir absolutamente nada de esto. Esa es la diferencia entre un modelo estadístico y un
+predictor.
 :::
 
 ## Cuando el máximo no existe: separación
@@ -466,38 +448,31 @@ Si una categoría aparece **una sola vez** y en esa fila salió activo:
 - coeficiente 5 → predice 0,98 . **Mejor.**
 - coeficiente 20 → predice 0,999999 . **Mejor todavía.**
 
-Nada lo frena. El supremo de la verosimilitud está en el **infinito**.
-
-> El estimador de máxima verosimilitud **no existe**. La pregunta no tiene respuesta en esos
-> datos. *(Albert y Anderson, 1984)*
+Nada lo frena: el supremo está en el **infinito**. El estimador de máxima verosimilitud **no
+existe** *(Albert y Anderson, 1984)*.
 
 ::: notes
 ⏱ ~2 min
 
-Y esta es la parte que más nos enseñó del trabajo.
+Esta es la parte que más nos enseñó del trabajo.
 
-Dijimos que la log-verosimilitud es cóncava, así que si el máximo existe es único. El
-problema es ese "si existe".
+Dijimos que la log-verosimilitud es cóncava, así que si el máximo existe es único. El problema
+es ese "si existe".
 
-Imaginen una bacteria que aparece en una sola fila de la tabla, y en esa fila el péptido
-dio activo. El modelo tiene que estimar un coeficiente para esa bacteria, y se pregunta cuál
-le conviene. Si le pone 1, predice 0,80 y acierta. Si le pone 5, predice 0,98: mejor. Si le
-pone 20, predice casi exactamente 1: mejor todavía.
+Imaginen una bacteria que aparece en una sola fila, y en esa fila el péptido dio activo. El
+modelo tiene que estimar un coeficiente para esa bacteria. Si le pone 1, predice 0,80 y
+acierta. Si le pone 5, predice 0,98: mejor. Si le pone 20, predice casi exactamente 1: mejor
+todavía.
 
 ¿Qué lo frena? Nada. No hay ninguna otra fila de esa bacteria que haya salido inactiva y que
-lo castigue por exagerar. Entonces el coeficiente crece sin límite y el supremo de la
-verosimilitud está en el infinito.
+lo castigue por exagerar. Entonces el coeficiente crece sin límite.
 
-Eso se llama separación, está caracterizado por Albert y Anderson en el 84, y lo que
-significa es fuerte: el estimador de máxima verosimilitud no existe. No es que el algoritmo
-ande mal. Es que la pregunta "cuál es el efecto de esta bacteria" no tiene respuesta en esos
-datos.
+Eso se llama separación, está caracterizado por Albert y Anderson en el 84, y lo que significa
+es fuerte: el estimador de máxima verosimilitud no existe. No es que el algoritmo ande mal: es
+que la pregunta "cuál es el efecto de esta bacteria" no tiene respuesta en esos datos.
 :::
 
-## Lo que pasó con 151 especies
-
-El bosque ajustó las 151 **sin avisar nada**.
-**La fragilidad del GLM funcionó como diagnóstico del diseño.**
+## Con 151 especies el GLM no se podía estimar
 
 | | 151 especies | 9 especies |
 |---|---:|---:|
@@ -508,30 +483,51 @@ El bosque ajustó las 151 **sin avisar nada**.
 | Iteraciones hasta converger | — | **4** |
 
 ::: notes
-⏱ ~2 min
+⏱ ~1,5 min
 
 Esto no es un ejemplo de libro: nos pasó.
 
 Nuestra primera versión usaba las 151 especies que traía la base. Y el GLM se rompió: 93
-coeficientes se fueron arriba de 10 en valor absoluto, que en escala logit es un odds ratio
-de 22.000. Trescientas seis probabilidades ajustadas quedaron pegadas a cero o a uno. La
-causa está en las dos primeras filas: 46 especies aparecían una sola vez, y 93 tenían una
+coeficientes se fueron arriba de 10 en valor absoluto, que en escala logit es un odds ratio de
+22.000. Trescientas seis probabilidades ajustadas quedaron pegadas a cero o a uno.
+
+La causa está en las dos primeras filas: 46 especies aparecían una sola vez, y 93 tenían una
 sola clase observada.
 
-Recortamos al panel de nueve bacterias, que son las de la tabla 1 del manuscrito y las que
-se usan de verdad para decidir un candidato. Y todas esas columnas se fueron a cero. El
-modelo converge en cuatro iteraciones y el coeficiente más grande es 4,15.
-
-Pero miren lo importante: el random forest ajustó las 151 especies sin chistar. Ningún
-error, ningún aviso. Te devolvía números que parecían perfectamente normales, con la misma
-información insuficiente, solo que ahora no se veía.
-
-O sea que los datos no estaban rotos: el diseño era demasiado ambicioso para los datos. Y de
-los dos modelos, el único que avisó fue el GLM. Se rompió, que es la forma más incómoda de
-avisar, pero avisó.
+Recortamos al panel de nueve bacterias, que son las de la tabla 1 del manuscrito y las que se
+usan de verdad para decidir un candidato. Todas esas columnas se fueron a cero: el modelo
+converge en cuatro iteraciones y el coeficiente más grande es 4,15.
 :::
 
-## El segundo modelo, y por qué dos
+## El bosque ajustó las 151 sin avisar nada
+
+Ningún error, ningún *warning*. Devolvía números que parecían perfectamente normales, con la
+misma información insuficiente — solo que ahora no se veía.
+
+**Los datos no estaban rotos: el diseño era demasiado ambicioso para los datos.**
+
+De los dos modelos, el único que avisó fue el GLM. Se rompió, que es la forma más incómoda de
+avisar, pero avisó.
+
+::: notes
+⏱ ~1,5 min
+
+Y acá está la moraleja, que para mí es la mejor de la primera parte.
+
+El random forest ajustó las 151 especies sin chistar. Ningún error, ningún aviso. Te devolvía
+números que parecían perfectamente normales, construidos sobre la misma información
+insuficiente, solo que ahora invisible.
+
+Entonces: los datos no estaban rotos. El diseño era demasiado ambicioso para los datos que
+teníamos. Preguntarle a 46 especies medidas una sola vez cuál es su efecto no es una pregunta
+contestable.
+
+Y de los dos modelos, el único que avisó fue el GLM. La fragilidad del modelo paramétrico
+funcionó como diagnóstico del diseño. El bosque nos habría dejado seguir adelante, contentos,
+sin enterarnos nunca.
+:::
+
+## Dos modelos, y por qué dos
 
 ```r
 glm(y01 ~ ., family = binomial)                    # Bernoulli + logit
@@ -540,46 +536,35 @@ ranger(y ~ ., probability = TRUE, num.trees = 300) # random forest
 
 Mismos datos, misma partición, misma semilla. 14 descriptores + 8 indicadoras de especie.
 
-Tres razones para tener los dos:
-
-- mostrar que al conforme **el modelo le da igual**
-- la logística es **peor**, y eso es el experimento
-- sin dos puntos, el resultado principal no se ve
+No compiten: la logística es **peor**, y eso es justamente el experimento.
 
 ::: notes
 ⏱ ~1,5 min
 
 El segundo modelo es un random forest, y lo importante es por qué hay dos.
 
-No están compitiendo. La primera razón es que la predicción conforme no sabe ni le importa
-qué hay adentro del modelo: le das cualquier cosa que escupa un puntaje y funciona. La forma
-de demostrar eso es dárselo a dos modelos lo más distintos posible, uno lineal y
-paramétrico, el otro no paramétrico y lleno de interacciones.
+La primera razón es que la predicción conforme no sabe ni le importa qué hay adentro del
+modelo: le das cualquier cosa que escupa un puntaje y funciona. La forma de demostrar eso es
+dárselo a dos modelos lo más distintos posible, uno lineal y paramétrico, el otro no
+paramétrico y lleno de interacciones.
 
 La segunda razón es más linda: la logística es el modelo peor, 69% contra 82%. Y eso es
 justamente el experimento. Vamos a mostrar que el conforme lleva al modelo malo también al
-90%, y que la diferencia no está en si cumple, sino en cuánto le cuesta.
+90%, y que la diferencia no está en si cumple sino en cuánto le cuesta.
 
-La tercera es consecuencia: con un solo modelo no tenés contraste y ese resultado no existe.
-
-Un detalle de honestidad: no ajustamos hiperparámetros. No es comodidad. El proyecto
-doctoral del que salen estos datos probó una búsqueda bayesiana de 50 pruebas sobre seis
+Un detalle de honestidad: no ajustamos hiperparámetros. No es comodidad. El proyecto doctoral
+del que salen estos datos probó una búsqueda bayesiana de cincuenta pruebas sobre seis
 dimensiones y, medida con anidamiento, no le gana al bosque sin ajustar: el AUC honesto se
 mueve dos milésimas y lo que parecía ganancia eran entre medio punto y dos de optimismo de
-selección. No se adoptó nada, y los números publicados salen del bosque por defecto.
+selección. No se adoptó nada.
 :::
 
 # Parte 2 · La predicción conforme
 
-## El problema que resuelve
+## "El modelo dice 0,9" no es "hay 90% de chance"
 
-La logística acierta el **`r pct(v("al azar","Logistica","modelo solo"))`** de las veces.
-
-Pero sus probabilidades **dicen** mucho más que eso.
-
-```
-el modelo dice 0,9   ≠   hay 90% de chance
-```
+La logística acierta el **`r pct(v("al azar","Logistica","modelo solo"))`** de las veces. Pero
+sus probabilidades **dicen** mucho más que eso.
 
 Ninguna de las dos cosas que hace un modelo —ajustar bien y estar bien calibrado— implica la
 otra.
@@ -589,21 +574,18 @@ otra.
 
 Volvemos a la pregunta del principio, ahora con un número.
 
-La regresión logística, quedándose con la etiqueta más probable, acierta el 69% de las
-veces. Pero sus probabilidades sugieren bastante más que eso: el modelo reparte números
-como 0,9 y 0,95 con mucha soltura.
+La regresión logística, quedándose con la etiqueta más probable, acierta el 69% de las veces.
+Pero sus probabilidades sugieren bastante más: el modelo reparte números como 0,9 y 0,95 con
+mucha soltura.
 
 Esa es la brecha. "El modelo dice 0,9" y "hay 90% de chance" no son la misma afirmación, y
-ninguna de las dos implica la otra. Un modelo puede ordenar perfectamente los candidatos y
-tener probabilidades completamente mal calibradas.
+ninguna implica la otra. Un modelo puede ordenar perfectamente los candidatos y tener
+probabilidades completamente mal calibradas.
 
 La predicción conforme ataca exactamente eso, y lo hace sin tocar el modelo.
 :::
 
 ## La idea: un conjunto, no una etiqueta
-
-En vez de contestar **una** etiqueta, se devuelve un **conjunto**. El tamaño del conjunto
-**es** la confesión de la incertidumbre.
 
 | Conjunto | Qué quiere decir |
 |---|---|
@@ -618,48 +600,43 @@ En vez de contestar **una** etiqueta, se devuelve un **conjunto**. El tamaño de
 El cambio de perspectiva es este: en vez de devolver una etiqueta, devolvés un conjunto de
 etiquetas.
 
-Si el conjunto trae una sola, el método se la está jugando. Si trae las dos, está diciendo
-"no sé": no tiene evidencia suficiente para descartar ninguna. Y si viene vacío, está
-diciendo algo todavía más fuerte, que este caso no se parece a nada de lo que vio.
+Si el conjunto trae una sola, el método se la está jugando. Si trae las dos, está diciendo "no
+sé": no tiene evidencia suficiente para descartar ninguna. Y si viene vacío, está diciendo algo
+todavía más fuerte: que este caso no se parece a nada de lo que vio.
 
 Lo elegante es que la incertidumbre no se comunica con un número al costado que uno puede
-ignorar. Se comunica con el tamaño del conjunto. Si el método no sabe, te lo dice haciendo
-el conjunto más grande.
+ignorar. Se comunica con el tamaño del conjunto. Si el método no sabe, te lo dice haciendo el
+conjunto más grande.
 
 Y la promesa es sobre el conjunto: la etiqueta verdadera cae adentro el 90% de las veces.
 :::
 
-## Intercambiabilidad
-
-**Intercambiable = si barajás el orden de los datos, no cambia nada.** Ninguno es especial.
+## Intercambiabilidad: el único supuesto
 
 $$(Z_1,\dots,Z_n) \overset{d}{=} (Z_{\sigma(1)},\dots,Z_{\sigma(n)}) \quad \forall \sigma$$
 
-**No es lo mismo que independiente, y es más débil.** Los datos pueden estar correlacionados
-y ser igual intercambiables.
+Si barajás el orden de los datos, no cambia nada. Ninguno es especial.
 
-Es el **único** supuesto del método. No pide normalidad, ni independencia, ni que el modelo
-sea correcto, ni tamaño de muestra.
+**No es lo mismo que independiente, y es más débil.** No pide normalidad, ni tamaño de muestra,
+ni que el modelo sea correcto.
 
 ::: notes
 ⏱ ~2 min
 
 Este es el supuesto, y es el único.
 
-Intercambiable quiere decir que si barajás el orden de tus datos, la distribución conjunta
-no cambia. Ninguna observación tiene un lugar privilegiado. Formalmente, el vector es igual
-en distribución a cualquier permutación suya.
+Intercambiable quiere decir que si barajás el orden de tus datos, la distribución conjunta no
+cambia. Ninguna observación tiene un lugar privilegiado.
 
 Dos cosas que conviene subrayar.
 
 La primera: no es lo mismo que independencia, y es estrictamente más débil. Todo lo que es
-independiente e idénticamente distribuido es intercambiable, pero no al revés. Los datos
-pueden estar correlacionados entre sí y ser igual intercambiables, siempre que la
-correlación sea simétrica y ninguno sea especial.
+independiente e idénticamente distribuido es intercambiable, pero no al revés. Los datos pueden
+estar correlacionados y ser igual intercambiables, siempre que ninguno sea especial.
 
-La segunda: es el único supuesto. No se pide normalidad, no se pide un tamaño de muestra, y
-sobre todo no se pide que el modelo esté bien especificado. El modelo puede ser pésimo y la
-garantía vale igual. Eso lo vamos a ver medido.
+La segunda: es el único supuesto. No se pide normalidad, no se pide tamaño de muestra, y sobre
+todo no se pide que el modelo esté bien especificado. El modelo puede ser pésimo y la garantía
+vale igual. Eso lo vamos a ver medido.
 :::
 
 ## El puntaje de disconformidad
@@ -670,107 +647,91 @@ Para cada caso de calibración, una sola pregunta al modelo:
 
 $$s(x,y) = 1 - \hat p(y \mid x)$$
 
-El puntaje mide **cuánto se equivoca este modelo**.
-
-| El modelo dijo | La verdad era | Puntaje |
-|---|---|---:|
-| activo 0,95 | activo | 0,05 — le pegó |
-| activo 0,20 | activo | **0,80 — le erró feo** |
+El puntaje mide **cuánto se equivoca este modelo**. Elegir otro puntaje no afecta la validez,
+solo cuán chicos salen los conjuntos.
 
 ::: notes
 ⏱ ~1,5 min
 
-La pieza siguiente es el puntaje de disconformidad, que mide cuán raro es un par de datos
-para el modelo.
+La pieza siguiente es el puntaje de disconformidad, que mide cuán raro es un par de datos para
+el modelo.
 
-Nosotros usamos el más simple: uno menos la probabilidad que el modelo le asignó a la
-etiqueta verdadera. Si el modelo decía activo con 0,95 y era activo, el puntaje es 0,05, muy
-bajo: le pegó. Si decía activo con 0,20 y era activo, el puntaje es 0,80: le erró feo.
+Nosotros usamos el más simple: uno menos la probabilidad que el modelo le asignó a la etiqueta
+verdadera. Si el modelo decía activo con 0,95 y era activo, el puntaje es 0,05, muy bajo: le
+pegó. Si decía activo con 0,20 y era activo, el puntaje es 0,80: le erró feo.
 
-Fijensé que el puntaje usa la etiqueta verdadera, así que solo se puede calcular donde la
+Fíjense que el puntaje usa la etiqueta verdadera, así que solo se puede calcular donde la
 conocés. Por eso hace falta un conjunto de calibración.
 
 Y algo importante: la elección del puntaje no afecta la validez de la garantía. Cualquier
-función sirve. Lo que sí afecta es la eficiencia, o sea cuán chicos salen los conjuntos. Un
-puntaje mejor te da conjuntos más informativos, pero uno malo no te rompe la cobertura.
+función sirve. Lo que sí afecta es la eficiencia, o sea cuán chicos salen los conjuntos.
 :::
 
-## La vara: el cuantil
+## La vara: el cuantil, y el `+1` que lo cambia todo
 
 $$k = \lceil (n+1)(1-\alpha) \rceil, \qquad \hat q = s_{(k)}$$
 
 ```r
 cuantil <- function(s) {
-  n <- length(s)
-  k <- ceiling((n + 1) * (1 - ALPHA))
-  if (k > n) NA_real_ else sort(s)[k]
+  k <- ceiling((length(s) + 1) * (1 - ALPHA))
+  if (k > length(s)) NA_real_ else sort(s)[k]
 }
 ```
 
-El **`+1`** es el caso nuevo. No tenés $n$ puntajes: tenés $n+1$.
-
-Sin ese `+1` la garantía sería asintótica. Con él, vale **con cualquier $n$**.
+Sin ese `+1` la garantía sería asintótica. Con él vale **con cualquier $n$**.
 
 ::: notes
 ⏱ ~2 min
 
-La vara es el cuantil de los puntajes de calibración. Ordenás los puntajes y te quedás con
-el que está en la posición k.
+La vara es el cuantil de los puntajes de calibración: ordenás los puntajes y te quedás con el
+que está en la posición k.
 
 Y el detalle más lindo del método está en esa k. No es n por 0,90: es n más uno por 0,90.
 
 Ese más uno es el caso nuevo. La idea es que no tenés n puntajes, tenés n más uno: los n de
-calibración más el del caso que todavía no viste. El cuantil se toma sobre esa población de
-n más uno, aunque solo conozcas n de ellos.
+calibración más el del caso que todavía no viste. El cuantil se toma sobre esa población de n
+más uno, aunque solo conozcas n de ellos.
 
-Y eso es lo que hace que la garantía valga con muestra finita. Sin el más uno tendrías el
-cuantil empírico común y la cobertura sería solo asintótica, válida cuando n es grande. Con
-el más uno vale para cualquier n, por chiquito que sea. Es una corrección de un solo
-carácter que cambia la naturaleza del teorema.
+Eso es lo que hace que la garantía valga con muestra finita. Sin el más uno tendrías el cuantil
+empírico común y la cobertura sería solo asintótica. Con el más uno vale para cualquier n. Es
+una corrección de un solo carácter que cambia la naturaleza del teorema.
 
-El if de abajo es la otra cara: si n es menor que nueve, la k se pasa de n y no existe
-ninguna vara válida. Con alpha de 0,10 necesitás al menos nueve puntos de calibración para
-poder prometer 90%. Es un piso aritmético.
+El if de abajo es la otra cara: si n es menor que nueve, la k se pasa de n y no existe ninguna
+vara válida. Con alpha de 0,10 necesitás al menos nueve puntos de calibración para poder
+prometer 90%. Es un piso aritmético.
 :::
 
-## El teorema de cobertura
+## El teorema: la demostración es contar posiciones
 
-Si los $n+1$ puntajes son intercambiables, el nuevo tiene la **misma chance de caer en
-cualquiera de las $n+1$ posiciones** al ordenarlos. Entonces:
+Si los $n+1$ puntajes son intercambiables, el nuevo tiene la misma chance de caer en cualquiera
+de las $n+1$ posiciones. Entonces:
 
-$$\mathbb{P}\big(Y_{n+1} \in C(X_{n+1})\big) \;\ge\; 1-\alpha$$
+$$1-\alpha \;\le\; \mathbb{P}\big(Y_{n+1} \in C(X_{n+1})\big) \;\le\; 1-\alpha+\tfrac{1}{n+1}$$
 
-Y si además no hay empates:
-
-$$\mathbb{P}\big(Y_{n+1} \in C(X_{n+1})\big) \;\le\; 1-\alpha+\tfrac{1}{n+1}$$
-
-**La demostración es contar posiciones.** No usa distribuciones, ni el modelo, ni nada.
+No aparece ninguna distribución, ni el modelo, ni ningún supuesto de regularidad.
 
 ::: notes
 ⏱ ~2 min
 
 Y este es el teorema, que es sorprendentemente simple.
 
-Si los n más uno puntajes son intercambiables, entonces cuando los ordenás de menor a mayor,
-el puntaje del caso nuevo tiene la misma chance de caer en cualquiera de las n más uno
-posiciones. No hay ninguna razón para que prefiera una.
+Si los n más uno puntajes son intercambiables, entonces cuando los ordenás de menor a mayor, el
+puntaje del caso nuevo tiene la misma chance de caer en cualquiera de las n más uno posiciones.
+No hay ninguna razón para que prefiera una.
 
-Entonces la probabilidad de que caiga por arriba de la posición k es a lo sumo alpha. Y
-"caer por arriba de la vara" es exactamente "la verdad se escapó del conjunto". De ahí sale
-la cobertura, mayor o igual a uno menos alpha.
+Entonces la probabilidad de que caiga por arriba de la posición k es a lo sumo alpha. Y "caer
+por arriba de la vara" es exactamente "la verdad se escapó del conjunto". De ahí sale la
+cobertura.
 
-Y hay una cota superior también: si los puntajes no tienen empates, la cobertura no se pasa
-de uno menos alpha más uno sobre n más uno. O sea que el método no sobrecubre: te da
+Y hay una cota superior también: si los puntajes no tienen empates, la cobertura no se pasa de
+uno menos alpha más uno sobre n más uno. O sea que el método no sobrecubre: te da
 aproximadamente lo que pediste, no de más.
 
-Lo que quiero que quede es que esta demostración es combinatoria. Es contar posiciones. No
-aparece ninguna distribución, no aparece el modelo, no aparece ningún supuesto de
-regularidad. Por eso la garantía es libre de distribución.
+Lo que quiero que quede es que esta demostración es combinatoria. Es contar posiciones. Por eso
+la garantía es libre de distribución.
 :::
 
-## La vara, con números reales
-
-Peldaño con calibración apartada, el bosque:
+## La vara sobre nuestros datos: q = 0,683
 
 ```
 n = 717 puntajes de calibración
@@ -783,8 +744,6 @@ puntajes ordenados cerca de la posición 647:
 VARA q = 0,683   →   umbral de probabilidad 1 − q = 0,317
 ```
 
-**Toda etiqueta con probabilidad ≥ 0,317 entra al conjunto.**
-
 ::: notes
 ⏱ ~1,5 min
 
@@ -793,21 +752,17 @@ Esto es el método corriendo sobre nuestros datos, para que se vea que no es abs
 En esta partición hay 717 puntajes de calibración. La k da 647. Ordenamos los 717 puntajes y
 miramos cuál cayó en la posición 647: 0,683. Esa es la vara.
 
-Como el puntaje era uno menos la probabilidad de la etiqueta verdadera, la vara se traduce
-en un umbral de probabilidad: uno menos 0,683 da 0,317.
+Como el puntaje era uno menos la probabilidad de la etiqueta verdadera, la vara se traduce en
+un umbral de probabilidad: uno menos 0,683 da 0,317.
 
-Y la regla de decisión queda así de simple: toda etiqueta a la que el modelo le dé
-probabilidad mayor o igual a 0,317 entra al conjunto.
+Y la regla de decisión queda así de simple: toda etiqueta a la que el modelo le dé probabilidad
+mayor o igual a 0,317 entra al conjunto.
 
-Fijensé que los puntajes alrededor de la posición 647 están muy juntos, entre 0,670 y 0,691.
-Eso quiere decir que el cuantil es estable: si hubiéramos tenido unos puntos más o menos, la
-vara se movería poquito.
+Fíjense que los puntajes alrededor de la posición 647 están muy juntos, entre 0,670 y 0,691.
+Eso quiere decir que el cuantil es estable.
 :::
 
-## Cómo se arma un conjunto
-
-Umbral 0,317. En el tercer renglón el modelo decía activo con 0,678, pero 0,322 **llega al
-umbral por cinco milésimas**: ahí nace un "no sé".
+## Una etiqueta entra si supera 0,317
 
 | P(activo) | P(inactivo) | Verdad | Conjunto | |
 |---:|---:|---|---|---|
@@ -821,13 +776,12 @@ umbral por cinco milésimas**: ahí nace un "no sé".
 
 Y así se aplica la vara, caso por caso.
 
-Los dos primeros son fáciles: el modelo está muy seguro, una sola etiqueta pasa el umbral y
-el conjunto trae una sola etiqueta.
+Los dos primeros son fáciles: el modelo está muy seguro, una sola etiqueta pasa el umbral.
 
-El tercero es el interesante, y es el que explica de dónde sale el precio del método. El
-modelo dice activo con 0,678. Si le hiciéramos caso al modelo solo, contestaría activo y
-listo. Pero la probabilidad de inactivo es 0,322, y el umbral es 0,317. Por cinco milésimas,
-inactivo también entra al conjunto.
+El tercero es el interesante, y explica de dónde sale el precio del método. El modelo dice
+activo con 0,678. Si le hiciéramos caso al modelo solo, contestaría activo y listo. Pero la
+probabilidad de inactivo es 0,322, y el umbral es 0,317. Por cinco milésimas, inactivo también
+entra al conjunto.
 
 Ese es un "no sé". Y todos los "no sé" del método son casos como ese: el modelo tenía una
 opinión, pero no lo suficientemente fuerte como para que la vara lo dejara descartar la otra
@@ -840,15 +794,12 @@ En este peldaño eso pasa en el 52% de los casos. Ese es el precio.
 
 La garantía es **marginal**: vale en promedio sobre casos nuevos.
 
-**No** quiere decir que para *este* péptido haya 90% de chance.
-
 ```
 ✅  "de cada 100 conjuntos, unos 90 contienen la verdad"
 ❌  "este péptido es activo, con 90% de confianza"
 ```
 
-Un conjunto `{activo}` **no** es "activo con 90% de confianza". Es: *"este caso cayó del lado
-donde el método se la juega"*.
+Un conjunto `{activo}` es *"este caso cayó del lado donde el método se la juega"*.
 
 ::: notes
 ⏱ ~2 min
@@ -863,46 +814,40 @@ No quiere decir que para este péptido en particular haya 90% de probabilidad de
 respuesta sea la que dice el conjunto. Esa es una afirmación sobre un caso individual, y el
 método no la hace.
 
-La forma correcta de decirlo es la de arriba: de cada cien conjuntos, unos noventa contienen
-la verdad. La forma incorrecta es la de abajo: "este péptido es activo con 90% de
-confianza". Nosotros teníamos esa frase en las tablas y la sacamos.
-
-Un conjunto que trae solo activo no es "activo con 90% de confianza". Es "este caso cayó del
-lado donde el método se la juega". Es más modesto, y es lo que efectivamente se puede
-sostener.
+Nosotros teníamos la frase de abajo en las tablas, y la sacamos. Un conjunto que trae solo
+activo no es "activo con 90% de confianza": es "este caso cayó del lado donde el método se la
+juega". Es más modesto, y es lo que efectivamente se puede sostener.
 :::
 
-## Marginal contra condicional
+## La cobertura condicional es imposible
 
-La cobertura condicional —el 90% para **cada** $x$— es **imposible** de garantizar sin
-supuestos adicionales.
+Querríamos el 90% para **cada** $x$. No se puede.
 
 > Con respuesta continua y sin supuestos de distribución, cualquier método con cobertura
 > condicional válida produce intervalos de longitud infinita.
 > *(Vovk 2012; Lei y Wasserman 2014; Foygel Barber et al. 2021)*
 
-Lo alcanzable está en el medio: **cobertura condicional a grupos que elegís de antemano.**
+Lo alcanzable está en el medio: cobertura condicional a **grupos elegidos de antemano**.
 
 ::: notes
 ⏱ ~2 min
 
-Y acá está el límite teórico del método, que es un resultado fuerte y conviene conocerlo.
+Acá está el límite teórico del método, y conviene conocerlo.
 
-Uno querría cobertura condicional: que para cada péptido concreto, el 90% valga. Eso sería
-mucho más útil que un promedio.
+Uno querría cobertura condicional: que para cada péptido concreto el 90% valga. Eso sería mucho
+más útil que un promedio.
 
-Y resulta que es imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en
-2014, y Foygel Barber y coautores en 2021— que muestran que, sin supuestos de distribución,
-cualquier método con cobertura condicional válida tiene que producir intervalos de longitud
-infinita. O sea, inútiles. No es una limitación de la predicción conforme: es un resultado
-de imposibilidad sobre el problema.
+Y resulta que es imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014,
+Foygel Barber y coautores en 2021— que muestran que, sin supuestos de distribución, cualquier
+método con cobertura condicional válida tiene que producir intervalos de longitud infinita. O
+sea, inútiles. No es una limitación de la predicción conforme: es un resultado de imposibilidad
+sobre el problema.
 
-Lo que sí se puede es algo intermedio: cobertura condicional a grupos, siempre que los
-grupos los elijas de antemano y no después de ver los datos. Esa es la idea de la variante
-Mondrian, que viene ahora.
+Lo que sí se puede es algo intermedio: cobertura condicional a grupos, siempre que los grupos
+los elijas de antemano y no después de ver los datos. Esa es la idea de Mondrian.
 
-Y es también el motivo de que la tercera pregunta del trabajo —la del decil superior— sea
-una pregunta legítima y no una trivialidad.
+Y es también el motivo de que la tercera pregunta del trabajo, la del decil superior, sea una
+pregunta legítima y no una trivialidad.
 :::
 
 ## Mondrian: una vara por clase
@@ -915,12 +860,8 @@ for (k in seq_len(ncol(P_te))) {
 }
 ```
 
-La misma construcción, pero el cuantil se calcula **dentro de cada clase**.
-
-Garantiza el 90% **en cada clase**, no en promedio.
-
-El `if (is.na(q)) TRUE`: sin datos suficientes, la etiqueta entra siempre. Es la forma
-honesta de decir *"no me alcanza para descartarla"*.
+Garantiza el 90% **en cada clase**, no en promedio. Si faltan datos, la etiqueta entra siempre:
+es la forma honesta de decir *"no me alcanza para descartarla"*.
 
 ::: notes
 ⏱ ~1,5 min
@@ -933,21 +874,13 @@ calibración de esa clase, calculás el cuantil solo con ellos, y tenés una var
 
 Lo que te compra es una garantía más fuerte: 90% adentro de cada clase, no 90% en promedio.
 
-Y presten atención al if de la última línea. Si una clase no tiene suficientes datos de
+Presten atención al if de la última línea. Si una clase no tiene suficientes datos de
 calibración —menos de nueve, como dijimos— no hay vara posible, y entonces la etiqueta entra
-siempre al conjunto. Es la decisión correcta: decir "no me alcanza para descartarla". Lo
-contrario, dejarla afuera, sería afirmar algo que no se puede sostener.
+siempre. Es la decisión correcta. Lo contrario, dejarla afuera, sería afirmar algo que no se
+puede sostener.
 :::
 
-## Las dos varas, con números
-
-```
-activo     n = 448   vara = 0,545   →   umbral 0,455
-inactivo   n = 269   vara = 0,778   →   umbral 0,222
-```
-
-La vara única era **demasiado estricta para los inactivos y demasiado generosa para los
-activos**.
+## La vara única era injusta con los inactivos
 
 | Etiqueta | Una sola vara | Mondrian | |
 |---|---:|---:|---|
@@ -959,26 +892,24 @@ activos**.
 
 Y acá se ve el mecanismo completo, en dos números.
 
-Con Mondrian, la vara de los activos da 0,545 y la de los inactivos 0,778. ¿Por qué la de
-los inactivos es más larga? Porque se calcula con los casos inactivos de calibración, donde
-el modelo se equivoca más. La vara mide la dificultad real de cada clase, por separado.
+Con Mondrian, la vara de los activos da 0,545 y la de los inactivos 0,778. ¿Por qué la de los
+inactivos es más larga? Porque se calcula con los casos inactivos de calibración, donde el
+modelo se equivoca más. La vara mide la dificultad real de cada clase, por separado.
 
 Traducido a umbrales, y comparado con la vara única de 0,317: para que entre la etiqueta
-activo, Mondrian pide 0,455, o sea que es más exigente. Para que entre inactivo, pide
-apenas 0,222, mucho más permisivo.
+activo, Mondrian pide 0,455, más exigente. Para que entre inactivo, pide apenas 0,222, mucho
+más permisivo.
 
-Entonces lo que estaba pasando con una sola vara es esto: era demasiado estricta para los
-inactivos, que entonces se escapaban del conjunto, y demasiado generosa para los activos,
-que entraban de más. El promedio salía bien porque una clase compensaba a la otra.
+Entonces lo que pasaba con una sola vara es esto: era demasiado estricta para los inactivos,
+que se escapaban del conjunto, y demasiado generosa para los activos, que entraban de más. El
+promedio salía bien porque una clase compensaba a la otra.
 
 Mondrian pone cada vara donde corresponde. En la tercera parte van a ver el efecto medido.
 :::
 
 # Parte 3 · ¿Cuánto vale esa garantía?
 
-## Cómo lo medimos: la escalera
-
-Se parte la tabla en **tres**, no en dos:
+## Se parte en tres, no en dos
 
 ```
 entrenamiento (52%)  →  el modelo aprende
@@ -986,14 +917,11 @@ calibración   (23%)  →  sale la vara
 prueba        (25%)  →  se verifica la promesa
 ```
 
-Y esa partición se hace de **cuatro maneras**, cada una más exigente.
-
-La calibración tiene que ser **datos que el modelo no vio**: si no, la vara sale corta.
+La calibración tiene que ser **datos que el modelo no vio**. Si no, la vara sale corta. Ese es
+el precio estructural del método.
 
 ::: notes
 ⏱ ~1,5 min
-
-Vamos a cómo se mide todo esto.
 
 Lo primero es que la predicción conforme necesita tres conjuntos de datos, no dos. El de
 entrenamiento, donde el modelo aprende. El de calibración, de donde sale la vara. Y el de
@@ -1007,11 +935,11 @@ cumpliría.
 Ese es el precio estructural del método: resignás un pedazo de los datos que podrías haber
 usado para entrenar.
 
-Y sobre esa partición en tres, armamos cuatro escenarios distintos, cada uno más exigente
-que el anterior. A eso le llamamos la escalera de validación.
+Y sobre esa partición en tres armamos cuatro escenarios, cada uno más exigente que el anterior.
+A eso le llamamos la escalera de validación.
 :::
 
-## Los cuatro peldaños
+## La escalera: cuatro peldaños
 
 | Peldaño | La pregunta que contesta |
 |---|---|
@@ -1023,18 +951,17 @@ que el anterior. A eso le llamamos la escalera de validación.
 ::: notes
 ⏱ ~1 min
 
-Esta es la escalera. El primer peldaño parte filas al azar, y contesta "¿funciona con otra
-fila de esta misma tabla?". El segundo aparta compuestos enteros: "¿funciona con un péptido
-que nunca vi?". El tercero aparta publicaciones: "¿funciona con un péptido de otro
-laboratorio, con otro medio y otras cepas?". Y el cuarto, además, aparta publicaciones para
-calibrar.
+Esta es la escalera.
+
+El primer peldaño parte filas al azar, y contesta "¿funciona con otra fila de esta misma
+tabla?". El segundo aparta compuestos enteros: "¿funciona con un péptido que nunca vi?". El
+tercero aparta publicaciones: "¿funciona con un péptido de otro laboratorio, con otro medio de
+cultivo y otras cepas?". Y el cuarto, además, aparta publicaciones para calibrar.
 
 En la diapositiva que sigue está medido que cada peldaño hace lo que promete.
 :::
 
-## Los cuatro peldaños, medidos
-
-Compuestos y publicaciones que quedan **de los dos lados**:
+## Cada peldaño hace lo que promete
 
 | Peldaño | Comp. entrena↔prueba | Publ. entrena↔prueba | Publ. entrena↔**calibra** |
 |---|---:|---:|---:|
@@ -1046,67 +973,55 @@ Compuestos y publicaciones que quedan **de los dos lados**:
 ::: notes
 ⏱ ~2,5 min
 
-Esta es la escalera, y la tabla de abajo es la que más me gusta del trabajo porque muestra
-que cada peldaño hace lo que promete, medido.
+Esta tabla cuenta compuestos y publicaciones que quedan de los dos lados, y es la que más me
+gusta del trabajo porque muestra que cada peldaño hace lo que promete, medido.
 
-El primer peldaño parte filas al azar. Ahí 444 compuestos quedan de los dos lados: el modelo
-entrena con un péptido y después lo evalúan con el mismo péptido contra otra bacteria. La
-pregunta que contesta es "¿funciona con otra fila de esta misma tabla?".
+En el peldaño al azar, 444 compuestos quedan de los dos lados: el modelo entrena con un péptido
+y después lo evalúan con el mismo péptido contra otra bacteria.
 
-El segundo aparta compuestos enteros. Esa columna se va a cero. Ahora la pregunta es
-"¿funciona con un péptido que nunca vi?".
-
-El tercero aparta publicaciones enteras. Se va también la columna de publicaciones. La
-pregunta es "¿funciona con un péptido de otro laboratorio, con otro medio de cultivo y otras
-cepas?".
+El segundo aparta compuestos enteros, y esa columna se va a cero. El tercero aparta
+publicaciones, y se va también la columna de publicaciones.
 
 Y ahora miren la última columna, que es la que nos cambió el trabajo. En los tres primeros
-peldaños la calibración comparte entre 92 y 121 publicaciones con el entrenamiento. De 174
-que hay en total. O sea que nos esforzábamos muchísimo en separar la prueba, y mientras
-tanto calibrábamos con datos que el modelo prácticamente conocía. Y la vara sale justo de
-ese lado.
+peldaños la calibración comparte entre 92 y 121 publicaciones con el entrenamiento. De 174 que
+hay en total. O sea que nos esforzábamos muchísimo en separar la prueba, y mientras tanto
+calibrábamos con datos que el modelo prácticamente conocía. Y la vara sale justo de ese lado.
 
 El cuarto peldaño pone esa columna en cero. Eso lo agregamos después de una revisión interna
 del grupo, y fue el cambio más importante que hicimos.
 :::
 
-## Qué medimos
+## Cubrir el 90% es trivial si contestás siempre "no sé"
 
-**Cobertura** — cuántas veces la verdad quedó adentro. *La promesa.*
+Un método que devuelva siempre `{activo, inactivo}` tiene cobertura **100%** y es inútil.
 
-**Tamaño** — cuántas etiquetas trae. *El precio.*
+Por eso la **cobertura** y el **tamaño** se leen siempre juntas: una es la promesa, la otra es
+el precio.
 
-> **Cubrir el 90% es trivial si contestás siempre "no sé".**
-
-Un método que devuelva siempre `{activo, inactivo}` tiene cobertura 100% y es inútil.
-
-Por eso las dos se leen **siempre juntas**. Además: cobertura por clase, y cobertura en el
-decil superior del ranking.
+Además medimos la cobertura **por clase** y en el **decil superior** del ranking.
 
 ::: notes
 ⏱ ~1,5 min
 
-Y acá va la advertencia metodológica más importante de todo el trabajo.
+Acá va la advertencia metodológica más importante del trabajo.
 
-Medimos dos cosas centrales. La cobertura, que es cuántas veces la verdad quedó adentro del
-conjunto, y es la promesa. Y el tamaño del conjunto, que es el precio.
+Medimos dos cosas centrales: la cobertura, que es cuántas veces la verdad quedó adentro del
+conjunto, y el tamaño del conjunto, que es el precio.
 
-Y las dos se leen juntas, siempre, porque la cobertura sola no puede evaluar nada. Pensalo:
-un método que devuelva siempre el conjunto con las dos etiquetas tiene cobertura 100%.
-Cumple la promesa a la perfección y es completamente inútil.
+Y se leen juntas, siempre, porque la cobertura sola no puede evaluar nada. Un método que
+devuelva siempre el conjunto con las dos etiquetas tiene cobertura 100%. Cumple la promesa a la
+perfección y es completamente inútil.
 
 Por eso en todas nuestras tablas la cobertura y el "no sé" van en el mismo cuadro. Si ven un
 0,90 sin el tamaño al lado, falta la mitad de la información.
 
-Además de esas dos medimos la cobertura adentro de cada clase, y la cobertura en el decil
-superior del ranking, que son las dos preguntas finas de la hipótesis.
+Además medimos la cobertura adentro de cada clase y en el decil superior del ranking, que son
+las dos preguntas finas de la hipótesis.
 :::
 
-## Resultado 1: conforme cumple lo que promete
+## El modelo malo también llega al 90%
 
-**El modelo malo también llega al 90%.**
-
-```{r fig.height=3.5}
+```{r}
 az <- tab[tab$peldano == "al azar", ]
 ggplot(az, aes(metodo, cobertura, fill = metodo)) +
   geom_hline(yintercept = 0.90, linetype = "dashed", colour = TINTA2) +
@@ -1114,7 +1029,7 @@ ggplot(az, aes(metodo, cobertura, fill = metodo)) +
   geom_text(aes(label = sprintf("%.3f", cobertura)), vjust = -0.5, size = 3.6,
             colour = TINTA) +
   scale_fill_manual(values = COL_METODO, guide = "none") +
-  scale_y_continuous(limits = c(0, 1.05), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1.06), expand = c(0, 0)) +
   facet_wrap(~ modelo) +
   labs(subtitle = "Peldaño al azar — la línea punteada es el objetivo de 0,90",
        x = NULL, y = "cobertura") + tema()
@@ -1125,29 +1040,24 @@ ggplot(az, aes(metodo, cobertura, fill = metodo)) +
 
 Primer resultado, y es el que confirma la teoría.
 
-En el peldaño al azar, donde el supuesto de intercambiabilidad se cumple por construcción,
-la predicción conforme da 0,902 con la logística y 0,903 con el bosque. El objetivo era
-0,90. Clavado, en los dos.
+En el peldaño al azar, donde el supuesto se cumple por construcción, la predicción conforme da
+0,902 con la logística y 0,903 con el bosque. El objetivo era 0,90. Clavado, en los dos.
 
-Y miren las barras azules, que son los modelos solos: 0,691 la logística y 0,821 el bosque.
-Esos son sus porcentajes de acierto, y están lejísimos del 90% que sus probabilidades
-sugerían.
+Miren las barras azules, que son los modelos solos: 0,691 la logística y 0,821 el bosque. Esos
+son sus porcentajes de acierto, y están lejísimos del 90% que sus probabilidades sugerían.
 
-Lo que quiero que se vea es esto: el modelo malo también llega al 90%. La logística, que
-acierta 69 de cada 100, con conforme cubre 90 de cada 100. No hubo que mejorar el modelo,
-no hubo que reentrenar nada. Las probabilidades son exactamente las mismas. Lo único que
-cambió es cómo se las convierte en una decisión.
+Lo que quiero que se vea es esto: el modelo malo también llega al 90%. La logística, que acierta
+69 de cada 100, con conforme cubre 90 de cada 100. No hubo que mejorar el modelo, no hubo que
+reentrenar nada. Las probabilidades son exactamente las mismas. Lo único que cambió es cómo se
+las convierte en una decisión.
 
-O sea: la predicción conforme no necesita un buen modelo. Necesita un modelo honesto. Y
-"honesto" acá quiere decir calibrado contra datos que no vio.
+La predicción conforme no necesita un buen modelo. Necesita un modelo honesto. Y honesto acá
+quiere decir calibrado contra datos que no vio.
 :::
 
-## Pero la garantía se paga
+## Un modelo peor paga su error en ambigüedad
 
-La logística paga **`r pct(v("al azar","Logistica","conforme","no_se"))`** de "no sé"; el
-bosque, **`r pct(v("al azar","Random Forest","conforme","no_se"))`**.
-
-```{r fig.height=3.5}
+```{r}
 amb <- tab[tab$metodo != "modelo solo", ]
 ggplot(amb, aes(peldano, no_se, fill = metodo)) +
   geom_col(position = position_dodge(width = 0.72), width = 0.6) +
@@ -1164,30 +1074,27 @@ ggplot(amb, aes(peldano, no_se, fill = metodo)) +
 ::: notes
 ⏱ ~2 min
 
-Y acá está la otra mitad de la historia, la que no se puede contar sin esta diapositiva.
+Acá está la otra mitad de la historia, la que no se puede contar sin esta diapositiva.
 
 Los dos modelos llegaron al 90%. Pero no les costó lo mismo.
 
 La logística tiene que decir "no sé" en el 56% de los casos. El bosque, en el 20%. Mismo
-cumplimiento de la promesa, tres veces el precio.
+cumplimiento de la promesa, casi tres veces el precio.
 
 Esa es la frase que resume el resultado: un modelo peor no pierde validez, paga su error en
-ambigüedad. El conforme no arregla al modelo malo; lo obliga a confesar que es malo,
-devolviendo conjuntos más grandes.
+ambigüedad. El conforme no arregla al modelo malo; lo obliga a confesar que es malo, devolviendo
+conjuntos más grandes.
 
-Y fíjense cómo crece el "no sé" a medida que subimos la escalera, hacia la derecha. Cuanto
-más difícil el escenario, más ambiguo tiene que ponerse el método para sostener la misma
-promesa.
+Y fíjense cómo crece el "no sé" a medida que subimos la escalera, hacia la derecha. Cuanto más
+difícil el escenario, más ambiguo tiene que ponerse el método para sostener la misma promesa.
 
-Eso, dicho en general, es la conclusión del trabajo: la garantía no es gratis, y su precio
-se paga en ambigüedad.
+Eso, dicho en general, es la conclusión del trabajo: la garantía no es gratis, y su precio se
+paga en ambigüedad.
 :::
 
-## Resultado 2: el promedio esconde a la clase minoritaria
+## El promedio esconde a la clase minoritaria
 
-Con una sola vara: **93% de los activos y 70% de los inactivos.** Global 0,838.
-
-```{r fig.height=3.4}
+```{r}
 cl <- tab[tab$metodo != "modelo solo" & tab$modelo == "Random Forest", ]
 lg <- rbind(
   data.frame(cl[, c("peldano", "metodo")], clase = "activo",   val = cl$cob_activo),
@@ -1198,7 +1105,7 @@ ggplot(lg, aes(peldano, val, fill = clase)) +
   geom_text(aes(label = sprintf("%.2f", val)), position = position_dodge(width = 0.72),
             vjust = -0.4, size = 2.7, colour = TINTA) +
   scale_fill_manual(values = COL_CLASE) +
-  scale_y_continuous(limits = c(0, 1.08), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1.10), expand = c(0, 0)) +
   facet_wrap(~ metodo) +
   labs(subtitle = "Cobertura dentro de cada clase, Random Forest", x = NULL, y = NULL) +
   tema() + theme(axis.text.x = element_text(angle = 20, hjust = 1))
@@ -1214,34 +1121,30 @@ peldaño al azar. Dos milésimas. Parecía una complicación sin sentido.
 
 Hasta que medimos la cobertura adentro de cada clase, y apareció esto.
 
-Miren el panel de la izquierda, que es conforme con una sola vara, en el peldaño por
-publicación: cubre el 93% de los activos y el 70% de los inactivos. El promedio da 0,838 y
-parece más o menos razonable. Pero adentro hay una clase a la que le está fallando por
-veinte puntos.
+Miren el panel de la izquierda, conforme con una sola vara, en el peldaño por publicación: cubre
+el 93% de los activos y el 70% de los inactivos. El promedio da 0,838 y parece más o menos
+razonable. Pero adentro hay una clase a la que le está fallando por veinte puntos.
 
-Lo que estaba pasando es que, con una sola vara, el método llega al promedio apoyándose en
-la clase mayoritaria. Los activos son el 58% de los datos y son más fáciles; el método los
-cubre de más y compensa lo que pierde con los inactivos.
+Lo que pasaba es que, con una sola vara, el método llega al promedio apoyándose en la clase
+mayoritaria. Los activos son el 58% de los datos y son más fáciles; el método los cubre de más y
+compensa lo que pierde con los inactivos.
 
-Y en el panel de la derecha, Mondrian empareja: 87,5 y 83,2. La brecha pasa de 22 puntos a
-4.
+En el panel de la derecha, Mondrian empareja: 87,5 y 83,2. La brecha pasa de 22 puntos a 4.
 
 La moraleja es general y va más allá de este trabajo: una métrica agregada puede cumplirse
 mientras adentro hay un subgrupo al que el sistema le falla sistemáticamente. Si no la
 desagregás, no te enterás.
 :::
 
-## Resultado 3: la cobertura se cae
+## La cobertura se cae de 0,903 a 0,838
 
-De 0,903 a **0,838**: el supuesto se rompió y la garantía se fue con él.
-
-```{r fig.height=3.5}
+```{r}
 cf <- tab[tab$metodo == "conforme", ]
 ggplot(cf, aes(peldano, cobertura, group = modelo, colour = modelo)) +
   geom_hline(yintercept = 0.90, linetype = "dashed", colour = TINTA2) +
   geom_line(linewidth = 1) +
   geom_point(size = 3) +
-  geom_text(aes(label = sprintf("%.3f", cobertura)), vjust = -1.1, size = 3,
+  geom_text(aes(label = sprintf("%.3f", cobertura)), vjust = -1.2, size = 3,
             show.legend = FALSE) +
   scale_colour_manual(values = c("Logistica" = AZUL, "Random Forest" = NARANJA)) +
   scale_y_continuous(limits = c(0.80, 0.95)) +
@@ -1255,27 +1158,23 @@ ggplot(cf, aes(peldano, cobertura, group = modelo, colour = modelo)) +
 
 Tercer resultado, y es el central del trabajo.
 
-Acá se ve la cobertura del método conforme a lo largo de la escalera. Arranca clavada en
-0,90 en el peldaño al azar, baja un poco por compuesto, y cae a 0,838 cuando apartamos
-publicaciones enteras.
+Acá se ve la cobertura del método conforme a lo largo de la escalera. Arranca clavada en 0,90 en
+el peldaño al azar, baja un poco por compuesto, y cae a 0,838 cuando apartamos publicaciones
+enteras.
 
 La lectura obvia, y la que hicimos nosotros al principio, es esta: cuando el péptido viene de
-otro laboratorio, con otro medio de cultivo y otras cepas, la intercambiabilidad se rompe, y
-con ella se va la garantía.
+otro laboratorio, con otro medio de cultivo y otras cepas, la intercambiabilidad se rompe, y con
+ella se va la garantía.
 
-Y hay algo importante en el cómo cae: cae a 0,838, no a 0,50. O sea, el método se degrada de
-a poco, no se desmorona. Eso es un hallazgo empírico que vale la pena remarcar, porque la
-teoría ahí no promete absolutamente nada. Rota la intercambiabilidad, la cobertura podría
-haber dado cualquier cosa.
+Y hay algo importante en el cómo cae: cae a 0,838, no a 0,50. El método se degrada de a poco, no
+se desmorona. Eso es un hallazgo empírico que vale la pena remarcar, porque la teoría ahí no
+promete absolutamente nada. Rota la intercambiabilidad, la cobertura podría haber dado cualquier
+cosa.
 
-Pero el cuarto punto de la línea, que es el que sigue, nos obligó a cambiar la explicación.
+Pero el cuarto punto de la línea nos obligó a cambiar la explicación.
 :::
 
-## Pero no por lo que parecía
-
-En el peldaño 3 al modelo le va **50% mejor en calibración que en prueba**: la vara se mide
-sobre casos fáciles y sale corta. En el peldaño 4 los dos errores son **iguales**, y ahí la
-calibración *representa* a la prueba.
+## No era el laboratorio: era la calibración
 
 | Bosque, conforme | Peldaño 3 | Peldaño 4 |
 |---|---:|---:|
@@ -1294,33 +1193,30 @@ cobertura volvió de 0,838 a 0,900. Entera.
 
 Y la tabla explica por qué. Lean los dos primeros renglones despacio.
 
-En el peldaño 3, el modelo se equivoca 0,257 en calibración y 0,387 en prueba. O sea que le
-va un 50% mejor en calibración. ¿Por qué? Porque la calibración eran filas sorteadas de
-publicaciones que el modelo ya había visto entrenando. Casos fáciles para él. Y la vara se
-calcula sobre esos casos fáciles: sale 0,618. Después aplicás esa vara corta a la prueba,
-donde el modelo se equivoca mucho más, y la verdad se escapa.
+En el peldaño 3, el modelo se equivoca 0,257 en calibración y 0,387 en prueba. Le va un 50%
+mejor en calibración. ¿Por qué? Porque la calibración eran filas sorteadas de publicaciones que
+el modelo ya había visto entrenando. Casos fáciles para él. Y la vara se calcula sobre esos casos
+fáciles: sale 0,618. Después aplicás esa vara corta a la prueba, donde el modelo se equivoca
+mucho más, y la verdad se escapa.
 
-En el peldaño 4: 0,393 en calibración y 0,390 en prueba. Prácticamente el mismo número. Eso
-es lo que significa calibrar bien: el conjunto de calibración representa al de prueba. La
-vara sale 0,700, más larga porque está medida sobre la dificultad real, y la cobertura da
-0,900.
+En el peldaño 4: 0,393 en calibración y 0,390 en prueba. Prácticamente el mismo número. Eso es lo
+que significa calibrar bien: el conjunto de calibración representa al de prueba. La vara sale
+0,700, más larga porque está medida sobre la dificultad real, y la cobertura da 0,900.
 
 Entonces la conclusión cambia. El peldaño 3 no fallaba porque los péptidos fueran de otro
-laboratorio. Fallaba porque medíamos cuánto se equivoca el modelo usando justamente los
-casos en los que menos se equivoca. La vara salió 0,082 más corta de lo que correspondía, y
-esos 0,082 son exactamente la diferencia entre 0,838 y 0,900.
+laboratorio. Fallaba porque medíamos cuánto se equivoca el modelo usando justamente los casos en
+los que menos se equivoca. La vara salió 0,082 más corta de lo que correspondía, y esos 0,082 son
+exactamente la diferencia entre 0,838 y 0,900.
 
 El precio: el "no sé" sube del 32% al 52%.
 :::
 
-## Resultado 4: el decil superior
+## En el decil superior no está garantizada
 
-El bosque **supera** 0,90 en dos de los cuatro escenarios. La logística, en ninguno.
-
-```{r fig.height=3.4}
+```{r}
 tp <- tab[tab$metodo == "conforme", ]
 lg2 <- rbind(
-  data.frame(tp[, c("peldano", "modelo")], donde = "todos",         val = tp$cobertura),
+  data.frame(tp[, c("peldano", "modelo")], donde = "todos",          val = tp$cobertura),
   data.frame(tp[, c("peldano", "modelo")], donde = "decil superior", val = tp$cob_top))
 ggplot(lg2, aes(peldano, val, fill = donde)) +
   geom_hline(yintercept = 0.90, linetype = "dashed", colour = TINTA2) +
@@ -1328,7 +1224,7 @@ ggplot(lg2, aes(peldano, val, fill = donde)) +
   geom_text(aes(label = sprintf("%.2f", val)), position = position_dodge(width = 0.72),
             vjust = -0.4, size = 2.7, colour = TINTA) +
   scale_fill_manual(values = c("todos" = AZUL, "decil superior" = AQUA)) +
-  scale_y_continuous(limits = c(0, 1.08), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, 1.10), expand = c(0, 0)) +
   facet_wrap(~ modelo) +
   labs(subtitle = "Cobertura global contra cobertura en el 10% mejor ranqueado",
        x = NULL, y = NULL) +
@@ -1340,66 +1236,57 @@ ggplot(lg2, aes(peldano, val, fill = donde)) +
 
 Cuarto y último resultado, y es el que matizamos después de la revisión interna.
 
-La pregunta era: la garantía es un promedio sobre todos los candidatos, pero uno no
-sintetiza todos. Sintetiza el 10% mejor ranqueado. ¿La garantía vale ahí?
+La pregunta era: la garantía es un promedio sobre todos los candidatos, pero uno no sintetiza
+todos, sintetiza el 10% mejor ranqueado. ¿La garantía vale ahí?
 
-Nuestra primera redacción decía que no, que la cobertura del decil queda por debajo del
-objetivo. Y eso estaba sobreafirmado. Miren las barras verdes del bosque: 0,966 y 0,955 en
-los dos primeros escenarios. Supera el 90%, no queda por debajo.
+Nuestra primera redacción decía que no, que la cobertura del decil queda por debajo del objetivo.
+Y eso estaba sobreafirmado. Miren las barras verdes del bosque: 0,966 y 0,955 en los dos primeros
+escenarios. Supera el 90%, no queda por debajo.
 
 Pero en los otros dos da 0,884 y 0,874, por debajo. Y la logística no llega en ninguno.
 
-Entonces la conclusión correcta, y es mejor que la que teníamos, es esta: el problema no es
-que la cobertura del subgrupo sea mala. El problema es que **no está garantizada**. A veces
-te da 0,966 y a veces 0,874, y el método es exactamente el mismo. No tenés forma de saber de
-antemano cuál te toca.
+Entonces la conclusión correcta, y es mejor que la que teníamos, es esta: el problema no es que
+la cobertura del subgrupo sea mala. El problema es que no está garantizada. A veces te da 0,966 y
+a veces 0,874, y el método es exactamente el mismo. No tenés forma de saber de antemano cuál te
+toca.
 
 Y eso no es una casualidad de nuestros datos: es exactamente lo que predice el resultado de
-imposibilidad que vimos en la parte dos. La garantía marginal no dice nada sobre un subgrupo
-que elegís después de ver las predicciones. Acá se ve.
+imposibilidad que vimos en la parte dos.
 :::
 
-## Las tres fugas
-
-**Es el mismo error tres veces.** Cada vez que una parte del procedimiento mira datos que
-después se usan para medirla, el número mejora de mentira.
+## Es el mismo error tres veces
 
 | Dónde | El error | Qué pasaba |
 |---|---|---|
-| Ajuste de hiperparámetros | búsqueda no anidada | ganaba 0,5–2 puntos de AUC **inexistentes** |
+| Hiperparámetros | búsqueda no anidada | ganaba 0,5–2 puntos de AUC **inexistentes** |
 | Estandarización | media y desvío antes de partir | la prueba se filtraba al ajuste |
 | Calibración | calibrar por filas, no por publicaciones | la vara salía corta → 0,838 |
 
 ::: notes
 ⏱ ~2 min
 
-Y esto es lo que, para mí, le da unidad al trabajo.
+Esto es lo que, para mí, le da unidad al trabajo.
 
 Encontramos tres fugas, en tres lugares distintos, y son todas el mismo error.
 
-La primera no es nuestra: viene del proyecto doctoral del que salen los datos. Una búsqueda
-de hiperparámetros que, sin anidar, parecía ganar entre medio punto y dos puntos de AUC. Una
-vez medida honestamente, no ganaba nada: esos puntos eran optimismo de selección.
+La primera no es nuestra: viene del proyecto doctoral del que salen los datos. Una búsqueda de
+hiperparámetros que, sin anidar, parecía ganar entre medio punto y dos de AUC. Medida
+honestamente, no ganaba nada: esos puntos eran optimismo de selección.
 
-La segunda la encontró una revisión interna del grupo. Estandarizábamos los descriptores
-usando la media y el desvío de la tabla entera, antes de partir. Eso filtra información de la
-prueba al ajuste. La arreglamos y medimos el efecto: tercer decimal. Chica, pero real.
+La segunda la encontró una revisión interna del grupo. Estandarizábamos los descriptores usando
+la media y el desvío de la tabla entera, antes de partir. Eso filtra información de la prueba al
+ajuste. La arreglamos y medimos el efecto: tercer decimal. Chica, pero real.
 
 La tercera es la que ya vimos, y es la que nos cambió la conclusión principal.
 
-Las tres tienen la misma forma: una parte del procedimiento mira datos que después se usan
-para medirla, y el número mejora de mentira. Que es, mirándolo bien, el mismo problema que
-la predicción conforme viene a resolver en el nivel de la predicción individual. Por eso
-decimos que el trabajo trata de una sola cosa.
+Las tres tienen la misma forma: una parte del procedimiento mira datos que después se usan para
+medirla, y el número mejora de mentira. Que es, mirándolo bien, el mismo problema que la
+predicción conforme viene a resolver en el nivel de la predicción individual.
 :::
 
-## De dónde viene la variabilidad
+## El 97% de la variabilidad viene de cómo se parte
 
-Cada escenario se repite **25 veces** con particiones distintas. **Los rangos se pisan**: con
-una sola corrida podrías concluir lo contrario de lo que es cierto. Y de esa variabilidad, el
-**97%** viene de cómo se parte y solo el **3%** del azar del bosque.
-
-| | Media | Mínimo | Máximo |
+| Random Forest, conforme | Media | Mínimo | Máximo |
 |---|---:|---:|---:|
 | por publicación | 0,838 | 0,766 | 0,882 |
 | + cal. aparte | 0,900 | 0,830 | 0,954 |
@@ -1407,39 +1294,33 @@ una sola corrida podrías concluir lo contrario de lo que es cierto. Y de esa va
 ::: notes
 ⏱ ~2 min
 
-Antes de cerrar, una nota metodológica que vale la pena porque pocos trabajos la hacen.
+Una nota metodológica que vale la pena porque pocos trabajos la hacen.
 
-Cada escenario lo corrimos 25 veces, con particiones distintas. ¿Por qué no una sola?
-Porque una partición es un sorteo, y los sorteos rebotan.
+Cada escenario lo corrimos 25 veces, con particiones distintas. ¿Por qué no una sola? Porque una
+partición es un sorteo, y los sorteos rebotan.
 
-Miren los rangos de la tabla. El peldaño por publicación va de 0,766 a 0,882. El cuarto, de
-0,830 a 0,954. Y se pisan. O sea que una sola corrida del peldaño 3 te puede dar 0,882, y
-una sola del peldaño 4 te puede dar 0,830. Si te tocaban esas dos, habrías concluido
-exactamente lo contrario de lo que es cierto.
+Miren los rangos. El peldaño por publicación va de 0,766 a 0,882. El cuarto, de 0,830 a 0,954. Y
+se pisan. Una sola corrida del peldaño 3 te puede dar 0,882, y una sola del peldaño 4 te puede
+dar 0,830. Si te tocaban esas dos, habrías concluido exactamente lo contrario de lo que es
+cierto. Nos pasó de hecho: la primera partición del cuarto peldaño dio 0,830.
 
-Nos pasó de hecho: la primera partición del cuarto peldaño dio 0,830, siete puntos por
-debajo del promedio.
+Y medimos de dónde viene esa variabilidad, porque son dos azares distintos: cómo se parten los
+datos, y el azar interno del bosque. Fijando la partición y cambiando solo el bosque, la
+cobertura se mueve dos puntos. Cambiando la partición, se mueve doce. En varianza, la partición
+explica el 97%.
 
-Y además medimos de dónde viene esa variabilidad, porque son dos azares distintos: cómo se
-parten los datos, y el azar interno del bosque. Fijando la partición y cambiando solo el
-bosque, la cobertura se mueve dos puntos. Cambiando la partición, se mueve doce. En
-varianza, la partición explica el 97%.
-
-Eso tiene una consecuencia práctica: si vas a gastar cómputo, gastalo en más particiones, no
-en más corridas del modelo sobre la misma partición. También verificamos con 100 particiones
-que ningún resultado se mueve más de tres milésimas.
+Eso tiene una consecuencia práctica: si vas a gastar cómputo, gastalo en más particiones, no en
+más corridas del modelo sobre la misma partición. También verificamos con 100 particiones que
+ningún resultado se mueve más de tres milésimas.
 :::
 
 ## Qué nos llevamos
 
-1. **La garantía se cumple exactamente cuando se cumple su supuesto.** Cuando vale, da
-   0,903 contra un objetivo de 0,90.
-
-2. **No necesita un buen modelo, necesita uno honesto.** El modelo que acierta 69% también
-   llega al 90%: paga su error en ambigüedad, no en validez.
-
+1. **La garantía se cumple exactamente cuando se cumple su supuesto.** 0,903 contra un objetivo
+   de 0,90.
+2. **No necesita un buen modelo, necesita uno honesto.** El que acierta 69% también llega al 90%:
+   paga su error en ambigüedad, no en validez.
 3. **Toda promesa adicional se paga con más "no sé".** No hay garantía gratis.
-
 4. **Cada vez que creímos haberla roto, lo roto era cómo la medíamos.**
 
 ::: notes
@@ -1447,23 +1328,23 @@ que ningún resultado se mueve más de tres milésimas.
 
 Cerramos con cuatro cosas.
 
-La primera es que la teoría funciona. Donde el supuesto se cumple, la cobertura da 0,903
-contra un objetivo de 0,90. No es aproximadamente: es clavado. Y vale sin suponer ninguna
-distribución y con muestra finita, que es notable.
+La primera es que la teoría funciona. Donde el supuesto se cumple, la cobertura da 0,903 contra
+un objetivo de 0,90. No es aproximadamente: es clavado. Y vale sin suponer ninguna distribución y
+con muestra finita, que es notable.
 
-La segunda es la que más nos sorprendió. La predicción conforme no necesita un buen modelo.
-El modelo que acierta 69 de cada 100 llega igual al 90% de cobertura. Lo que necesita es un
-modelo honesto, o sea calibrado contra datos que no vio. Un modelo peor no pierde validez:
-paga su error en ambigüedad.
+La segunda es la que más nos sorprendió. La predicción conforme no necesita un buen modelo. El
+modelo que acierta 69 de cada 100 llega igual al 90% de cobertura. Lo que necesita es un modelo
+honesto, calibrado contra datos que no vio. Un modelo peor no pierde validez: paga su error en
+ambigüedad.
 
-La tercera es el precio. Cada promesa adicional cuesta conjuntos más grandes: pasar de
-"90% en promedio" a "90% en cada clase" sube el "no sé". No hay forma de tener una garantía
-más fuerte gratis, y el trabajo lo muestra medido en cada paso.
+La tercera es el precio. Cada promesa adicional cuesta conjuntos más grandes: pasar de "90% en
+promedio" a "90% en cada clase" sube el "no sé". No hay forma de tener una garantía más fuerte
+gratis, y el trabajo lo muestra medido en cada paso.
 
-Y la cuarta es la que nos deja la lección más transferible. Tres veces creímos que la
-garantía se rompía por algo del problema, y las tres veces lo que estaba roto era nuestra
-forma de medirla. El supuesto es exigente, pero mucho menos exigente que la disciplina que
-hace falta para medirlo sin hacer trampa sin darse cuenta.
+Y la cuarta nos deja la lección más transferible. Tres veces creímos que la garantía se rompía
+por algo del problema, y las tres veces lo que estaba roto era nuestra forma de medirla. El
+supuesto es exigente, pero mucho menos exigente que la disciplina que hace falta para medirlo sin
+hacer trampa sin darse cuenta.
 :::
 
 ## Gracias
@@ -1472,13 +1353,13 @@ hace falta para medirlo sin hacer trampa sin darse cuenta.
 
 `github.com/mmfiora/tp-eea-prediccion-conforme`
 
-Incluye el notebook completo con todos los resultados, el marco teórico con las
-demostraciones, y el pipeline de preparación de datos reproducible de punta a punta.
+Incluye el notebook completo con todos los resultados, el marco teórico con las demostraciones, y
+el pipeline de preparación de datos reproducible de punta a punta.
 
 ::: notes
 Gracias.
 
 Todo está en el repositorio: el script de R con el experimento completo, el notebook con los
-resultados y los gráficos, un documento con el marco teórico y las demostraciones, y el
-pipeline de preparación de datos que va de la base cruda al CSV final.
+resultados y los gráficos, un documento con el marco teórico y las demostraciones, y el pipeline
+de preparación de datos que va de la base cruda al CSV final.
 :::
