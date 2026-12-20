@@ -978,7 +978,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
 
 // =================================================== 40 · era la calibracion
 {
-  const s = hoja("No era el laboratorio: era la calibración");
+  const s = hoja("El desvío venía de la calibración");
   tabla(s, ["Random Forest, conforme", "Peldaño 3\npor publicación",
             "Peldaño 4\n+ calibración aparte"], [
     ["Error medio en CALIBRACIÓN", { text: "0,257", color: HEX.coral, bold: true },
@@ -992,11 +992,11 @@ pres.addSection({ title: "Parte 3 · Resultados" });
       { text: pc(nose[R + "conforme"][3]), color: HEX.apagado }],
   ], { x: M, y: CY, w: CW, anchos: [5.97, 3.0, 3.0], rowH: 0.46, fs: 15,
        fsCab: 12.5, alinea: "center" });
-  remate(s, "En el peldaño 3 le va un 50% mejor en calibración que en prueba.",
+  remate(s, "En el peldaño 3 el error en calibración es un 50% menor que en prueba.",
     { y: CY + 3.08, color: HEX.coral });
-  remate(s, "Medíamos cuánto se equivoca usando justo los casos donde menos se equivoca.",
+  remate(s, "Calibrando con publicaciones que el modelo no vio, la cobertura vuelve a 0,901.",
     { y: CY + 4.16, color: HEX.verde });
-  notas(s, "No era el laboratorio: era la calibración");
+  notas(s, "El desvío venía de la calibración");
 }
 
 // =================================================== 41 · el decil
@@ -1026,14 +1026,14 @@ pres.addSection({ title: "Parte 3 · Resultados" });
 
 // =================================================== 42 · el mismo error
 {
-  const s = hoja("Es el mismo error tres veces");
+  const s = hoja("El mismo sesgo de selección, tres veces");
   const b = fila(3, { y: CY, h: 2.6 });
   [[HEX.azul, "Hiperparámetros", "búsqueda no anidada",
     "Parecía ganar 2 puntos de AUC. Medida bien, no ganaba nada."],
    [HEX.ambar, "Estandarización", "media y desvío antes de partir",
     "Filtraba la prueba al ajuste. Efecto medido: tercer decimal."],
    [HEX.coral, "Calibración", "calibrar por filas",
-    "La vara salía 0,082 corta: la diferencia entre 0,838 y 0,900."],
+    "La vara salía 0,082 corta: la diferencia entre 0,838 y 0,901."],
   ].forEach(([col, tit, err, cuerpo], i) => {
     tarjeta(s, { x: b[i].x, y: b[i].y, w: b[i].w, h: b[i].h, fill: HEX.tinte });
     ficha(s, { x: b[i].x + 0.32, y: b[i].y + 0.3, texto: i + 1, color: col });
@@ -1045,11 +1045,11 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     txt(s, cuerpo, { x: b[i].x + 0.32, y: b[i].y + 1.72, w: b[i].w - 0.64, h: 0.74,
       fontSize: CUERPO_G - 1 });
   });
-  remate(s, "Las tres: una parte del procedimiento mira datos que después se usan para medirla.",
+  remate(s, "En los tres casos, una parte del procedimiento mira datos que después se usan para medirlo.",
     { y: CY + 2.9, color: HEX.coral });
   remate(s, "El mismo problema que el conforme resuelve en el nivel de la predicción.",
     { y: CY + 3.86, color: HEX.verde });
-  notas(s, "Es el mismo error tres veces");
+  notas(s, "El mismo sesgo de selección, tres veces");
 }
 
 // =================================================== 43 · la variabilidad
