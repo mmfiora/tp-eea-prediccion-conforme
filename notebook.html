@@ -1676,7 +1676,7 @@ font-size: 0.95em;
 antimicrobianos</h3>
 <h4 class="author">Trabajo final — Enfoque Estadístico del
 Aprendizaje</h4>
-<h4 class="date">18 de December de 2026</h4>
+<h4 class="date">20 de December de 2026</h4>
 
 </div>
 
@@ -2106,6 +2106,36 @@ dejarla.</p>
 <span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a></span>
 <span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co"># (a) El modelo solo: se queda con la clase mas probable. Es lo que se hace</span></span>
 <span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#     siempre, y no viene con ninguna promesa sobre la tasa de error.</span></span></code></pre></div>
+</div>
+<div id="los-hiperparámetros-no-se-ajustan-y-eso-también-está-medido" class="section level2" number="7.2">
+<h2><span class="header-section-number">7.2</span> Los hiperparámetros
+no se ajustan, y eso también está medido</h2>
+<p>El bosque corre con 300 árboles y hoja mínima 3; la logística, sin
+regularizar. No hay búsqueda de grilla, ni validación cruzada interna,
+ni ajuste de ningún tipo. Es deliberado, y la justificación no es “no
+importa” sino una medición previa.</p>
+<p>El proyecto doctoral del que salen estos datos probó el ajuste en
+serio: una búsqueda bayesiana de 50 pruebas sobre seis dimensiones del
+bosque, evaluada con validación cruzada agrupada. El resultado fue que,
+<strong>una vez anidada la búsqueda, no le gana al bosque sin
+ajustar</strong>: el AUC honesto se mueve 0,002 a lo sumo, y lo que
+parecía ganancia eran entre 0,5 y 2,0 puntos de <em>optimismo de
+selección</em> —puntos que aparecían solo porque la búsqueda había visto
+los datos con los que después se la medía. La misma grilla de doce
+puntos que el proyecto usaba daba 0,756 honesto contra 0,758 optimista.
+Nada de eso se adoptó, y los números publicados de la validación salen
+del bosque con parámetros por defecto.</p>
+<p>Así que acá tampoco se ajusta, por dos razones. La primera es que no
+hay nada que ganar: ya está medido que la ganancia es optimismo. La
+segunda es más de fondo —<strong>ajustar hiperparámetros sin anidar es
+exactamente el mismo error que estandarizar antes de particionar y que
+calibrar con filas en vez de con publicaciones</strong>. Las tres veces,
+una parte del procedimiento mira datos que después se usan para medirla,
+y el número mejora de mentira. Este trabajo trata precisamente de eso,
+así que sería raro cometerlo en el camino.</p>
+<p>Vale aclarar que 300 árboles y hoja mínima 3 no son valores
+inventados: son un punto de la grilla que ese proyecto ya había
+explorado.</p>
 <p>Para cada peldaño y cada una de las 25 particiones: se estandariza,
 se ajustan los dos modelos, se aplican los tres métodos de decisión, y
 se miden las métricas sobre la prueba y sobre el decil superior del
@@ -2129,30 +2159,40 @@ ranking.</p>
 <span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a>                  <span class="at">te  =</span> <span class="fu">cbind</span>(<span class="at">activo =</span> pb, <span class="at">inactivo =</span> <span class="dv">1</span> <span class="sc">-</span> pb))</span>
 <span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a></span>
 <span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a>    <span class="co"># --- random forest ----------------------------------------------------</span></span>
-<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a>    rf <span class="ot">&lt;-</span> <span class="fu">ranger</span>(y <span class="sc">~</span> ., <span class="at">data =</span> <span class="fu">cbind</span>(Xs[p<span class="sc">$</span>tr, ], <span class="at">y =</span> y[p<span class="sc">$</span>tr]), <span class="at">num.trees =</span> <span class="dv">300</span>,</span>
-<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a>                 <span class="at">min.node.size =</span> <span class="dv">3</span>, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">seed =</span> sem, <span class="at">num.threads =</span> <span class="dv">0</span>)</span>
-<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a>    P_rf <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">cal =</span> <span class="fu">predict</span>(rf, Xs[p<span class="sc">$</span>cal, ])<span class="sc">$</span>predictions,</span>
-<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a>                 <span class="at">te  =</span> <span class="fu">predict</span>(rf, Xs[p<span class="sc">$</span>te, ])<span class="sc">$</span>predictions)</span>
-<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a></span>
-<span id="cb16-25"><a href="#cb16-25" tabindex="-1"></a>    <span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;Logistica&quot;</span>, <span class="st">&quot;Random Forest&quot;</span>)) {</span>
-<span id="cb16-26"><a href="#cb16-26" tabindex="-1"></a>      P <span class="ot">&lt;-</span> <span class="cf">if</span> (nm <span class="sc">==</span> <span class="st">&quot;Logistica&quot;</span>) P_glm <span class="cf">else</span> P_rf</span>
-<span id="cb16-27"><a href="#cb16-27" tabindex="-1"></a>      yte <span class="ot">&lt;-</span> y[p<span class="sc">$</span>te]</span>
-<span id="cb16-28"><a href="#cb16-28" tabindex="-1"></a>      <span class="co"># el decil de arriba del ranking: los que uno mandaria a sintetizar</span></span>
-<span id="cb16-29"><a href="#cb16-29" tabindex="-1"></a>      top10 <span class="ot">&lt;-</span> P<span class="sc">$</span>te[, <span class="st">&quot;activo&quot;</span>] <span class="sc">&gt;=</span> <span class="fu">quantile</span>(P<span class="sc">$</span>te[, <span class="st">&quot;activo&quot;</span>], <span class="fl">0.90</span>)</span>
-<span id="cb16-30"><a href="#cb16-30" tabindex="-1"></a>      <span class="cf">for</span> (met <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;modelo solo&quot;</span>, <span class="st">&quot;conforme&quot;</span>, <span class="st">&quot;Mondrian&quot;</span>)) {</span>
-<span id="cb16-31"><a href="#cb16-31" tabindex="-1"></a>        S <span class="ot">&lt;-</span> <span class="cf">switch</span>(met,</span>
-<span id="cb16-32"><a href="#cb16-32" tabindex="-1"></a>                    <span class="st">&quot;modelo solo&quot;</span> <span class="ot">=</span> <span class="fu">conj_modelo</span>(P<span class="sc">$</span>te),</span>
-<span id="cb16-33"><a href="#cb16-33" tabindex="-1"></a>                    <span class="st">&quot;conforme&quot;</span>    <span class="ot">=</span> <span class="fu">conj_conforme</span>(P<span class="sc">$</span>cal, y[p<span class="sc">$</span>cal], P<span class="sc">$</span>te),</span>
-<span id="cb16-34"><a href="#cb16-34" tabindex="-1"></a>                    <span class="st">&quot;Mondrian&quot;</span>    <span class="ot">=</span> <span class="fu">conj_mondrian</span>(P<span class="sc">$</span>cal, y[p<span class="sc">$</span>cal], P<span class="sc">$</span>te))</span>
-<span id="cb16-35"><a href="#cb16-35" tabindex="-1"></a>        res[[<span class="fu">length</span>(res) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb16-36"><a href="#cb16-36" tabindex="-1"></a>          <span class="at">peldano =</span> peldano, <span class="at">semilla =</span> sem, <span class="at">modelo =</span> nm, <span class="at">metodo =</span> met,</span>
-<span id="cb16-37"><a href="#cb16-37" tabindex="-1"></a>          <span class="fu">t</span>(<span class="fu">metricas</span>(S, yte)),</span>
-<span id="cb16-38"><a href="#cb16-38" tabindex="-1"></a>          <span class="at">cob_top =</span> <span class="fu">metricas</span>(S, yte, top10)[[<span class="st">&quot;cobertura&quot;</span>]])</span>
-<span id="cb16-39"><a href="#cb16-39" tabindex="-1"></a>      }</span>
-<span id="cb16-40"><a href="#cb16-40" tabindex="-1"></a>    }</span>
-<span id="cb16-41"><a href="#cb16-41" tabindex="-1"></a>  }</span>
-<span id="cb16-42"><a href="#cb16-42" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;  listo:&quot;</span>, peldano, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
-<span id="cb16-43"><a href="#cb16-43" tabindex="-1"></a>}</span></code></pre></div>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a>    <span class="co"># Los hiperparametros no se ajustan, y es una decision medida y no comodidad.</span></span>
+<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a>    <span class="co"># ml_MIC corrio una busqueda bayesiana de 50 pruebas sobre seis dimensiones</span></span>
+<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a>    <span class="co"># y, anidada, no le gana al bosque sin ajustar: el AUC honesto se mueve 0.002</span></span>
+<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a>    <span class="co"># a lo sumo, y lo que parecia ganancia eran 0.5 a 2.0 puntos de optimismo de</span></span>
+<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a>    <span class="co"># seleccion (analysis/bayesian_rf_tuning.py; &quot;nothing here is adopted&quot;). Por</span></span>
+<span id="cb16-25"><a href="#cb16-25" tabindex="-1"></a>    <span class="co"># eso los numeros publicados de la escalera salen del bosque por defecto.</span></span>
+<span id="cb16-26"><a href="#cb16-26" tabindex="-1"></a>    <span class="co"># Ademas 300 arboles y hoja minima 3 son un punto de la grilla de 12 que ese</span></span>
+<span id="cb16-27"><a href="#cb16-27" tabindex="-1"></a>    <span class="co"># proyecto ya habia explorado. Ajustar aca agregaria otra fuga -- el mismo</span></span>
+<span id="cb16-28"><a href="#cb16-28" tabindex="-1"></a>    <span class="co"># error que la estandarizacion y que calibrar por filas -- sin aportar al</span></span>
+<span id="cb16-29"><a href="#cb16-29" tabindex="-1"></a>    <span class="co"># punto, que no es quien predice mejor sino si la garantia se cumple.</span></span>
+<span id="cb16-30"><a href="#cb16-30" tabindex="-1"></a>    rf <span class="ot">&lt;-</span> <span class="fu">ranger</span>(y <span class="sc">~</span> ., <span class="at">data =</span> <span class="fu">cbind</span>(Xs[p<span class="sc">$</span>tr, ], <span class="at">y =</span> y[p<span class="sc">$</span>tr]), <span class="at">num.trees =</span> <span class="dv">300</span>,</span>
+<span id="cb16-31"><a href="#cb16-31" tabindex="-1"></a>                 <span class="at">min.node.size =</span> <span class="dv">3</span>, <span class="at">probability =</span> <span class="cn">TRUE</span>, <span class="at">seed =</span> sem, <span class="at">num.threads =</span> <span class="dv">0</span>)</span>
+<span id="cb16-32"><a href="#cb16-32" tabindex="-1"></a>    P_rf <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">cal =</span> <span class="fu">predict</span>(rf, Xs[p<span class="sc">$</span>cal, ])<span class="sc">$</span>predictions,</span>
+<span id="cb16-33"><a href="#cb16-33" tabindex="-1"></a>                 <span class="at">te  =</span> <span class="fu">predict</span>(rf, Xs[p<span class="sc">$</span>te, ])<span class="sc">$</span>predictions)</span>
+<span id="cb16-34"><a href="#cb16-34" tabindex="-1"></a></span>
+<span id="cb16-35"><a href="#cb16-35" tabindex="-1"></a>    <span class="cf">for</span> (nm <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;Logistica&quot;</span>, <span class="st">&quot;Random Forest&quot;</span>)) {</span>
+<span id="cb16-36"><a href="#cb16-36" tabindex="-1"></a>      P <span class="ot">&lt;-</span> <span class="cf">if</span> (nm <span class="sc">==</span> <span class="st">&quot;Logistica&quot;</span>) P_glm <span class="cf">else</span> P_rf</span>
+<span id="cb16-37"><a href="#cb16-37" tabindex="-1"></a>      yte <span class="ot">&lt;-</span> y[p<span class="sc">$</span>te]</span>
+<span id="cb16-38"><a href="#cb16-38" tabindex="-1"></a>      <span class="co"># el decil de arriba del ranking: los que uno mandaria a sintetizar</span></span>
+<span id="cb16-39"><a href="#cb16-39" tabindex="-1"></a>      top10 <span class="ot">&lt;-</span> P<span class="sc">$</span>te[, <span class="st">&quot;activo&quot;</span>] <span class="sc">&gt;=</span> <span class="fu">quantile</span>(P<span class="sc">$</span>te[, <span class="st">&quot;activo&quot;</span>], <span class="fl">0.90</span>)</span>
+<span id="cb16-40"><a href="#cb16-40" tabindex="-1"></a>      <span class="cf">for</span> (met <span class="cf">in</span> <span class="fu">c</span>(<span class="st">&quot;modelo solo&quot;</span>, <span class="st">&quot;conforme&quot;</span>, <span class="st">&quot;Mondrian&quot;</span>)) {</span>
+<span id="cb16-41"><a href="#cb16-41" tabindex="-1"></a>        S <span class="ot">&lt;-</span> <span class="cf">switch</span>(met,</span>
+<span id="cb16-42"><a href="#cb16-42" tabindex="-1"></a>                    <span class="st">&quot;modelo solo&quot;</span> <span class="ot">=</span> <span class="fu">conj_modelo</span>(P<span class="sc">$</span>te),</span>
+<span id="cb16-43"><a href="#cb16-43" tabindex="-1"></a>                    <span class="st">&quot;conforme&quot;</span>    <span class="ot">=</span> <span class="fu">conj_conforme</span>(P<span class="sc">$</span>cal, y[p<span class="sc">$</span>cal], P<span class="sc">$</span>te),</span>
+<span id="cb16-44"><a href="#cb16-44" tabindex="-1"></a>                    <span class="st">&quot;Mondrian&quot;</span>    <span class="ot">=</span> <span class="fu">conj_mondrian</span>(P<span class="sc">$</span>cal, y[p<span class="sc">$</span>cal], P<span class="sc">$</span>te))</span>
+<span id="cb16-45"><a href="#cb16-45" tabindex="-1"></a>        res[[<span class="fu">length</span>(res) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb16-46"><a href="#cb16-46" tabindex="-1"></a>          <span class="at">peldano =</span> peldano, <span class="at">semilla =</span> sem, <span class="at">modelo =</span> nm, <span class="at">metodo =</span> met,</span>
+<span id="cb16-47"><a href="#cb16-47" tabindex="-1"></a>          <span class="fu">t</span>(<span class="fu">metricas</span>(S, yte)),</span>
+<span id="cb16-48"><a href="#cb16-48" tabindex="-1"></a>          <span class="at">cob_top =</span> <span class="fu">metricas</span>(S, yte, top10)[[<span class="st">&quot;cobertura&quot;</span>]])</span>
+<span id="cb16-49"><a href="#cb16-49" tabindex="-1"></a>      }</span>
+<span id="cb16-50"><a href="#cb16-50" tabindex="-1"></a>    }</span>
+<span id="cb16-51"><a href="#cb16-51" tabindex="-1"></a>  }</span>
+<span id="cb16-52"><a href="#cb16-52" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;  listo:&quot;</span>, peldano, <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb16-53"><a href="#cb16-53" tabindex="-1"></a>}</span></code></pre></div>
 <pre><code>##   listo: al azar 
 ##   listo: por compuesto 
 ##   listo: por publicacion 

@@ -240,6 +240,31 @@ y no hay razón para dejarla.
 ```{r estandariza}
 ```
 
+## Los hiperparámetros no se ajustan, y eso también está medido
+
+El bosque corre con 300 árboles y hoja mínima 3; la logística, sin regularizar. No hay
+búsqueda de grilla, ni validación cruzada interna, ni ajuste de ningún tipo. Es deliberado,
+y la justificación no es "no importa" sino una medición previa.
+
+El proyecto doctoral del que salen estos datos probó el ajuste en serio: una búsqueda
+bayesiana de 50 pruebas sobre seis dimensiones del bosque, evaluada con validación cruzada
+agrupada. El resultado fue que, **una vez anidada la búsqueda, no le gana al bosque sin
+ajustar**: el AUC honesto se mueve 0,002 a lo sumo, y lo que parecía ganancia eran entre
+0,5 y 2,0 puntos de *optimismo de selección* —puntos que aparecían solo porque la búsqueda
+había visto los datos con los que después se la medía. La misma grilla de doce puntos que
+el proyecto usaba daba 0,756 honesto contra 0,758 optimista. Nada de eso se adoptó, y los
+números publicados de la validación salen del bosque con parámetros por defecto.
+
+Así que acá tampoco se ajusta, por dos razones. La primera es que no hay nada que ganar:
+ya está medido que la ganancia es optimismo. La segunda es más de fondo —**ajustar
+hiperparámetros sin anidar es exactamente el mismo error que estandarizar antes de
+particionar y que calibrar con filas en vez de con publicaciones**. Las tres veces, una
+parte del procedimiento mira datos que después se usan para medirla, y el número mejora de
+mentira. Este trabajo trata precisamente de eso, así que sería raro cometerlo en el camino.
+
+Vale aclarar que 300 árboles y hoja mínima 3 no son valores inventados: son un punto de la
+grilla que ese proyecto ya había explorado.
+
 Para cada peldaño y cada una de las 25 particiones: se estandariza, se ajustan los dos
 modelos, se aplican los tres métodos de decisión, y se miden las métricas sobre la prueba y
 sobre el decil superior del ranking.

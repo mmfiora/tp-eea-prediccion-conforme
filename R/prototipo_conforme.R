@@ -220,6 +220,16 @@ for (peldano in PELDANOS) {
                   te  = cbind(activo = pb, inactivo = 1 - pb))
 
     # --- random forest ----------------------------------------------------
+    # Los hiperparametros no se ajustan, y es una decision medida y no comodidad.
+    # ml_MIC corrio una busqueda bayesiana de 50 pruebas sobre seis dimensiones
+    # y, anidada, no le gana al bosque sin ajustar: el AUC honesto se mueve 0.002
+    # a lo sumo, y lo que parecia ganancia eran 0.5 a 2.0 puntos de optimismo de
+    # seleccion (analysis/bayesian_rf_tuning.py; "nothing here is adopted"). Por
+    # eso los numeros publicados de la escalera salen del bosque por defecto.
+    # Ademas 300 arboles y hoja minima 3 son un punto de la grilla de 12 que ese
+    # proyecto ya habia explorado. Ajustar aca agregaria otra fuga -- el mismo
+    # error que la estandarizacion y que calibrar por filas -- sin aportar al
+    # punto, que no es quien predice mejor sino si la garantia se cumple.
     rf <- ranger(y ~ ., data = cbind(Xs[p$tr, ], y = y[p$tr]), num.trees = 300,
                  min.node.size = 3, probability = TRUE, seed = sem, num.threads = 0)
     P_rf <- list(cal = predict(rf, Xs[p$cal, ])$predictions,
