@@ -314,7 +314,7 @@ ggplot(tab, aes(peldano, cobertura, fill = metodo)) +
 ```
 
 En el peldaño al azar, conforme da **0,902** con la logística y **0,903** con el bosque,
-contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691** y **0,821**: la
+contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691** y **0,822**: la
 logística se equivoca tres veces más de lo que declara.
 
 Sobre ese primer peldaño hay que ser preciso. La intercambiabilidad ahí vale **por
@@ -352,8 +352,8 @@ ggplot(largo, aes(peldano, v, fill = clase)) +
 
 Conforme con una sola vara llega al 90% global **sobrecubriendo la clase mayoritaria y
 dejando corta a la otra**. El caso peor está en el peldaño por publicación: el bosque cubre
-el **93,1%** de los activos y apenas el **70,5%** de los inactivos, con un global de 0,838
-que no deja ver nada de eso. Mondrian empareja las dos en 0,875 y 0,832.
+el **92,8%** de los activos y apenas el **70,5%** de los inactivos, con un global de 0,837
+que no deja ver nada de eso. Mondrian empareja las dos en 0,873 y 0,836.
 
 Es la diferencia entre cobertura marginal y cobertura condicional, medida: Mondrian compra
 cobertura condicional **por clase** a cambio de conjuntos más grandes.
@@ -382,11 +382,11 @@ ggplot(largo2, aes(modelo, v, fill = peldano)) +
   tema()
 ```
 
-La garantía **se recupera entera**: el bosque pasa de **0,838** a **0,900** y la logística de
+La garantía **se recupera entera**: el bosque pasa de **0,837** a **0,901** y la logística de
 0,877 a **0,909**. Lo que parecía una falla del método frente al corrimiento de distribución
 era en buena medida una falla de la calibración.
 
-No sale gratis. Los conjuntos casi se duplican: del **32% al 52%** de casos sin decidir en el
+No sale gratis. Los conjuntos casi se duplican: del **32% al 53%** de casos sin decidir en el
 bosque, y del 55% al 69% en la logística. Esa es la medida honesta de lo que cuesta predecir
 sobre otro laboratorio — y es una medida que la versión anterior de este trabajo no tenía,
 porque confundía las dos fuentes de degradación.
@@ -428,7 +428,7 @@ knitr::kable(chk, row.names = FALSE, digits = 4,
              caption = "Peldaño al azar: los tres métodos coinciden hasta el cuarto decimal.")
 ```
 
-En el cuarto peldaño Mondrian sí mueve algo —0,700 a 0,768 en la logística, 0,874 a 0,882 en
+En el cuarto peldaño Mondrian sí mueve algo —0,700 a 0,768 en la logística, 0,878 a 0,881 en
 el bosque— pero poco.
 
 **Segundo, y acá hay que corregir lo que decía la versión anterior: la cobertura del decil
@@ -443,7 +443,7 @@ knitr::kable(td, row.names = FALSE, align = "lrr",
              caption = "Cobertura en el decil superior, método conforme.")
 ```
 
-El bosque **supera** el 90% en dos de los cuatro escenarios: 0,966 al azar y 0,955 por
+El bosque **supera** el 90% en dos de los cuatro escenarios: 0,967 al azar y 0,956 por
 compuesto. La hipótesis se cumple siempre para la logística y solo bajo corrimiento para el
 bosque.
 
@@ -453,8 +453,8 @@ Eso no debilita la conclusión, la precisa. Cuando el modelo es bueno y los dato
 intercambiables, el decil de arriba es **más fácil** que el promedio: son justamente los
 casos donde el modelo está seguro y tiene razón.
 
-El punto no es que la cobertura del subgrupo sea mala. Es que **no está garantizada**. 0,966
-es suerte y 0,874 es el mismo método fallando, y por construcción no hay forma de saber de
+El punto no es que la cobertura del subgrupo sea mala. Es que **no está garantizada**. 0,967
+es suerte y 0,878 es el mismo método fallando, y por construcción no hay forma de saber de
 antemano en cuál de los dos casos uno está. Una garantía que a veces se cumple y a veces no,
 sin que uno pueda distinguir cuándo, no es una garantía sobre ese subgrupo.
 
@@ -471,13 +471,13 @@ lo que haría falta.
 # Qué nos llevamos
 
 1. **Conforme cumple lo que promete**, y los modelos solos no: 0,902 y 0,903 contra 0,691 y
-   0,821.
+   0,822.
 
 2. **La validez es gratis; la eficiencia, no.** El modelo peor alcanza la misma cobertura y
    paga la diferencia en ambigüedad: 56% de "no sé" contra 20%.
 
 3. **La cobertura global puede esconder a una clase entera.** Con una sola vara, el bosque
-   cubre el 93% de los activos y el 70% de los inactivos con un global de 0,838. Mondrian las
+   cubre el 93% de los activos y el 70% de los inactivos con un global de 0,837. Mondrian las
    empareja, y eso no se ve si uno mira solo el promedio.
 
 4. **Buena parte de la degradación era calibración, no corrimiento.** Calibrando con
@@ -485,7 +485,7 @@ lo que haría falta.
    se duplican.
 
 5. **En la punta del ranking la garantía no rige**, aunque a veces se cumpla igual. Conforme
-   no cambia ninguna decisión ahí arriba, y la cobertura va de 0,696 a 0,966 según el modelo
+   no cambia ninguna decisión ahí arriba, y la cobertura va de 0,696 a 0,967 según el modelo
    y el peldaño, sin que se pueda saber de antemano cuál toca.
 
 La conclusión práctica no es que la predicción conforme no sirva. Es que **la garantía es

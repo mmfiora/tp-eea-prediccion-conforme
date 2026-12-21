@@ -1,6 +1,6 @@
 # ¿Se cumple la garantía?
 
-*13 diapositivas · 2563 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
+*13 diapositivas · 2577 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -104,11 +104,11 @@ Esta es la diapositiva que concentra el hallazgo principal del trabajo.
 
 Al incorporar el cuarto peldaño —el que aparta publicaciones también para calibrar— la cobertura observada retornó de 0,837 a 0,901. Conviene ser preciso: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, de modo que la intercambiabilidad no queda restituida; lo que mostramos es que el desvío desaparece en la medición.
 
-Los dos primeros renglones de la tabla son el error medio del modelo en calibración y en prueba. En el peldaño 3 se equivoca 0,257 en calibración y 0,387 en prueba: la mitad de error en calibración, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,618— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
+Los dos primeros renglones de la tabla son el error medio del modelo en calibración y en prueba. En el peldaño 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 50% más de error en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
 
-En el peldaño 4 ambos errores son 0,393 y 0,390, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara resulta 0,700 y la cobertura 0,901.
+En el peldaño 4 ambos errores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara resulta 0,701 y la cobertura 0,901.
 
-Corresponde una salvedad: entre un peldaño y el otro no cambia solo la calibración, también cambia el entrenamiento, porque las publicaciones apartadas salen del conjunto de ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra de la mejora: el peldaño 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,390 contra 0,387. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
+Corresponde una salvedad: entre un peldaño y el otro no cambia solo la calibración, también cambia el entrenamiento, porque las publicaciones apartadas salen del conjunto de ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra de la mejora: el peldaño 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,391 contra 0,388. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
 
 La conclusión: el peldaño 3 no fallaba porque los péptidos vinieran de otro laboratorio, fallaba porque medíamos el error del modelo con los casos en los que menos se equivoca. Y el precio corresponde señalarlo: la proporción de "no sé" asciende del 32% al 53%.
 
@@ -136,7 +136,7 @@ La tercera es la que acabamos de ver, y es la que modificó la conclusión princ
 
 Las tres tienen la misma forma: una parte del procedimiento observa datos que luego se emplean para evaluarlo, y el resultado mejora de manera artificial. Que es, en definitiva, el mismo problema que la predicción conforme resuelve en el nivel de la predicción individual.
 
-### 39. El 97% de la variabilidad viene de cómo se parte  ·  ~2 min
+### 39. El 94% de la variabilidad viene de cómo se parte  ·  ~2 min
 
 Una nota metodológica que vale la pena, porque pocos trabajos la incluyen y a nosotros nos modificó una conclusión.
 
@@ -146,7 +146,7 @@ Obsérvense los rangos de la tabla. El peldaño por publicación va de 0,769 a 0
 
 Ahora bien, esos rangos comparan corridas sueltas. Comparadas de a pares —la misma partición en un peldaño y en el otro— el resultado es mucho más firme: el bosque mejora en las 25 particiones, sin una sola excepción, con una mejora mínima de 0,014 y media de 0,064. El pareo es legítimo porque para una misma semilla el conjunto de prueba es idéntico en ambos peldaños; lo único que cambia es de dónde sale la calibración.
 
-Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza dos puntos; variando la partición, doce. La partición explica el 97% de la varianza, de donde se sigue que conviene invertir el cómputo en más particiones.
+Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza poco más de dos puntos; variando la partición, doce. La partición explica entre el 94% y el 96% de la varianza según el peldaño, de donde se sigue que conviene invertir el cómputo en más particiones.
 
 ### 40. Qué nos llevamos  ·  ~1,5 min
 

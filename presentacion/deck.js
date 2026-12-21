@@ -653,25 +653,25 @@ pres.addSection({ title: "Parte 2 · Conforme" });
 
 // =================================================== 23 · una etiqueta entra
 {
-  const s = hoja("Una etiqueta entra si supera 0,317");
-  txt(s, "El conjunto se queda con todas las etiquetas a las que el modelo les dio al menos 0,317.",
+  const s = hoja("Una etiqueta entra si supera 0,364");
+  txt(s, "El conjunto se queda con todas las etiquetas a las que el modelo les dio al menos 0,364.",
     { x: M, y: CY - 0.04, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
   tabla(s, ["", "P(activo)", "P(inactivo)", "Verdad", "Conjunto"], [
     ["muy seguro", "0,917", "0,083", "activo",
       { text: "{activo}", color: HEX.verde, bold: true }],
     ["y acá también", "0,033", "0,967", "inactivo",
       { text: "{inactivo}", color: HEX.verde, bold: true }],
-    ["por cinco milésimas", "0,678", "0,322", "activo",
+    ["por cinco milésimas", "0,631", "0,369", "activo",
       { text: "{activo, inactivo}", color: HEX.ambar, bold: true }],
     ["casi no opina", "0,513", "0,487", "activo",
       { text: "{activo, inactivo}", color: HEX.ambar, bold: true }],
   ], { x: M, y: CY + 0.58, w: CW, anchos: [3.17, 1.7, 1.7, 1.7, 3.7], rowH: 0.5,
        fs: 16, alinea: "center" });
-  remate(s, "El tercero: 0,322 supera a 0,317 por cinco milésimas, así que inactivo también entra.",
+  remate(s, "El tercero: 0,369 supera a 0,364 por cinco milésimas, así que inactivo también entra.",
     { y: CY + 3.14, color: HEX.ambar });
   remate(s, "Todos los “no sé” son así: una opinión que no alcanza para descartar la otra.",
     { y: CY + 4.1, color: HEX.azul });
-  notas(s, "Una etiqueta entra si supera 0,317");
+  notas(s, "Una etiqueta entra si supera 0,364");
 }
 
 // =================================================== 24 · que quiere decir
@@ -723,8 +723,8 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   txt(s, "En vez de un solo cuantil sobre toda la calibración, uno por cada clase, calculado solo con sus casos:",
     { x: M, y: CY, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
   const b = fila(2, { y: CY + 0.6, h: 1.84 });
-  [[b[0], "activo", "n = 448", "0,455", HEX.azul, "el modelo acierta más seguido, así que la vara es más exigente"],
-   [b[1], "inactivo", "n = 269", "0,222", HEX.ambar, "acá se equivoca más, así que la vara se afloja"],
+  [[b[0], "activo", "n ≈ 413", "0,455", HEX.azul, "el modelo acierta más seguido, así que la vara es más exigente"],
+   [b[1], "inactivo", "n ≈ 304", "0,271", HEX.ambar, "acá se equivoca más, así que la vara se afloja"],
   ].forEach(([bb, clase, n, umbral, col, nota]) => {
     tarjeta(s, { x: bb.x, y: bb.y, w: bb.w, h: bb.h, fill: HEX.tinte });
     s.addShape("roundRect", { x: bb.x, y: bb.y, w: bb.w, h: 0.62, rectRadius: 0.06,
@@ -946,9 +946,9 @@ pres.addSection({ title: "Parte 3 · Resultados" });
             "Peldaño 4\n+ calibración aparte"], [
     ["Error medio en CALIBRACIÓN", { text: "0,257", color: HEX.coral, bold: true },
       { text: "0,393", color: HEX.verde, bold: true }],
-    ["Error medio en PRUEBA", "0,387", "0,390"],
-    ["La vara que sale de ahí", { text: "0,618", color: HEX.coral },
-      { text: "0,700", color: HEX.verde }],
+    ["Error medio en PRUEBA", "0,388", "0,391"],
+    ["La vara que sale de ahí", { text: "0,619", color: HEX.coral },
+      { text: "0,701", color: HEX.verde }],
     ["Cobertura", { text: co(cob[R + "conforme"][2]), color: HEX.coral, bold: true },
       { text: co(cob[R + "conforme"][3]), color: HEX.verde, bold: true }],
     ["Precio: casos “no sé”", { text: pc(nose[R + "conforme"][2]), color: HEX.apagado },
@@ -1017,10 +1017,10 @@ pres.addSection({ title: "Parte 3 · Resultados" });
 
 // =================================================== 39 · la variabilidad
 {
-  const s = hoja("El 97% de la variabilidad viene de cómo se parte");
+  const s = hoja("El 94% de la variabilidad viene de cómo se parte");
   const b = fila(2, { y: CY, h: 2.0, hueco: 0.4 });
   tarjeta(s, { x: b[0].x, y: b[0].y, w: b[0].w, h: b[0].h, fill: HEX.tinte });
-  cifra(s, { x: b[0].x + 0.36, y: b[0].y + 0.3, w: b[0].w - 0.72, num: "97%", fs: 60,
+  cifra(s, { x: b[0].x + 0.36, y: b[0].y + 0.3, w: b[0].w - 0.72, num: "94%", fs: 60,
     lab: "de la varianza la explica la partición, no el azar del bosque",
     color: HEX.azul, fsl: SUB + 1 });
   tabla(s, ["Random Forest, conforme", "Media", "Mín.", "Máx."], [
@@ -1037,7 +1037,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     { y: CY + 2.34, color: HEX.coral });
   remate(s, "Conviene invertir el cómputo en más particiones.", { y: CY + 3.3,
     color: HEX.verde });
-  notas(s, "El 97% de la variabilidad viene de cómo se parte");
+  notas(s, "El 94% de la variabilidad viene de cómo se parte");
 }
 
 // =================================================== 40 · que nos llevamos

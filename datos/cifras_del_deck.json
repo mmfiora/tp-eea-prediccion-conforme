@@ -1,0 +1,90 @@
+{
+  "solape": {
+    "prueba_identica": 25,
+    "semillas": 25,
+    "tr_filas_p3": 1692.2,
+    "tr_filas_p4": 1746.56,
+    "tr_pubs_p3": 123.96,
+    "tr_pubs_p4": 89.6,
+    "frac_compartida": 0.724885
+  },
+  "pareado": {
+    "mejoran": 25,
+    "empatan": 0,
+    "empeoran": 0,
+    "n": 25,
+    "min": 0.013753,
+    "media": 0.063739,
+    "max": 0.133122,
+    "rango_p3": [0.76864, 0.888889],
+    "rango_p4": [0.829975, 0.95085]
+  },
+  "tabla_calibracion": {
+    "por publicacion": {
+      "err_cal": 0.256993,
+      "err_te": 0.387555,
+      "vara": 0.61884,
+      "cobertura": 0.837102
+    },
+    "por publicacion, cal. aparte": {
+      "err_cal": 0.393484,
+      "err_te": 0.391278,
+      "vara": 0.700667,
+      "cobertura": 0.900842
+    }
+  },
+  "varas": {
+    "al azar": {
+      "n_cal": 717,
+      "n_activo": 412.56,
+      "n_inactivo": 304.44,
+      "q_unica": 0.635888,
+      "umbral_unico": 0.364112,
+      "umbral_activo": 0.454904,
+      "umbral_inactivo": 0.271472
+    },
+    "por compuesto": {
+      "n_cal": 717.44,
+      "n_activo": 413.08,
+      "n_inactivo": 304.36,
+      "q_unica": 0.642862,
+      "umbral_unico": 0.357138,
+      "umbral_activo": 0.451049,
+      "umbral_inactivo": 0.262376
+    },
+    "por publicacion": {
+      "n_cal": 725.24,
+      "n_activo": 419.2,
+      "n_inactivo": 306.04,
+      "q_unica": 0.61884,
+      "umbral_unico": 0.38116,
+      "umbral_activo": 0.457988,
+      "umbral_inactivo": 0.286808
+    },
+    "por publicacion, cal. aparte": {
+      "n_cal": 670.88,
+      "n_activo": 398.92,
+      "n_inactivo": 271.96,
+      "q_unica": 0.700667,
+      "umbral_unico": 0.299333,
+      "umbral_activo": 0.437892,
+      "umbral_inactivo": 0.211491
+    }
+  },
+  "varianza": {
+    "por publicacion": {
+      "frac_particion": 0.935371,
+      "var_entre": 0.00104,
+      "var_dentro": 0.000072,
+      "recorrido_bosque": 0.026002,
+      "recorrido_particion": 0.120249
+    },
+    "por publicacion, cal. aparte": {
+      "frac_particion": 0.9568,
+      "var_entre": 0.001193,
+      "var_dentro": 0.000054,
+      "recorrido_bosque": 0.022544,
+      "recorrido_particion": 0.120875
+    }
+  }
+}

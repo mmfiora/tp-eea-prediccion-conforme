@@ -311,7 +311,7 @@ ggplot(lg, aes(peldano, val, fill = clase)) +
 ```
 
 Con **una sola vara**, el bosque cubre el 93% de los activos y el **70%** de los inactivos,
-con un global de 0,838 que no deja ver nada de eso. Mondrian las empareja.
+con un global de 0,837 que no deja ver nada de eso. Mondrian las empareja.
 
 # Parte 3 · ¿Cuánto vale esa garantía?
 
@@ -372,7 +372,7 @@ ggplot(l2, aes(modelo, val, fill = peldano)) +
 ```
 
 Calibrando con publicaciones **no vistas**, la garantía se recupera entera: el bosque pasa de
-0,838 a **`r sprintf("%.3f", v("pub., cal. aparte","Random Forest","conforme"))`**.
+0,837 a **`r sprintf("%.3f", v("pub., cal. aparte","Random Forest","conforme"))`**.
 
 El precio son conjuntos casi del doble: de
 **`r pct(v("por publicación","Random Forest","conforme","no_se"))`** a
@@ -421,7 +421,7 @@ fácil** que el promedio: son los casos donde el modelo está seguro y tiene raz
 <div style="border-left:4px solid #f47230; padding-left:16px; margin:18px 0;">
 El punto no es que la cobertura del subgrupo sea mala. Es que **no está garantizada**.
 
-0,966 es suerte y 0,874 es el mismo método fallando — y por construcción no hay forma de
+0,967 es suerte y 0,878 es el mismo método fallando — y por construcción no hay forma de
 saber de antemano en cuál de los dos casos uno está.
 </div>
 
@@ -441,7 +441,7 @@ El instrumento correcto es la **selección conforme**, con control de FDR.
    paga la diferencia en ambigüedad.
 
 3. **El promedio puede esconder a una clase entera**: 93% de los activos y 70% de los
-   inactivos, con un global de 0,838.
+   inactivos, con un global de 0,837.
 
 4. **Buena parte de la degradación era calibración, no corrimiento.** Calibrando con grupos
    apartados vuelve a 0,900, y los conjuntos casi se duplican.

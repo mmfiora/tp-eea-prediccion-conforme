@@ -263,7 +263,8 @@ for (peldano in PELDANOS) {
     # METRICAS de cada uno. No se promedian las probabilidades: eso seria otro
     # modelo, un ensamble de N_BOSQ bosques, y cambiaria lo que se esta midiendo.
     # Promediar metricas solo saca el ruido del bosque y deja el de la particion,
-    # que es el que domina (97% de la varianza, medido).
+    # que es el que domina (94% a 96% de la varianza segun el peldano; el
+    # reparto se calcula en R/cifras_del_deck.R).
     bosques <- lapply(seq_len(N_BOSQ), function(sb) {
       rf <- ranger(y ~ ., data = cbind(Xs[p$tr, ], y = y[p$tr]), num.trees = 300,
                    min.node.size = 3, probability = TRUE, seed = 1000 * sem + sb,

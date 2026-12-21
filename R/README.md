@@ -131,10 +131,45 @@ trabajo:
    `cob_activo` y `cob_inactivo`, y por eso Mondrian —que con cobertura global parece no
    aportar nada— es el que empareja las dos.
 4. Al partir por publicación la cobertura se degrada, **pero buena parte de eso era la
-   calibración y no el corrimiento**: calibrando con publicaciones no vistas vuelve a 0,900,
+   calibración y no el corrimiento**: calibrando con publicaciones no vistas vuelve a 0,901,
    al precio de que los conjuntos casi se duplican.
-5. En `cob_top` la garantía no rige, aunque a veces se cumpla igual: va de 0,696 a 0,966
+5. En `cob_top` la garantía no rige, aunque a veces se cumpla igual: va de 0,696 a 0,967
    según el modelo y el peldaño. **La garantía es en promedio y sobre la población, no en el
    subgrupo que uno mira** — y uno siempre mira el mismo: el tope del ranking.
 
 El detalle crudo de las 25 particiones queda en `datos/resultados_R.rds`.
+
+---
+
+## `cifras_del_deck.R`: lo que no entra en esa tabla
+
+Algunas cifras que sostienen el argumento no son coberturas y por lo tanto no están en
+`resultados_R.rds`: el error del modelo en calibración y en prueba, la vara que sale de ese
+error, las varas por clase de Mondrian y el reparto de la varianza entre los dos azares
+—cómo se parte la tabla y la semilla interna del bosque—. Durante un tiempo estuvieron
+escritas a mano en las diapositivas. `cifras_del_deck.R` las calcula:
+
+```r
+source("R/cifras_del_deck.R")   # deja datos/cifras_del_deck.json
+```
+
+No duplica nada: lee `prototipo_conforme.R`, se queda con los trozos que necesita por sus
+marcas `## ---- nombre ----` y los evalúa, de modo que `particiona()`, `cuantil()` y
+`estandariza()` son literalmente el mismo código. Como las varas y los errores exigen volver
+a ajustar los bosques (25 particiones × 10 bosques × 2 peldaños), tarda unos minutos.
+
+Calcula cinco cosas:
+
+| Qué | Resultado |
+|---|---|
+| Error medio del modelo en calibración y en prueba | 0,257 y 0,388 en el peldaño por publicación; 0,393 y 0,391 con la calibración aparte |
+| La vara que sale de ese error | 0,619 y 0,701 |
+| Las varas por clase de Mondrian | una por clase, con su n |
+| Reparto de la varianza de la cobertura | la partición explica el 94% en el tercer peldaño y el 96% en el cuarto; el bosque mueve poco más de dos puntos, la partición doce |
+| Comparación pareada y solape de entrenamientos | el bosque mejora en las 25 de 25 particiones; los entrenamientos comparten el 72% de las filas |
+
+El pareo es legítimo porque el script verifica que, para una misma semilla, el conjunto de
+prueba es **idéntico** en los dos peldaños: lo único que cambia es de dónde sale la
+calibración. El solape está medido justamente para no atribuirle a la calibración una mejora
+que podría venir del entrenamiento — y empuja en contra, porque el cuarto peldaño entrena con
+menos publicaciones y su error en prueba es apenas **mayor**.

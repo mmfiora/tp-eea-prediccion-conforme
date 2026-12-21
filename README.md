@@ -106,7 +106,9 @@ preparacion/dbaasp_v4.sqlite     la base cruda                        8.193 fila
          ↓   python exporta_csv.py
 datos/peptidos_mic.csv           la tabla limpia                      3.185 filas
          ↓   source("R/prototipo_conforme.R")
-la tabla de resultados
+datos/resultados_R.rds           la tabla de resultados               600 filas
+         ↓   source("R/cifras_del_deck.R")
+datos/cifras_del_deck.json       las cifras sueltas de las diapositivas
 ```
 
 **Preparar los datos** (opcional: el CSV ya está en el repo):
@@ -127,6 +129,18 @@ source("R/prototipo_conforme.R")
 Da igual desde qué carpeta: el script busca solo el CSV. Si no lo encuentra, te dice dónde
 está parado y qué hacer.
 
+**Recalcular las cifras sueltas de las diapositivas** —la tabla de errores de calibración, las
+varas, el reparto de la varianza, la comparación pareada y el solape de los entrenamientos:
+
+```r
+source("R/cifras_del_deck.R")
+```
+
+Ese script no vuelve a correr el experimento ni duplica el pipeline: evalúa los mismos trozos
+de `prototipo_conforme.R`, identificados por sus marcas `## ---- nombre ----`, y deja todo en
+`datos/cifras_del_deck.json`. Tarda unos minutos, porque las varas y los errores exigen volver
+a ajustar los bosques.
+
 Qué hace el análisis paso por paso, en [`R/README.md`](R/README.md).
 
 ## Resultados
@@ -139,22 +153,22 @@ dos etiquetas; **decil**, la cobertura en el 10% mejor ranqueado.
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | al azar | Logística | solo el modelo | 0,691 | 0,003 | 0,809 | 0,529 | 0% | 0,733 |
 | al azar | Logística | conforme | **0,902** | 0,003 | 0,968 | 0,811 | 56% | 0,733 |
-| al azar | Logística | Mondrian | 0,903 | 0,003 | 0,906 | 0,900 | 61% | 0,733 |
-| al azar | Random Forest | solo el modelo | 0,821 | 0,003 | 0,872 | 0,751 | 0% | 0,966 |
-| al azar | Random Forest | conforme | **0,903** | 0,003 | 0,941 | 0,852 | 20% | 0,966 |
-| al azar | Random Forest | Mondrian | 0,901 | 0,003 | 0,901 | 0,901 | 22% | 0,966 |
-| por compuesto | Logística | conforme | 0,897 | 0,004 | 0,966 | 0,807 | 56% | 0,715 |
+| al azar | Logística | Mondrian | 0,903 | 0,003 | 0,905 | 0,900 | 61% | 0,733 |
+| al azar | Random Forest | solo el modelo | 0,822 | 0,003 | 0,873 | 0,750 | 0% | 0,967 |
+| al azar | Random Forest | conforme | **0,903** | 0,003 | 0,941 | 0,851 | 20% | 0,967 |
+| al azar | Random Forest | Mondrian | 0,902 | 0,003 | 0,900 | 0,903 | 22% | 0,967 |
+| por compuesto | Logística | conforme | 0,897 | 0,004 | 0,966 | 0,806 | 56% | 0,715 |
 | por compuesto | Logística | Mondrian | 0,896 | 0,003 | 0,892 | 0,903 | 61% | 0,717 |
-| por compuesto | Random Forest | conforme | 0,884 | 0,005 | 0,934 | 0,818 | 27% | 0,955 |
-| por compuesto | Random Forest | Mondrian | 0,887 | 0,004 | 0,882 | 0,892 | 30% | 0,955 |
+| por compuesto | Random Forest | conforme | 0,884 | 0,004 | 0,934 | 0,817 | 27% | 0,956 |
+| por compuesto | Random Forest | Mondrian | 0,887 | 0,005 | 0,882 | 0,892 | 30% | 0,956 |
 | por publicación | Logística | conforme | 0,877 | 0,005 | 0,947 | 0,778 | 55% | 0,696 |
-| por publicación | Logística | Mondrian | 0,882 | 0,004 | 0,879 | 0,882 | 61% | 0,699 |
-| por publicación | Random Forest | conforme | **0,838** | 0,007 | 0,931 | **0,705** | 32% | 0,884 |
-| por publicación | Random Forest | Mondrian | 0,859 | 0,005 | 0,875 | 0,832 | 39% | 0,884 |
+| por publicación | Logística | Mondrian | 0,881 | 0,004 | 0,879 | 0,882 | 61% | 0,699 |
+| por publicación | Random Forest | conforme | **0,837** | 0,006 | 0,928 | **0,705** | 32% | 0,882 |
+| por publicación | Random Forest | Mondrian | 0,859 | 0,005 | 0,873 | 0,836 | 39% | 0,882 |
 | pub., cal. aparte | Logística | conforme | **0,909** | 0,005 | 0,963 | 0,835 | 69% | 0,700 |
-| pub., cal. aparte | Logística | Mondrian | 0,903 | 0,006 | 0,891 | 0,920 | 70% | 0,768 |
-| pub., cal. aparte | Random Forest | conforme | **0,900** | 0,007 | 0,964 | 0,810 | 52% | 0,874 |
-| pub., cal. aparte | Random Forest | Mondrian | 0,897 | 0,006 | 0,895 | 0,901 | 55% | 0,882 |
+| pub., cal. aparte | Logística | Mondrian | 0,902 | 0,006 | 0,891 | 0,919 | 70% | 0,768 |
+| pub., cal. aparte | Random Forest | conforme | **0,901** | 0,007 | 0,963 | 0,814 | 53% | 0,878 |
+| pub., cal. aparte | Random Forest | Mondrian | 0,896 | 0,005 | 0,893 | 0,900 | 54% | 0,881 |
 
 Las filas de "solo el modelo" de los dos últimos peldaños se omiten acá por espacio; están en
 [`notebook.html`](notebook.html), igual que los gráficos.
@@ -162,7 +176,7 @@ Las filas de "solo el modelo" de los dos últimos peldaños se omiten acá por e
 ### 1. Conforme cumple lo que promete, y los modelos solos no
 
 **0,902** y **0,903** contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan
-**0,691** y **0,821**: la logística se equivoca tres veces más de lo que declara.
+**0,691** y **0,822**: la logística se equivoca tres veces más de lo que declara.
 
 Sobre el peldaño al azar hay que ser preciso. La intercambiabilidad ahí vale **por
 construcción**: la partición es un sorteo sobre una tabla fija, así que los puntajes de
@@ -174,18 +188,18 @@ peldaños.
 
 ### 2. La cobertura global esconde a la clase minoritaria
 
-Mirando solo la cobertura global, Mondrian parece no aportar nada: 0,901 contra 0,903.
+Mirando solo la cobertura global, Mondrian parece no aportar nada: 0,902 contra 0,903.
 Mirando adentro de cada clase, aporta justamente lo que promete.
 
 | al azar, Random Forest | Activo | Inactivo | Global |
 |---|---:|---:|---:|
-| conforme | 0,941 | **0,852** | 0,903 |
-| Mondrian | 0,901 | **0,901** | 0,901 |
+| conforme | 0,941 | **0,851** | 0,903 |
+| Mondrian | 0,900 | **0,903** | 0,902 |
 
 Conforme con una sola vara llega al 90% global **sobrecubriendo la clase mayoritaria y
 dejando corta a la otra**. El caso peor está en el peldaño por publicación: el bosque cubre
-el 93,1% de los activos y apenas el **70,5%** de los inactivos, con un global de 0,838 que no
-deja ver nada de eso. Mondrian empareja las dos en 0,875 y 0,832.
+el 92,8% de los activos y apenas el **70,5%** de los inactivos, con un global de 0,837 que no
+deja ver nada de eso. Mondrian empareja las dos en 0,873 y 0,836.
 
 ### 3. El problema no era el corrimiento, era la calibración
 
@@ -196,13 +210,13 @@ nuevo. El cuarto peldaño calibra con publicaciones que el modelo tampoco vio.
 
 | Random Forest, conforme | Cobertura | No sé |
 |---|---:|---:|
-| por publicación, calibrando por filas | 0,838 | 32% |
-| por publicación, calibrando por publicación | **0,900** | **52%** |
+| por publicación, calibrando por filas | 0,837 | 32% |
+| por publicación, calibrando por publicación | **0,901** | **53%** |
 
 La garantía **se recupera entera**. Lo que parecía una falla del método frente al corrimiento
 de distribución era en buena medida una falla de la calibración, y se arregla calibrando con
 grupos apartados. No sale gratis: el precio es que los conjuntos casi se duplican, del 32% al
-52% de casos sin decidir. Esa es la medida honesta de lo que cuesta predecir sobre otro
+53% de casos sin decidir. Esa es la medida honesta de lo que cuesta predecir sobre otro
 laboratorio.
 
 ### 4. El decil superior: la hipótesis se confirma a medias
@@ -216,10 +230,10 @@ Pero la cobertura ahí **no siempre queda por debajo del objetivo**:
 
 | Decil superior, conforme | Logística | Random Forest |
 |---|---:|---:|
-| al azar | 0,733 | **0,966** |
-| por compuesto | 0,715 | **0,955** |
-| por publicación | 0,696 | 0,884 |
-| pub., cal. aparte | 0,700 | 0,874 |
+| al azar | 0,733 | **0,967** |
+| por compuesto | 0,715 | **0,956** |
+| por publicación | 0,696 | 0,882 |
+| pub., cal. aparte | 0,700 | 0,878 |
 
 El bosque **supera** el 90% en dos de los cuatro escenarios. La hipótesis se cumple siempre
 para la logística y solo bajo corrimiento para el bosque.
@@ -227,7 +241,7 @@ para la logística y solo bajo corrimiento para el bosque.
 Eso no la debilita, la precisa. Cuando el modelo es bueno y los datos son intercambiables, el
 decil de arriba es **más fácil** que el promedio: son los casos donde el modelo está seguro y
 tiene razón. El punto no es que la cobertura del subgrupo sea mala, es que **no está
-garantizada**: 0,966 es suerte y 0,874 es el mismo método fallando, y por construcción no hay
+garantizada**: 0,967 es suerte y 0,878 es el mismo método fallando, y por construcción no hay
 forma de saber de antemano en cuál de los dos casos uno está.
 
 La razón es que un candidato del decil superior no fue muestreado al azar: fue elegido
@@ -273,7 +287,9 @@ notebook.Rmd       el informe completo, y su HTML
 presentacion.Rmd   la presentación, y su HTML
 preparacion/       la base cruda y el código que la limpia (Python)
 datos/             la tabla limpia, el reporte de limpieza y los resultados
-R/                 el análisis (R)
+R/                 el análisis (R) y el script que respalda las cifras de las diapositivas
+presentacion/      el generador del .pptx (deck.js) y los guiones del orador
+guion/             el guion hablado, por parte, en Markdown y Word
 docs/              la explicación simple y el marco teórico (PDF + fuente LaTeX)
 ```
 

@@ -1,6 +1,6 @@
 # La predicción conforme
 
-*10 diapositivas · 1745 palabras · unos 13 minutos hablados a 130 palabras por minuto.*
+*10 diapositivas · 1749 palabras · unos 13 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -64,13 +64,13 @@ Hay además una cota superior: el método no sobrecubre. Con nuestros 717 casos 
 
 Lo que conviene retener es que la demostración es combinatoria, consiste en contar posiciones. No interviene ninguna distribución, y por eso la garantía vale cualquiera sea la de los datos.
 
-### 23. Una etiqueta entra si supera 0,317  ·  ~2 min
+### 23. Una etiqueta entra si supera 0,364  ·  ~2 min
 
-Aplicado a nuestros datos, el procedimiento da lo siguiente. En esta partición la calibración tiene 717 casos; la posición k es 718 por 0,90 redondeado hacia arriba, es decir 647, y el puntaje que quedó en esa posición es 0,683. Esa es la vara. Como el puntaje era uno menos la probabilidad de la etiqueta verdadera, se traduce de inmediato a un umbral: uno menos 0,683 da 0,317. Toda etiqueta a la que el modelo asigne 0,317 o más ingresa al conjunto.
+Aplicado a nuestros datos, el procedimiento da lo siguiente. En esta partición la calibración tiene 717 casos; la posición k es 718 por 0,90 redondeado hacia arriba, es decir 647, y el puntaje que quedó en esa posición es 0,636, promediando las 25 particiones. Esa es la vara. Como el puntaje era uno menos la probabilidad de la etiqueta verdadera, se traduce de inmediato a un umbral: uno menos 0,636 da 0,364. Toda etiqueta a la que el modelo asigne 0,364 o más ingresa al conjunto.
 
 La tabla aplica esa regla a cuatro casos. Los dos primeros son los directos: el modelo está muy seguro, 0,917 contra 0,083, una sola etiqueta supera el umbral y el método se compromete, igual que lo haría el modelo por sí solo.
 
-El tercero explica de dónde proviene el precio del método. El modelo asigna 0,678 a activo; siguiendo solo al modelo, la respuesta sería activo. Pero la probabilidad de inactivo es 0,322 y el umbral es 0,317: por cinco milésimas, inactivo también ingresa. El cuarto es lo mismo sin sutileza: 0,513 contra 0,487.
+El tercero explica de dónde proviene el precio del método. El modelo asigna 0,631 a activo; siguiendo solo al modelo, la respuesta sería activo. Pero la probabilidad de inactivo es 0,369 y el umbral es 0,364: por cinco milésimas, inactivo también ingresa. El cuarto es lo mismo sin sutileza: 0,513 contra 0,487.
 
 Esos dos últimos son los casos de "no sé", y todos tienen esa forma: el modelo tenía una opinión, pero no lo bastante firme como para que la vara le permitiera descartar la otra etiqueta. Con qué frecuencia ocurre se mide en la tercera parte: va del 20% de los casos hasta casi el 70%.
 
@@ -102,6 +102,6 @@ Mondrian es la variante que distribuye la garantía por grupos. Nosotros adoptam
 
 El procedimiento es el mismo con una iteración adicional: para cada clase se filtran los casos de calibración de esa clase, se calcula el cuantil únicamente con ellos y se obtiene una vara propia. Luego, al clasificar, a cada etiqueta candidata se le aplica la vara de su clase.
 
-El efecto está en los dos umbrales de la tabla, contra el 0,317 de la vara única. Para que ingrese activo, Mondrian exige 0,455, más estricto; para inactivo, apenas 0,222, bastante más permisivo, porque en los inactivos el modelo se equivoca más y los puntajes de esa clase son más altos. Y eso revela qué ocurría con una sola vara: ese 0,317 era demasiado estricto para los inactivos y demasiado laxo para los activos, y el promedio salía bien porque una clase compensaba lo que la otra perdía.
+El efecto está en los dos umbrales de la tabla, contra el 0,364 de la vara única. Para que ingrese activo, Mondrian exige 0,455, más estricto; para inactivo, apenas 0,271, bastante más permisivo, porque en los inactivos el modelo se equivoca más y los puntajes de esa clase son más altos. Y eso revela qué ocurría con una sola vara: ese 0,364 era demasiado estricto para los inactivos y demasiado laxo para los activos, y el promedio salía bien porque una clase compensaba lo que la otra perdía.
 
 Lo que se gana es una garantía más fuerte: 90% dentro de cada clase, en lugar de 90% en promedio. Y hay un caso límite donde reaparece el piso de los nueve puntos: si una clase no tiene suficientes datos de calibración, no hay vara posible para ella y esa etiqueta ingresa siempre.

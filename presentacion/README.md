@@ -15,7 +15,7 @@ cada forma, y toma los números del experimento en vivo desde `datos/resumen.jso
 |---|---|
 | `base.js` | Tema, layouts y las piezas de diseño que se repiten (tarjetas, fichas, cifras, fórmulas, bloques de código, tablas, ejes de gráficos). |
 | `deck.js` | Las 47 diapositivas, una por bloque, en orden. |
-| `guiones.json` | Los guiones del orador, extraídos de `presentacion_pptx.Rmd`. Se cargan por título, normalizando comillas y acentos. |
+| `guiones.json` | Los guiones del orador. Nacieron extraídos de `presentacion_pptx.Rmd`, pero hoy son la fuente: ese `.Rmd` quedó congelado con cifras de una corrida anterior y no construye nada. Se cargan por título, normalizando comillas y acentos. |
 | `formulas.py` | Tipografía las fórmulas con LaTeX y las deja en `img/`. Solo hace falta correrlo si cambia alguna fórmula. |
 | `img/*.png` | Las fórmulas tipografiadas con LaTeX (fondo transparente, 400 dpi) y la figura del péptido. |
 | `img/dims.json` | El tamaño natural de cada fórmula, para escalarlas sin deformarlas. |

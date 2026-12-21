@@ -1,6 +1,6 @@
 # Guion completo
 
-*36 diapositivas · 6427 palabras · unos 49 minutos hablados a 130 palabras por minuto.*
+*36 diapositivas · 6445 palabras · unos 50 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -210,13 +210,13 @@ Hay además una cota superior: el método no sobrecubre. Con nuestros 717 casos 
 
 Lo que conviene retener es que la demostración es combinatoria, consiste en contar posiciones. No interviene ninguna distribución, y por eso la garantía vale cualquiera sea la de los datos.
 
-### 23. Una etiqueta entra si supera 0,317  ·  ~2 min
+### 23. Una etiqueta entra si supera 0,364  ·  ~2 min
 
-Aplicado a nuestros datos, el procedimiento da lo siguiente. En esta partición la calibración tiene 717 casos; la posición k es 718 por 0,90 redondeado hacia arriba, es decir 647, y el puntaje que quedó en esa posición es 0,683. Esa es la vara. Como el puntaje era uno menos la probabilidad de la etiqueta verdadera, se traduce de inmediato a un umbral: uno menos 0,683 da 0,317. Toda etiqueta a la que el modelo asigne 0,317 o más ingresa al conjunto.
+Aplicado a nuestros datos, el procedimiento da lo siguiente. En esta partición la calibración tiene 717 casos; la posición k es 718 por 0,90 redondeado hacia arriba, es decir 647, y el puntaje que quedó en esa posición es 0,636, promediando las 25 particiones. Esa es la vara. Como el puntaje era uno menos la probabilidad de la etiqueta verdadera, se traduce de inmediato a un umbral: uno menos 0,636 da 0,364. Toda etiqueta a la que el modelo asigne 0,364 o más ingresa al conjunto.
 
 La tabla aplica esa regla a cuatro casos. Los dos primeros son los directos: el modelo está muy seguro, 0,917 contra 0,083, una sola etiqueta supera el umbral y el método se compromete, igual que lo haría el modelo por sí solo.
 
-El tercero explica de dónde proviene el precio del método. El modelo asigna 0,678 a activo; siguiendo solo al modelo, la respuesta sería activo. Pero la probabilidad de inactivo es 0,322 y el umbral es 0,317: por cinco milésimas, inactivo también ingresa. El cuarto es lo mismo sin sutileza: 0,513 contra 0,487.
+El tercero explica de dónde proviene el precio del método. El modelo asigna 0,631 a activo; siguiendo solo al modelo, la respuesta sería activo. Pero la probabilidad de inactivo es 0,369 y el umbral es 0,364: por cinco milésimas, inactivo también ingresa. El cuarto es lo mismo sin sutileza: 0,513 contra 0,487.
 
 Esos dos últimos son los casos de "no sé", y todos tienen esa forma: el modelo tenía una opinión, pero no lo bastante firme como para que la vara le permitiera descartar la otra etiqueta. Con qué frecuencia ocurre se mide en la tercera parte: va del 20% de los casos hasta casi el 70%.
 
@@ -248,7 +248,7 @@ Mondrian es la variante que distribuye la garantía por grupos. Nosotros adoptam
 
 El procedimiento es el mismo con una iteración adicional: para cada clase se filtran los casos de calibración de esa clase, se calcula el cuantil únicamente con ellos y se obtiene una vara propia. Luego, al clasificar, a cada etiqueta candidata se le aplica la vara de su clase.
 
-El efecto está en los dos umbrales de la tabla, contra el 0,317 de la vara única. Para que ingrese activo, Mondrian exige 0,455, más estricto; para inactivo, apenas 0,222, bastante más permisivo, porque en los inactivos el modelo se equivoca más y los puntajes de esa clase son más altos. Y eso revela qué ocurría con una sola vara: ese 0,317 era demasiado estricto para los inactivos y demasiado laxo para los activos, y el promedio salía bien porque una clase compensaba lo que la otra perdía.
+El efecto está en los dos umbrales de la tabla, contra el 0,364 de la vara única. Para que ingrese activo, Mondrian exige 0,455, más estricto; para inactivo, apenas 0,271, bastante más permisivo, porque en los inactivos el modelo se equivoca más y los puntajes de esa clase son más altos. Y eso revela qué ocurría con una sola vara: ese 0,364 era demasiado estricto para los inactivos y demasiado laxo para los activos, y el promedio salía bien porque una clase compensaba lo que la otra perdía.
 
 Lo que se gana es una garantía más fuerte: 90% dentro de cada clase, en lugar de 90% en promedio. Y hay un caso límite donde reaparece el piso de los nueve puntos: si una clase no tiene suficientes datos de calibración, no hay vara posible para ella y esa etiqueta ingresa siempre.
 
@@ -358,11 +358,11 @@ Esta es la diapositiva que concentra el hallazgo principal del trabajo.
 
 Al incorporar el cuarto peldaño —el que aparta publicaciones también para calibrar— la cobertura observada retornó de 0,837 a 0,901. Conviene ser preciso: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, de modo que la intercambiabilidad no queda restituida; lo que mostramos es que el desvío desaparece en la medición.
 
-Los dos primeros renglones de la tabla son el error medio del modelo en calibración y en prueba. En el peldaño 3 se equivoca 0,257 en calibración y 0,387 en prueba: la mitad de error en calibración, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,618— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
+Los dos primeros renglones de la tabla son el error medio del modelo en calibración y en prueba. En el peldaño 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 50% más de error en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
 
-En el peldaño 4 ambos errores son 0,393 y 0,390, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara resulta 0,700 y la cobertura 0,901.
+En el peldaño 4 ambos errores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara resulta 0,701 y la cobertura 0,901.
 
-Corresponde una salvedad: entre un peldaño y el otro no cambia solo la calibración, también cambia el entrenamiento, porque las publicaciones apartadas salen del conjunto de ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra de la mejora: el peldaño 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,390 contra 0,387. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
+Corresponde una salvedad: entre un peldaño y el otro no cambia solo la calibración, también cambia el entrenamiento, porque las publicaciones apartadas salen del conjunto de ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra de la mejora: el peldaño 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,391 contra 0,388. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
 
 La conclusión: el peldaño 3 no fallaba porque los péptidos vinieran de otro laboratorio, fallaba porque medíamos el error del modelo con los casos en los que menos se equivoca. Y el precio corresponde señalarlo: la proporción de "no sé" asciende del 32% al 53%.
 
@@ -390,7 +390,7 @@ La tercera es la que acabamos de ver, y es la que modificó la conclusión princ
 
 Las tres tienen la misma forma: una parte del procedimiento observa datos que luego se emplean para evaluarlo, y el resultado mejora de manera artificial. Que es, en definitiva, el mismo problema que la predicción conforme resuelve en el nivel de la predicción individual.
 
-### 39. El 97% de la variabilidad viene de cómo se parte  ·  ~2 min
+### 39. El 94% de la variabilidad viene de cómo se parte  ·  ~2 min
 
 Una nota metodológica que vale la pena, porque pocos trabajos la incluyen y a nosotros nos modificó una conclusión.
 
@@ -400,7 +400,7 @@ Obsérvense los rangos de la tabla. El peldaño por publicación va de 0,769 a 0
 
 Ahora bien, esos rangos comparan corridas sueltas. Comparadas de a pares —la misma partición en un peldaño y en el otro— el resultado es mucho más firme: el bosque mejora en las 25 particiones, sin una sola excepción, con una mejora mínima de 0,014 y media de 0,064. El pareo es legítimo porque para una misma semilla el conjunto de prueba es idéntico en ambos peldaños; lo único que cambia es de dónde sale la calibración.
 
-Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza dos puntos; variando la partición, doce. La partición explica el 97% de la varianza, de donde se sigue que conviene invertir el cómputo en más particiones.
+Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza poco más de dos puntos; variando la partición, doce. La partición explica entre el 94% y el 96% de la varianza según el peldaño, de donde se sigue que conviene invertir el cómputo en más particiones.
 
 ### 40. Qué nos llevamos  ·  ~1,5 min
 

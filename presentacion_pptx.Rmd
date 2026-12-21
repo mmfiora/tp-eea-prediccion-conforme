@@ -11,6 +11,17 @@ output:
     fig_height: 3.4
 ---
 
+<!-- ===========================================================================
+ESTE ARCHIVO YA NO CONSTRUYE LA PRESENTACIÓN. Quedó como fuente de la que se
+extrajeron los guiones del orador, pero la presentación que se entrega se arma
+con `presentacion/deck.js` + `presentacion/guiones.json`.
+
+Las cifras del texto que sigue vienen de una corrida anterior del experimento y
+varias ya no coinciden con `datos/resumen.json` (por ejemplo 0,838 donde hoy da
+0,837, o los rangos 0,766–0,882 donde hoy dan 0,769–0,889). No citar números de
+acá: la fuente son `datos/resumen.json` y `datos/cifras_del_deck.json`.
+============================================================================ -->
+
 ```{r setup, include=FALSE}
 # AVISO para quien edite este archivo: el escritor de pptx de pandoc elige el
 # layout segun cuantos bloques tiene la diapositiva. Si una diapositiva lleva una
@@ -1179,8 +1190,8 @@ Pero el cuarto punto de la línea nos obligó a cambiar la explicación.
 | Bosque, conforme | Peldaño 3 | Peldaño 4 |
 |---|---:|---:|
 | Error medio en **calibración** | **0,257** | **0,393** |
-| Error medio en **prueba** | 0,387 | 0,390 |
-| La **vara** que sale de ahí | 0,618 | 0,700 |
+| Error medio en **prueba** | 0,388 | 0,391 |
+| La **vara** que sale de ahí | 0,619 | 0,701 |
 | **Cobertura** | **0,838** | **0,900** |
 
 ::: notes
@@ -1193,15 +1204,15 @@ cobertura volvió de 0,838 a 0,900. Entera.
 
 Y la tabla explica por qué. Lean los dos primeros renglones despacio.
 
-En el peldaño 3, el modelo se equivoca 0,257 en calibración y 0,387 en prueba. Le va un 50%
-mejor en calibración. ¿Por qué? Porque la calibración eran filas sorteadas de publicaciones que
+En el peldaño 3, el modelo se equivoca 0,257 en calibración y 0,388 en prueba: un 50% más
+de error en prueba que en calibración. ¿Por qué? Porque la calibración eran filas sorteadas de publicaciones que
 el modelo ya había visto entrenando. Casos fáciles para él. Y la vara se calcula sobre esos casos
-fáciles: sale 0,618. Después aplicás esa vara corta a la prueba, donde el modelo se equivoca
+fáciles: sale 0,619. Después aplicás esa vara corta a la prueba, donde el modelo se equivoca
 mucho más, y la verdad se escapa.
 
-En el peldaño 4: 0,393 en calibración y 0,390 en prueba. Prácticamente el mismo número. Eso es lo
+En el peldaño 4: 0,393 en calibración y 0,391 en prueba. Prácticamente el mismo número. Eso es lo
 que significa calibrar bien: el conjunto de calibración representa al de prueba. La vara sale
-0,700, más larga porque está medida sobre la dificultad real, y la cobertura da 0,900.
+0,701, más larga porque está medida sobre la dificultad real, y la cobertura da 0,901.
 
 Entonces la conclusión cambia. El peldaño 3 no fallaba porque los péptidos fueran de otro
 laboratorio. Fallaba porque medíamos cuánto se equivoca el modelo usando justamente los casos en
@@ -1284,7 +1295,7 @@ medirla, y el número mejora de mentira. Que es, mirándolo bien, el mismo probl
 predicción conforme viene a resolver en el nivel de la predicción individual.
 :::
 
-## El 97% de la variabilidad viene de cómo se parte
+## El 94% de la variabilidad viene de cómo se parte
 
 | Random Forest, conforme | Media | Mínimo | Máximo |
 |---|---:|---:|---:|
@@ -1306,8 +1317,8 @@ cierto. Nos pasó de hecho: la primera partición del cuarto peldaño dio 0,830.
 
 Y medimos de dónde viene esa variabilidad, porque son dos azares distintos: cómo se parten los
 datos, y el azar interno del bosque. Fijando la partición y cambiando solo el bosque, la
-cobertura se mueve dos puntos. Cambiando la partición, se mueve doce. En varianza, la partición
-explica el 97%.
+cobertura se mueve poco más de dos puntos. Cambiando la partición, se mueve doce. En varianza,
+la partición explica entre el 94% y el 96%, según el peldaño.
 
 Eso tiene una consecuencia práctica: si vas a gastar cómputo, gastalo en más particiones, no en
 más corridas del modelo sobre la misma partición. También verificamos con 100 particiones que
