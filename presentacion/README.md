@@ -14,8 +14,10 @@ cada forma, y toma los números del experimento en vivo desde `datos/resumen.jso
 | Archivo | Qué es |
 |---|---|
 | `base.js` | Tema, layouts y las piezas de diseño que se repiten (tarjetas, fichas, cifras, fórmulas, bloques de código, tablas, ejes de gráficos). |
-| `deck.js` | Las 47 diapositivas, una por bloque, en orden. |
+| `deck.js` | Las 41 diapositivas, una por bloque, en orden. |
 | `guiones.json` | Los guiones del orador. Nacieron extraídos de `presentacion_pptx.Rmd`, pero hoy son la fuente: ese `.Rmd` quedó congelado con cifras de una corrida anterior y no construye nada. Se cargan por título, normalizando comillas y acentos. |
+| `guion.py` | Saca el guion de las notas del mazo y escribe `guion/`: el guion entero, uno por parte y uno por voz. El reparto entre los tres está en `VOCES`. |
+| `hoja.py` | Escribe `guion/diapositivas.xlsx`, la planilla con la que se coordina el grupo: el guion diapositiva por diapositiva, el resumen de tiempos y una hoja por voz. |
 | `formulas.py` | Tipografía las fórmulas con LaTeX y las deja en `img/`. Solo hace falta correrlo si cambia alguna fórmula. |
 | `img/*.png` | Las fórmulas tipografiadas con LaTeX (fondo transparente, 400 dpi) y la figura del péptido. |
 | `img/dims.json` | El tamaño natural de cada fórmula, para escalarlas sin deformarlas. |
@@ -32,7 +34,17 @@ python presentacion/formulas.py                  # escribe presentacion/img/*.pn
 cd presentacion
 npm install pptxgenjs
 NODE_PATH="$PWD/node_modules" node deck.js       # escribe presentacion.pptx
+cd ..
+
+# el guion y la planilla salen de las notas del mazo recien armado
+python presentacion/guion.py                     # escribe guion/*.md
+python presentacion/hoja.py                      # escribe guion/diapositivas.xlsx
+for f in guion/*.md; do pandoc "$f" -o "${f%.md}.docx"; done
 ```
+
+Ese orden importa: `guion.py` y `hoja.py` leen las notas del `.pptx`, no el JSON, así
+que hay que rearmar el mazo antes. Es a propósito: si el guion saliera del JSON podría
+quedar diciendo algo que la diapositiva ya no muestra.
 
 El PDF se exporta desde PowerPoint (archivo → exportar), que es lo que garantiza que
 se vea igual que al presentar.
