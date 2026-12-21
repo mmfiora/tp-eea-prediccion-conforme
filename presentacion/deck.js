@@ -197,7 +197,7 @@ pres.addSection({ title: "Apertura" });
       margin: 0, fontSize: 21, bold: true, color: HEX.blanco, valign: "middle",
       fontFace: THEME.headFontFace });
     let yy = bb.y + 1.04;
-    [["La garantía sale de", origen], ["Y te da", da]].forEach(([k, v]) => {
+    [["La garantía sale de", origen], ["Y entrega", da]].forEach(([k, v]) => {
       txt(s, k.toUpperCase(), { x: bb.x + 0.32, y: yy, w: bb.w - 0.64, h: 0.22,
         fontSize: 10, bold: true, color: HEX.apagado, charSpacing: 1.3 });
       const hv = revisaCabe(k, v, bb.w - 0.64, 0.82, CUERPO_G, 1.15);
@@ -393,9 +393,9 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Se estima con IRLS");
 }
 
-// =================================================== 13 · que te da el GLM
+// =================================================== 13 · que aporta el GLM
 {
-  const s = hoja("Qué te da el GLM que un bosque no");
+  const s = hoja("Qué aporta el GLM y un bosque no");
   const b = fila(2, { y: CY, h: 2.4 });
   tarjeta(s, { x: b[0].x, y: b[0].y, w: b[0].w, h: b[0].h, fill: HEX.tinte });
   txt(s, "INTERPRETACIÓN", { x: b[0].x + 0.32, y: b[0].y + 0.3, w: b[0].w - 0.64, h: 0.24,
@@ -421,7 +421,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   });
   remate(s, "El bosque predice mejor y no puede decir nada de todo lo de arriba.",
     { y: CY + 4.02, color: HEX.coral });
-  notas(s, "Qué te da el GLM que un bosque no");
+  notas(s, "Qué aporta el GLM y un bosque no");
 }
 
 // =================================================== 14 · separacion
@@ -625,7 +625,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
 
 // =================================================== 23 · la vara
 {
-  const s = hoja("La vara: ordenás los puntajes y cortás");
+  const s = hoja("La vara: se ordenan los puntajes y se corta");
   txt(s, "Los puntajes de calibración, de menor a mayor. La vara es el que deja el 90% abajo.",
     { x: M, y: CY - 0.04, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
 
@@ -655,7 +655,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
     cuerpo: "El caso nuevo entra en la cuenta." });
   bloque(s, c[1], { ficha: "9", color: HEX.ambar, titulo: "Y hay un piso",
     cuerpo: "Con α = 0,10, hacen falta 9 puntos." });
-  notas(s, "La vara: ordenás los puntajes y cortás");
+  notas(s, "La vara: se ordenan los puntajes y se corta");
 }
 
 // =================================================== 24 · por que funciona
@@ -912,14 +912,14 @@ pres.addSection({ title: "Parte 3 · Resultados" });
        fsCab: 12.5, alinea: "center" });
   remate(s, "Los peldaños 2 y 3 hacen exactamente lo que dicen: apartan compuestos, después publicaciones.",
     { y: CY + 2.9, color: HEX.verde });
-  remate(s, "Pero mirá la última: calibrábamos con publicaciones que el modelo ya conocía.",
+  remate(s, "Pero obsérvese la última: calibrábamos con publicaciones que el modelo ya conocía.",
     { y: CY + 3.86, color: HEX.coral });
   notas(s, "Cada peldaño hace lo que promete");
 }
 
 // =================================================== 35 · cubrir es trivial
 {
-  const s = hoja("Cubrir el 90% es trivial si contestás siempre “no sé”");
+  const s = hoja("Cubrir el 90% es trivial si se responde siempre “no sé”");
   panel(s, { y: CY, h: 1.6, frase: "Contestar siempre {activo, inactivo} da cobertura 100%",
     fs: 25, abajo: "Cumple la promesa a la perfección y es completamente inútil." });
   const b = fila(2, { y: CY + 1.94, h: 1.84 });
@@ -929,7 +929,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     cuerpo: "Cuántas veces hubo que decir “no sé”." });
   remate(s, "Se leen juntas, siempre. Un 0,90 sin el tamaño al lado es media información.",
     { y: CY + 3.88, color: HEX.azul });
-  notas(s, "Cubrir el 90% es trivial si contestás siempre \"no sé\"");
+  notas(s, "Cubrir el 90% es trivial si se responde siempre \"no sé\"");
 }
 
 // =================================================== 36 · el modelo malo llega
@@ -1132,7 +1132,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
       italic: true, color: HEX.apagado });
   remate(s, "Una sola corrida del peldaño 3 puede dar 0,889 y una del 4 puede dar 0,830.",
     { y: CY + 2.34, color: HEX.coral });
-  remate(s, "Si vas a gastar cómputo, gastalo en más particiones.", { y: CY + 3.3,
+  remate(s, "Conviene invertir el cómputo en más particiones.", { y: CY + 3.3,
     color: HEX.verde });
   notas(s, "El 97% de la variabilidad viene de cómo se parte");
 }

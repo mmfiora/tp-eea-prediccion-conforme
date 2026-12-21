@@ -120,7 +120,7 @@ El algoritmo se denomina mínimos cuadrados ponderados iterados, y procede de la
 
 En nuestros datos converge en cuatro iteraciones.
 
-### 13. Qué te da el GLM que un bosque no  ·  ~1,5 min
+### 13. Qué aporta el GLM y un bosque no  ·  ~1,5 min
 
 Aquí está lo que aporta el GLM y que un modelo de caja negra no puede aportar.
 
@@ -214,7 +214,7 @@ Cabe notar que el puntaje emplea la etiqueta verdadera, de modo que solo puede c
 
 Y un punto importante: la elección del puntaje no afecta la validez de la garantía, cualquier función resulta admisible. Lo que sí se modifica es el tamaño de los conjuntos, es decir, la utilidad del resultado.
 
-### 23. La vara: ordenás los puntajes y cortás  ·  ~2 min
+### 23. La vara: se ordenan los puntajes y se corta  ·  ~2 min
 
 Corresponde ahora establecer qué etiquetas ingresan al conjunto. Se requiere un umbral, y a ese umbral lo denominamos la vara.
 
@@ -344,7 +344,7 @@ Corresponde ahora atender a la última columna, que es la que modificó el traba
 
 El cuarto peldaño lleva esa columna a cero. Lo incorporamos después de una revisión interna del grupo, y fue el cambio más importante que realizamos.
 
-### 35. Cubrir el 90% es trivial si contestás siempre “no sé”  ·  ~1,5 min
+### 35. Cubrir el 90% es trivial si se responde siempre “no sé”  ·  ~1,5 min
 
 Antes de los resultados, la advertencia metodológica más importante del trabajo, porque define cómo deben leerse todas las tablas que siguen.
 

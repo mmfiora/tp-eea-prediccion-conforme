@@ -38,7 +38,7 @@ Corresponde ahora atender a la última columna, que es la que modificó el traba
 
 El cuarto peldaño lleva esa columna a cero. Lo incorporamos después de una revisión interna del grupo, y fue el cambio más importante que realizamos.
 
-### 35. Cubrir el 90% es trivial si contestás siempre “no sé”  ·  ~1,5 min
+### 35. Cubrir el 90% es trivial si se responde siempre “no sé”  ·  ~1,5 min
 
 Antes de los resultados, la advertencia metodológica más importante del trabajo, porque define cómo deben leerse todas las tablas que siguen.
 

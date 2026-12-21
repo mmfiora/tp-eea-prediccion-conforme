@@ -62,7 +62,7 @@ El algoritmo se denomina mínimos cuadrados ponderados iterados, y procede de la
 
 En nuestros datos converge en cuatro iteraciones.
 
-### 13. Qué te da el GLM que un bosque no  ·  ~1,5 min
+### 13. Qué aporta el GLM y un bosque no  ·  ~1,5 min
 
 Aquí está lo que aporta el GLM y que un modelo de caja negra no puede aportar.
 

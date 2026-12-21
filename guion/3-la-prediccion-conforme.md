@@ -44,7 +44,7 @@ Cabe notar que el puntaje emplea la etiqueta verdadera, de modo que solo puede c
 
 Y un punto importante: la elección del puntaje no afecta la validez de la garantía, cualquier función resulta admisible. Lo que sí se modifica es el tamaño de los conjuntos, es decir, la utilidad del resultado.
 
-### 23. La vara: ordenás los puntajes y cortás  ·  ~2 min
+### 23. La vara: se ordenan los puntajes y se corta  ·  ~2 min
 
 Corresponde ahora establecer qué etiquetas ingresan al conjunto. Se requiere un umbral, y a ese umbral lo denominamos la vara.
 
