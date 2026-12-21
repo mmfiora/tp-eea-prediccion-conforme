@@ -1,258 +1,261 @@
 # ¿Se cumple la garantía?
 
-*13 diapositivas · 2135 palabras · unos 16 minutos hablados a 130 palabras por minuto.*
+*13 diapositivas · 2119 palabras · unos 16 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
 ### 32. Se parte en tres, no en dos  ·  ~1,5 min
 
-Lo primero es que la predicción conforme necesita tres conjuntos de datos, no dos. El de
-entrenamiento, donde el modelo aprende. El de calibración, de donde sale la vara. Y el de
-prueba, donde se verifica si la promesa se cumple.
+Lo primero es que la predicción conforme requiere tres conjuntos de datos, no dos: el de
+entrenamiento, donde el modelo aprende; el de calibración, del que sale la vara; y el de prueba,
+donde se verifica si la promesa se cumple.
 
-¿Por qué hace falta el del medio? Porque la vara mide cuánto se equivoca el modelo. Si la
-calculáramos con los mismos datos con los que se entrenó, el modelo ya los vio, se equivoca
-poco, y la vara saldría demasiado corta. Los conjuntos quedarían chicos y la garantía no se
+El conjunto intermedio es necesario porque la vara mide cuánto se equivoca el modelo. Si se la
+calculara con los mismos datos con los que se entrenó, el modelo ya los conoce, se equivoca
+poco, y la vara resultaría demasiado corta. Los conjuntos quedarían pequeños y la garantía no se
 cumpliría.
 
-Ese es el precio estructural del método: resignás un pedazo de los datos que podrías haber
+Ese es el costo estructural del método: se resigna una porción de los datos que podría haberse
 usado para entrenar.
 
-Y sobre esa partición en tres armamos cuatro escenarios, cada uno más exigente que el anterior.
-A eso le llamamos la escalera de validación.
+Sobre esa partición en tres construimos cuatro escenarios, cada uno más exigente que el
+anterior. Los llamamos la escalera de validación.
 
 ### 33. La escalera: cuatro peldaños  ·  ~1 min
 
 Esta es la escalera.
 
-El primer peldaño parte filas al azar, y contesta "¿funciona con otra fila de esta misma
-tabla?". El segundo aparta compuestos enteros: "¿funciona con un péptido que nunca vi?". El
-tercero aparta publicaciones: "¿funciona con un péptido de otro laboratorio, con otro medio de
-cultivo y otras cepas?". Y el cuarto, además, aparta publicaciones para calibrar.
+El primer peldaño parte filas al azar y responde si el método funciona con otra fila de la misma
+tabla. El segundo aparta compuestos enteros: si funciona con un péptido nunca visto. El tercero
+aparta publicaciones: si funciona con un péptido de otro laboratorio, con otro medio de cultivo
+y otras cepas. Y el cuarto, además, aparta publicaciones para calibrar.
 
-En la diapositiva que sigue está medido que cada peldaño hace lo que promete.
+En la diapositiva siguiente está medido que cada peldaño hace lo que promete.
 
 ### 34. Cada peldaño hace lo que promete  ·  ~2,5 min
 
-Esta tabla cuenta compuestos y publicaciones que quedan de los dos lados, y es la que más me
-gusta del trabajo porque muestra que cada peldaño hace lo que promete, medido.
+Esta tabla cuenta compuestos y publicaciones que quedan de ambos lados, y es una de las más
+informativas del trabajo, porque muestra medido que cada peldaño cumple lo que anuncia.
 
-En el peldaño al azar, 444 compuestos quedan de los dos lados: el modelo entrena con un péptido
-y después lo evalúan con el mismo péptido contra otra bacteria.
+En el peldaño al azar, 444 compuestos quedan de ambos lados: el modelo entrena con un péptido y
+después se lo evalúa con el mismo péptido contra otra bacteria.
 
-El segundo aparta compuestos enteros, y esa columna se va a cero. El tercero aparta
-publicaciones, y se va también la columna de publicaciones.
+El segundo aparta compuestos enteros, y esa columna pasa a cero. El tercero aparta
+publicaciones, y pasa a cero también la columna de publicaciones.
 
-Y ahora miren la última columna, que es la que nos cambió el trabajo. En los tres primeros
-peldaños la calibración comparte entre 92 y 121 publicaciones con el entrenamiento. De 174 que
-hay en total. O sea que nos esforzábamos muchísimo en separar la prueba, y mientras tanto
-calibrábamos con datos que el modelo prácticamente conocía. Y la vara sale justo de ese lado.
+Ahora bien, obsérvese la última columna, que es la que modificó el trabajo. En los tres primeros
+peldaños la calibración comparte entre 92 y 121 publicaciones con el entrenamiento, sobre un
+total de 174. Es decir, nos esforzábamos en separar la prueba mientras calibrábamos con datos
+que el modelo prácticamente conocía. Y la vara sale justamente de ese lado.
 
-El cuarto peldaño pone esa columna en cero. Eso lo agregamos después de una revisión interna
-del grupo, y fue el cambio más importante que hicimos.
+El cuarto peldaño lleva esa columna a cero. Lo incorporamos después de una revisión interna del
+grupo, y fue el cambio más importante que hicimos.
 
 ### 35. Cubrir el 90% es trivial si contestás siempre “no sé”  ·  ~1,5 min
 
 Acá va la advertencia metodológica más importante del trabajo.
 
-Medimos dos cosas centrales: la cobertura, que es cuántas veces la verdad quedó adentro del
-conjunto, y el tamaño del conjunto, que es el precio.
+Medimos dos cosas centrales: la cobertura, que es cuántas veces la etiqueta verdadera quedó
+dentro del conjunto, y el tamaño del conjunto, que es el precio.
 
-Y se leen juntas, siempre, porque la cobertura sola no puede evaluar nada. Un método que
-devuelva siempre el conjunto con las dos etiquetas tiene cobertura 100%. Cumple la promesa a la
-perfección y es completamente inútil.
+Se leen juntas, siempre, porque la cobertura por sí sola no permite evaluar nada. Un método que
+devuelva siempre el conjunto con las dos etiquetas alcanza cobertura 100%: cumple la promesa a
+la perfección y es completamente inútil.
 
-Por eso en todas nuestras tablas la cobertura y el "no sé" van en el mismo cuadro. Si ven un
-0,90 sin el tamaño al lado, falta la mitad de la información.
+Por eso en todas nuestras tablas la cobertura y la proporción de "no sé" aparecen juntas. Un
+0,90 sin el tamaño al lado omite la mitad de la información.
 
-Además medimos la cobertura adentro de cada clase y en el decil superior del ranking, que son
-las dos preguntas finas de la hipótesis.
+Medimos además la cobertura dentro de cada clase y en el decil superior del ranking, que son las
+dos preguntas finas de la hipótesis.
 
 ### 36. El modelo malo también llega al 90%  ·  ~2 min
 
 Primer resultado, y es el que confirma la teoría.
 
 En el peldaño al azar, donde el supuesto se cumple por construcción, la predicción conforme da
-0,902 con la logística y 0,903 con el bosque. El objetivo era 0,90. Clavado, en los dos.
+0,902 con la logística y 0,903 con el bosque, frente a un objetivo de 0,90. Exacto en ambos
+casos.
 
-Miren las barras azules, que son los modelos solos: 0,691 la logística y 0,821 el bosque. Esos
-son sus porcentajes de acierto, y están lejísimos del 90% que sus probabilidades sugerían.
+Las barras azules corresponden a los modelos solos: 0,691 la logística y 0,821 el bosque. Esos
+son sus porcentajes de acierto, muy por debajo del 90% que sus probabilidades sugerían.
 
-Lo que quiero que se vea es esto: el modelo malo también llega al 90%. La logística, que acierta
-69 de cada 100, con conforme cubre 90 de cada 100. No hubo que mejorar el modelo, no hubo que
-reentrenar nada. Las probabilidades son exactamente las mismas. Lo único que cambió es cómo se
+El punto a destacar es este: el modelo menos preciso también alcanza el 90%. La logística, que
+acierta 69 de cada 100, con conforme cubre 90 de cada 100. No hubo que mejorar el modelo ni
+reentrenar nada; las probabilidades son exactamente las mismas. Lo único que cambió es cómo se
 las convierte en una decisión.
 
-La predicción conforme no necesita un buen modelo. Necesita un modelo honesto. Y honesto acá
-quiere decir calibrado contra datos que no vio.
+La predicción conforme no requiere un buen modelo. Requiere un modelo honesto, y honesto acá
+significa calibrado contra datos que no vio.
 
 ### 37. Un modelo peor paga su error en ambigüedad  ·  ~2 min
 
-Acá está la otra mitad de la historia, la que no se puede contar sin esta diapositiva.
+Acá está la otra mitad del resultado, que no puede omitirse.
 
-Los dos modelos llegaron al 90%. Pero no les costó lo mismo.
+Ambos modelos alcanzaron el 90%, pero no al mismo costo.
 
-La logística tiene que decir "no sé" en el 56% de los casos. El bosque, en el 20%. Mismo
-cumplimiento de la promesa, casi tres veces el precio.
+La logística debe responder "no sé" en el 56% de los casos; el bosque, en el 20%. Igual
+cumplimiento de la promesa, casi el triple de precio.
 
-Esa es la frase que resume el resultado: un modelo peor no pierde validez, paga su error en
-ambigüedad. El conforme no arregla al modelo malo; lo obliga a confesar que es malo, devolviendo
-conjuntos más grandes.
+Esa es la formulación que resume el resultado: un modelo menos preciso no pierde validez, sino
+que paga su error en ambigüedad. La predicción conforme no corrige al modelo deficiente; lo
+obliga a explicitar esa deficiencia mediante conjuntos más amplios.
 
-Y fíjense cómo crece el "no sé" a medida que subimos la escalera, hacia la derecha. Cuanto más
-difícil el escenario, más ambiguo tiene que ponerse el método para sostener la misma promesa.
+Obsérvese además cómo crece la proporción de "no sé" a medida que se avanza en la escalera,
+hacia la derecha. Cuanto más exigente el escenario, más ambiguo debe volverse el método para
+sostener la misma promesa.
 
-Eso, dicho en general, es la conclusión del trabajo: la garantía no es gratis, y su precio se
-paga en ambigüedad.
+Eso, enunciado en general, es la conclusión del trabajo: la garantía no es gratuita, y su precio
+se paga en ambigüedad.
 
 ### 38. El promedio esconde a la clase minoritaria  ·  ~2,5 min
 
-Segundo resultado, y es el que casi se nos pasa.
+Segundo resultado, y es el que estuvo a punto de pasarnos inadvertido.
 
 Mirando solo la cobertura global, Mondrian parecía no aportar nada: 0,901 contra 0,903 en el
-peldaño al azar. Dos milésimas. Parecía una complicación sin sentido.
+peldaño al azar. Dos milésimas de diferencia, lo que sugería una complicación innecesaria.
 
-Hasta que medimos la cobertura adentro de cada clase, y apareció esto.
+Hasta que medimos la cobertura dentro de cada clase.
 
-Miren el panel de la izquierda, conforme con una sola vara, en el peldaño por publicación: cubre
-el 93% de los activos y el 70% de los inactivos. El promedio da 0,838 y parece más o menos
-razonable. Pero adentro hay una clase a la que le está fallando por veinte puntos.
+Obsérvese el panel de la izquierda, conforme con una sola vara, en el peldaño por publicación:
+cubre el 93% de los activos y el 70% de los inactivos. El promedio da 0,838 y parece razonable.
+Pero dentro hay una clase a la que el método le falla por veinte puntos.
 
-Lo que pasaba es que, con una sola vara, el método llega al promedio apoyándose en la clase
-mayoritaria. Los activos son el 58% de los datos y son más fáciles; el método los cubre de más y
-compensa lo que pierde con los inactivos.
+Lo que ocurría es que, con una sola vara, el método alcanza el promedio apoyándose en la clase
+mayoritaria. Los activos son el 58% de los datos y resultan más fáciles; el método los cubre en
+exceso y compensa lo que pierde con los inactivos.
 
 En el panel de la derecha, Mondrian empareja: 87,5 y 83,2. La brecha pasa de 22 puntos a 4.
 
-La moraleja es general y va más allá de este trabajo: una métrica agregada puede cumplirse
-mientras adentro hay un subgrupo al que el sistema le falla sistemáticamente. Si no la
-desagregás, no te enterás.
+La lección es general y excede este trabajo: una métrica agregada puede cumplirse mientras
+dentro hay un subgrupo al que el sistema le falla de manera sistemática. Si no se desagrega, no
+se detecta.
 
 ### 39. La cobertura se cae de 0,903 a 0,838  ·  ~2 min
 
 Tercer resultado, y es el central del trabajo.
 
-Acá se ve la cobertura del método conforme a lo largo de la escalera. Arranca clavada en 0,90 en
-el peldaño al azar, baja un poco por compuesto, y cae a 0,838 cuando apartamos publicaciones
-enteras.
+Acá se observa la cobertura del método conforme a lo largo de la escalera. Parte exactamente en
+0,90 en el peldaño al azar, desciende levemente por compuesto, y cae a 0,838 cuando apartamos
+publicaciones enteras.
 
-La lectura obvia, y la que hicimos nosotros al principio, es esta: cuando el péptido viene de
-otro laboratorio, con otro medio de cultivo y otras cepas, la intercambiabilidad se rompe, y con
-ella se va la garantía.
+La lectura inmediata, y la que hicimos nosotros en un primer momento, es esta: cuando el péptido
+proviene de otro laboratorio, con otro medio de cultivo y otras cepas, la intercambiabilidad se
+rompe y con ella se pierde la garantía.
 
-Y hay algo importante en el cómo cae: cae a 0,838, no a 0,50. El método se degrada de a poco, no
-se desmorona. Eso es un hallazgo empírico que vale la pena remarcar, porque la teoría ahí no
-promete absolutamente nada. Rota la intercambiabilidad, la cobertura podría haber dado cualquier
-cosa.
+Hay algo relevante en la forma de la caída: desciende a 0,838, no a 0,50. El método se degrada
+de manera gradual, no abrupta. Es un hallazgo empírico que vale la pena señalar, porque la
+teoría allí no promete nada: rota la intercambiabilidad, la cobertura podría haber tomado
+cualquier valor.
 
-Pero el cuarto punto de la línea nos obligó a cambiar la explicación.
+Pero el cuarto punto de la línea nos obligó a revisar la explicación.
 
 ### 40. El desvío venía de la calibración  ·  ~3 min
 
-Esta es la diapositiva más importante del trabajo. Si se llevan una sola, que sea esta.
+Esta es la diapositiva que concentra el hallazgo principal del trabajo.
 
-Cuando agregamos el cuarto peldaño —el que aparta publicaciones también para calibrar— la
-cobertura volvió de 0,838 a 0,900. Entera.
+Al incorporar el cuarto peldaño —el que aparta publicaciones también para calibrar— la cobertura
+volvió de 0,838 a 0,900, por completo.
 
-Y la tabla explica por qué. Lean los dos primeros renglones despacio.
+La tabla explica el motivo. Conviene leer con detenimiento los dos primeros renglones.
 
-En el peldaño 3, el modelo se equivoca 0,257 en calibración y 0,387 en prueba. Le va un 50%
-mejor en calibración. ¿Por qué? Porque la calibración eran filas sorteadas de publicaciones que
-el modelo ya había visto entrenando. Casos fáciles para él. Y la vara se calcula sobre esos casos
-fáciles: sale 0,618. Después aplicás esa vara corta a la prueba, donde el modelo se equivoca
-mucho más, y la verdad se escapa.
+En el peldaño 3, el modelo se equivoca 0,257 en calibración y 0,387 en prueba: un 50% menos de
+error en calibración. La razón es que la calibración estaba formada por filas sorteadas de
+publicaciones que el modelo ya había visto durante el entrenamiento, es decir, casos fáciles
+para él. La vara se calcula sobre esos casos y resulta 0,618. Al aplicar esa vara corta al
+conjunto de prueba, donde el modelo se equivoca mucho más, la etiqueta verdadera queda fuera.
 
-En el peldaño 4: 0,393 en calibración y 0,390 en prueba. Prácticamente el mismo número. Eso es lo
-que significa calibrar bien: el conjunto de calibración representa al de prueba. La vara sale
-0,700, más larga porque está medida sobre la dificultad real, y la cobertura da 0,900.
+En el peldaño 4: 0,393 en calibración y 0,390 en prueba, prácticamente el mismo valor. Eso es lo
+que significa calibrar correctamente: el conjunto de calibración representa al de prueba. La
+vara resulta 0,700, mayor porque está medida sobre la dificultad real, y la cobertura da 0,900.
 
-Entonces la conclusión cambia. El peldaño 3 no fallaba porque los péptidos fueran de otro
-laboratorio. Fallaba porque medíamos cuánto se equivoca el modelo usando justamente los casos en
-los que menos se equivoca. La vara salió 0,082 más corta de lo que correspondía, y esos 0,082 son
+La conclusión cambia, entonces. El peldaño 3 no fallaba porque los péptidos provinieran de otro
+laboratorio, sino porque medíamos el error del modelo usando justamente los casos en los que
+menos se equivoca. La vara resultó 0,082 más corta de lo que correspondía, y esos 0,082 son
 exactamente la diferencia entre 0,838 y 0,900.
 
-El precio: el "no sé" sube del 32% al 52%.
+El precio: la proporción de "no sé" sube del 32% al 52%.
 
 ### 41. En el decil superior no está garantizada  ·  ~2,5 min
 
 Cuarto y último resultado, y es el que matizamos después de la revisión interna.
 
-La pregunta era: la garantía es un promedio sobre todos los candidatos, pero uno no sintetiza
-todos, sintetiza el 10% mejor ranqueado. ¿La garantía vale ahí?
+La pregunta era la siguiente: la garantía es un promedio sobre todos los candidatos, pero no se
+sintetizan todos, sino el 10% mejor rankeado. La cuestión es si la garantía vale ahí.
 
-Nuestra primera redacción decía que no, que la cobertura del decil queda por debajo del objetivo.
-Y eso estaba sobreafirmado. Miren las barras verdes del bosque: 0,966 y 0,955 en los dos primeros
-escenarios. Supera el 90%, no queda por debajo.
+Nuestra primera redacción afirmaba que no, que la cobertura del decil queda por debajo del
+objetivo. Eso estaba sobreafirmado. Obsérvense las barras verdes del bosque: 0,966 y 0,955 en
+los dos primeros escenarios. Supera el 90%, no queda por debajo.
 
-Pero en los otros dos da 0,884 y 0,874, por debajo. Y la logística no llega en ninguno.
+Pero en los otros dos da 0,884 y 0,874, por debajo. Y la logística no alcanza el objetivo en
+ninguno.
 
-Entonces la conclusión correcta, y es mejor que la que teníamos, es esta: el problema no es que
-la cobertura del subgrupo sea mala. El problema es que no está garantizada. A veces te da 0,966 y
-a veces 0,874, y el método es exactamente el mismo. No tenés forma de saber de antemano cuál te
-toca.
+La conclusión correcta, y es mejor que la anterior, es esta: el problema no es que la cobertura
+del subgrupo sea baja, sino que no está garantizada. En unos casos da 0,966 y en otros 0,874,
+con el mismo método, y no hay manera de anticipar cuál corresponde.
 
-Y eso no es una casualidad de nuestros datos: es exactamente lo que predice el resultado de
-imposibilidad que vimos en la parte dos.
+Y eso no es una particularidad de nuestros datos: es exactamente lo que predice el resultado de
+imposibilidad que vimos en la segunda parte.
 
 ### 42. El mismo sesgo de selección, tres veces  ·  ~2 min
 
-Esto es lo que, para mí, le da unidad al trabajo.
+Esto es lo que le da unidad al trabajo.
 
-Encontramos tres fugas, en tres lugares distintos, y son todas el mismo error.
+Encontramos tres fugas, en tres lugares distintos, y las tres responden al mismo mecanismo.
 
-La primera no es nuestra: viene del proyecto doctoral del que salen los datos. Una búsqueda de
-hiperparámetros que, sin anidar, parecía ganar entre medio punto y dos de AUC. Medida
-honestamente, no ganaba nada: esos puntos eran optimismo de selección.
+La primera no es nuestra: proviene del proyecto doctoral del que salen los datos. Una búsqueda
+de hiperparámetros que, sin anidar, parecía ganar entre medio punto y dos de AUC. Medida
+correctamente, no aportaba nada: esos puntos eran optimismo de selección.
 
-La segunda la encontró una revisión interna del grupo. Estandarizábamos los descriptores usando
-la media y el desvío de la tabla entera, antes de partir. Eso filtra información de la prueba al
-ajuste. La arreglamos y medimos el efecto: tercer decimal. Chica, pero real.
+La segunda la detectó una revisión interna del grupo. Estandarizábamos los descriptores usando
+la media y el desvío de la tabla completa, antes de partir, lo que filtra información del
+conjunto de prueba hacia el ajuste. La corregimos y medimos el efecto: tercer decimal. Pequeño,
+pero real.
 
-La tercera es la que ya vimos, y es la que nos cambió la conclusión principal.
+La tercera es la que acabamos de ver, y es la que modificó la conclusión principal.
 
-Las tres tienen la misma forma: una parte del procedimiento mira datos que después se usan para
-medirla, y el número mejora de mentira. Que es, mirándolo bien, el mismo problema que la
-predicción conforme viene a resolver en el nivel de la predicción individual.
+Las tres tienen la misma forma: una parte del procedimiento observa datos que luego se usan para
+evaluarlo, y el resultado mejora de manera artificial. Que es, en definitiva, el mismo problema
+que la predicción conforme resuelve en el nivel de la predicción individual.
 
 ### 43. El 97% de la variabilidad viene de cómo se parte  ·  ~2 min
 
-Una nota metodológica que vale la pena porque pocos trabajos la hacen.
+Una nota metodológica que vale la pena, porque pocos trabajos la incluyen.
 
-Cada escenario lo corrimos 25 veces, con particiones distintas. ¿Por qué no una sola? Porque una
-partición es un sorteo, y los sorteos rebotan.
+Cada escenario se corrió 25 veces, con particiones distintas. Una sola corrida no alcanza porque
+una partición es un sorteo y los resultados varían.
 
-Miren los rangos. El peldaño por publicación va de 0,766 a 0,882. El cuarto, de 0,830 a 0,954. Y
-se pisan. Una sola corrida del peldaño 3 te puede dar 0,882, y una sola del peldaño 4 te puede
-dar 0,830. Si te tocaban esas dos, habrías concluido exactamente lo contrario de lo que es
-cierto. Nos pasó de hecho: la primera partición del cuarto peldaño dio 0,830.
+Obsérvense los rangos. El peldaño por publicación va de 0,766 a 0,882; el cuarto, de 0,830 a
+0,954. Y se superponen. Una sola corrida del peldaño 3 puede dar 0,882, y una sola del peldaño 4
+puede dar 0,830. Con esas dos corridas se habría concluido exactamente lo contrario de lo
+correcto. De hecho nos ocurrió: la primera partición del cuarto peldaño dio 0,830.
 
-Y medimos de dónde viene esa variabilidad, porque son dos azares distintos: cómo se parten los
-datos, y el azar interno del bosque. Fijando la partición y cambiando solo el bosque, la
-cobertura se mueve dos puntos. Cambiando la partición, se mueve doce. En varianza, la partición
-explica el 97%.
+Medimos también de dónde proviene esa variabilidad, porque intervienen dos fuentes de azar:
+cómo se parten los datos y el azar interno del bosque. Fijando la partición y variando solo el
+bosque, la cobertura se mueve dos puntos; variando la partición, se mueve doce. En varianza, la
+partición explica el 97%.
 
-Eso tiene una consecuencia práctica: si vas a gastar cómputo, gastalo en más particiones, no en
-más corridas del modelo sobre la misma partición. También verificamos con 100 particiones que
-ningún resultado se mueve más de tres milésimas.
+Eso tiene una consecuencia práctica: conviene invertir el cómputo en más particiones antes que
+en más corridas del modelo sobre la misma partición. Verificamos además con 100 particiones que
+ningún resultado se desplaza más de tres milésimas.
 
 ### 44. Qué nos llevamos  ·  ~2 min
 
-Cerramos con cuatro cosas.
+Cerramos con cuatro conclusiones.
 
-La primera es que la teoría funciona. Donde el supuesto se cumple, la cobertura da 0,903 contra
-un objetivo de 0,90. No es aproximadamente: es clavado. Y vale sin suponer ninguna distribución y
-con muestra finita, que es notable.
+La primera es que la garantía se verifica. Donde el supuesto se cumple, la cobertura observada
+es 0,903 frente a un objetivo nominal de 0,90. No es una aproximación: es el valor esperado. Y
+vale sin suponer ninguna distribución y con muestra finita, lo que resulta notable.
 
-La segunda es la que más nos sorprendió. La predicción conforme no necesita un buen modelo. El
-modelo que acierta 69 de cada 100 llega igual al 90% de cobertura. Lo que necesita es un modelo
-honesto, calibrado contra datos que no vio. Un modelo peor no pierde validez: paga su error en
-ambigüedad.
+La segunda es la que más nos sorprendió: la predicción conforme no requiere un buen modelo. El
+modelo que acierta 69 de cada 100 alcanza igualmente el 90% de cobertura. Lo que requiere es un
+modelo honesto, calibrado contra datos que no vio. Un modelo menos preciso no pierde validez:
+paga su error en ambigüedad.
 
-La tercera es el precio. Cada promesa adicional cuesta conjuntos más grandes: pasar de "90% en
-promedio" a "90% en cada clase" sube el "no sé". No hay forma de tener una garantía más fuerte
-gratis, y el trabajo lo muestra medido en cada paso.
+La tercera es el precio. Cada garantía adicional cuesta conjuntos más amplios: pasar de
+cobertura marginal a cobertura por clase aumenta la proporción de "no sé". No existe forma de
+obtener una garantía más fuerte sin costo, y el trabajo lo muestra medido en cada paso.
 
-Y la cuarta nos deja la lección más transferible. Tres veces creímos que la garantía se rompía
-por algo del problema, y las tres veces lo que estaba roto era nuestra forma de medirla. El
-supuesto es exigente, pero mucho menos exigente que la disciplina que hace falta para medirlo sin
-hacer trampa sin darse cuenta.
+La cuarta es la lección más transferible. En tres ocasiones atribuimos a las características del
+problema un desvío que en realidad provenía de nuestro procedimiento de evaluación. El supuesto
+es exigente, pero bastante menos exigente que la disciplina necesaria para verificarlo sin
+sesgar el resultado de manera inadvertida.
