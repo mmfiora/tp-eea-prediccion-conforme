@@ -165,7 +165,8 @@ pres.addSection({ title: "Apertura" });
   s.addText("GLM, Random Forest\ny predicción conforme", { placeholder: "title" });
   s.addText("Dos modelos y tres formas de responder, sobre datos\nde actividad de péptidos antimicrobianos",
     { placeholder: "sub" });
-  s.addText("Trabajo final  ·  Enfoque Estadístico del Aprendizaje  ·  diciembre de 2026",
+  s.addText("Nicolás Baranek  ·  María Mercedes Fiora  ·  Lucía Montero\n" +
+    "Trabajo final  ·  Enfoque Estadístico del Aprendizaje  ·  diciembre de 2026",
     { placeholder: "pie" });
   s.addNotes("Portada. Presentarse y nombrar el tema elegido de la lista de la cátedra: la comparación entre el enfoque GLM y la predicción conforme. Los datos salen de un proyecto real de búsqueda de péptidos antimicrobianos.");
 }
