@@ -1,20 +1,16 @@
 # Apertura
 
-*3 diapositivas · 860 palabras · unos 7 minutos hablados a 130 palabras por minuto.*
+*3 diapositivas · 719 palabras · unos 6 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
 ### 2. El problema  ·  ~1 min
 
-El estudio se realiza sobre péptidos anfifílicos, de modo que conviene precisar primero de qué se trata, porque el resto del trabajo se comprende mejor sabiéndolo.
+El estudio se realiza sobre péptidos anfifílicos: moléculas con una cola lipídica hidrofóbica y una cabeza peptídica cargada positivamente.
 
-Un péptido anfifílico es una molécula con dos regiones bien diferenciadas: una cola hidrofóbica, que es una cadena lipídica, y una cabeza hidrofílica, que es un segmento peptídico, en general cargado positivamente. En el compuesto que se muestra unas diapositivas más adelante, la cola tiene catorce carbonos y la cabeza son cuatro argininas.
+Son antimicrobianos por esas dos propiedades combinadas. La membrana bacteriana es también anfifílica y está cargada negativamente, de modo que la carga de la cabeza atrae a la molécula y la cola se inserta entre los lípidos hasta permeabilizar la bicapa. Como la cara externa de las células humanas no es aniónica, hay selectividad; y como el blanco es la membrana y no una proteína puntual, la resistencia resulta más difícil.
 
-Son esas dos propiedades combinadas —el carácter anfifílico y la carga positiva— las que explican la actividad antibacteriana. La membrana de una bacteria es una bicapa formada por lípidos también anfifílicos, con superficie hidrofílica e interior hidrofóbico, y está además cargada negativamente. La carga positiva de la cabeza atrae entonces al péptido hacia la membrana, y una vez allí la cola hidrofóbica se inserta entre los lípidos y desorganiza la bicapa hasta permeabilizarla. La inserción resulta favorable precisamente porque la molécula es anfifílica, al igual que la membrana.
-
-La carga explica además la selectividad: la cara externa de las células humanas no está cargada negativamente, de modo que no se produce la misma atracción. Y dado que el blanco es la membrana en su conjunto y no una proteína puntual, la generación de resistencia resulta más difícil. Por ese motivo se los investiga como antibióticos.
-
-Hecha esa aclaración, el problema del que parte el trabajo, que proviene de un proyecto de búsqueda de compuestos de esta clase.
+El problema del trabajo proviene de un proyecto de búsqueda de compuestos de esta clase.
 
 Un modelo informa que cierto péptido es activo contra E. coli con probabilidad 0,87. Con ese número hay que decidir si se lo manda a sintetizar, lo que implica tiempo y costo.
 
