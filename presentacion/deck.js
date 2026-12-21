@@ -1009,7 +1009,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
 
 // =================================================== 39 · la caida
 {
-  const s = hoja("La cobertura se cae de 0,903 a 0,838");
+  const s = hoja("La cobertura se cae de 0,903 a 0,837");
   txt(s, "Cobertura del método conforme a lo largo de la escalera, promedio de 25 particiones.",
     { x: M, y: CY - 0.06, w: CW, h: 0.3, color: HEX.apagado, fontSize: SUB + 1 });
   s.addChart([
@@ -1033,7 +1033,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     dataLabelFormatCode: "0.000", dataLabelPosition: "t", dataLabelFontSize: 13,
     catAxisLabelFontSize: 13.5,
   }));
-  notas(s, "La cobertura se cae de 0,903 a 0,838");
+  notas(s, "La cobertura se cae de 0,903 a 0,837");
 }
 
 // =================================================== 40 · era la calibracion
@@ -1093,7 +1093,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
    [HEX.ambar, "Estandarización", "media y desvío antes de partir",
     "Filtraba la prueba al ajuste. Efecto medido: tercer decimal."],
    [HEX.coral, "Calibración", "calibrar por filas",
-    "La vara salía 0,082 corta: la diferencia entre 0,838 y 0,901."],
+    "La vara salía 0,082 corta, y la cobertura cayó a 0,837."],
   ].forEach(([col, tit, err, cuerpo], i) => {
     tarjeta(s, { x: b[i].x, y: b[i].y, w: b[i].w, h: b[i].h, fill: HEX.tinte });
     ficha(s, { x: b[i].x + 0.32, y: b[i].y + 0.3, texto: i + 1, color: col });
@@ -1130,7 +1130,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   txt(s, "Cada escenario se corrió 25 veces, con particiones distintas. Los rangos se pisan.",
     { x: b[1].x, y: b[1].y + 1.58, w: b[1].w, h: 0.42, fontSize: CHICO + 2,
       italic: true, color: HEX.apagado });
-  remate(s, "Una sola corrida del peldaño 3 puede dar 0,882 y una del 4 puede dar 0,830.",
+  remate(s, "Una sola corrida del peldaño 3 puede dar 0,889 y una del 4 puede dar 0,830.",
     { y: CY + 2.34, color: HEX.coral });
   remate(s, "Si vas a gastar cómputo, gastalo en más particiones.", { y: CY + 3.3,
     color: HEX.verde });
