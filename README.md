@@ -298,9 +298,9 @@ de la cátedra y no nos corresponde redistribuirlos.
 
 ## Integrantes
 
-- *(nombre)*
-- *(nombre)*
-- *(nombre)*
+- Nicolás Baranek
+- María Mercedes Fiora
+- Lucía Montero
 
 **Contacto:** mariamercedesfiora@gmail.com
 
