@@ -345,9 +345,9 @@ Eso es lo que hace que la garantía valga con muestra finita. Sin el más uno te
 empírico común y la cobertura sería solo asintótica. Con el más uno vale para cualquier n. Es
 una corrección de un solo carácter que cambia la naturaleza del teorema.
 
-El if de abajo es la otra cara: si n es menor que nueve, la k se pasa de n y no existe ninguna
-vara válida. Con alpha de 0,10 necesitás al menos nueve puntos de calibración para poder
-prometer 90%. Es un piso aritmético.
+Y hay un piso aritmético: si tenés menos de nueve puntos de calibración, la posición que
+habría que elegir se pasa del último puntaje que tenés, y no existe ninguna vara válida. Con
+alpha de 0,10 necesitás al menos nueve puntos para poder prometer 90%.
 
 ### 24. Por qué funciona: contar posiciones  ·  ~2 min
 
@@ -441,12 +441,12 @@ pregunta legítima y no una trivialidad.
 Mondrian es la variante que reparte la garantía por grupos. Nosotros usamos la clase como
 grupo.
 
-El código es casi el mismo, con un bucle encima: para cada clase, filtrás los casos de
+El procedimiento es el mismo, con un bucle encima: para cada clase, filtrás los casos de
 calibración de esa clase, calculás el cuantil solo con ellos, y tenés una vara propia.
 
 Lo que te compra es una garantía más fuerte: 90% adentro de cada clase, no 90% en promedio.
 
-Presten atención al if de la última línea. Si una clase no tiene suficientes datos de
+Y hay un caso que vale la pena mencionar. Si una clase no tiene suficientes datos de
 calibración —menos de nueve, como dijimos— no hay vara posible, y entonces la etiqueta entra
 siempre. Es la decisión correcta. Lo contrario, dejarla afuera, sería afirmar algo que no se
 puede sostener.
