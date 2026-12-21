@@ -276,31 +276,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Los datos: 8.193 ensayos de DBAASP");
 }
 
-// =================================================== 7 · el peptido
-{
-  const s = hoja("Así es uno de los candidatos: RRRR con cola C14");
-  // 2600x1096 px: la relacion es 2,37:1 y hay que respetarla o la molecula
-  // sale estirada a lo alto
-  s.addImage({ path: path.join(AQUI, "img", "peptido.png"), x: M - 0.1, y: CY + 0.02,
-    w: 8.7, h: 3.67, objectName: "peptido RRRR" });
-  const bx = M + 8.9, bw = CW - 8.9;
-  tarjeta(s, { x: bx, y: CY - 0.12, w: bw, h: 3.7, fill: HEX.tinte, name: "ficha tecnica" });
-  let yy = CY + 0.2;
-  [["Secuencia", "RRRR"], ["Cola N-terminal", "C14"], ["C-terminal", "amidado"],
-   ["Peso molecular", "852"], ["Átomos", "60"], ["Activo contra", "S. epidermidis"],
-  ].forEach(([k, v]) => {
-    txt(s, k.toUpperCase(), { x: bx + 0.32, y: yy, w: bw - 0.64, h: 0.2, fontSize: 8.5,
-      bold: true, color: HEX.apagado, charSpacing: 1.0 });
-    txt(s, v, { x: bx + 0.32, y: yy + 0.22, w: bw - 0.64, h: 0.3, fontSize: 14.5,
-      bold: true });
-    yy += 0.56;
-  });
-  remate(s, "El esqueleto va estirado de izquierda a derecha; las cuatro ramas verticales son las argininas, con carga positiva.",
-    { y: CY + 3.76, color: HEX.azul });
-  notas(s, "Así es uno de los candidatos: RRRR con cola C14");
-}
-
-// =================================================== 8 · fila != peptido
+// =================================================== 7 · fila != peptido
 {
   const s = hoja("Una fila es un ensayo, no un péptido");
   cifras(s, [
@@ -316,7 +292,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Una fila es un ensayo, no un péptido");
 }
 
-// =================================================== 9 · el embudo
+// =================================================== 8 · el embudo
 {
   const s = hoja("De 8.193 a 3.185: se va el 61%");
   s.addChart(pres.ChartType.bar, [{
@@ -337,7 +313,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "De 8.193 a 3.185: se va el 61%");
 }
 
-// =================================================== 10 · que es un GLM
+// =================================================== 9 · que es un GLM
 {
   const s = hoja("Un GLM son tres piezas");
   const b = fila(3, { y: CY, h: 1.86 });
@@ -353,7 +329,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Un GLM son tres piezas");
 }
 
-// =================================================== 11 · la logistica es un GLM
+// =================================================== 10 · la logistica es un GLM
 {
   const s = hoja("La regresión logística es un GLM");
   let y = CY;
@@ -369,7 +345,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "La regresión logística es un GLM");
 }
 
-// =================================================== 12 · IRLS
+// =================================================== 11 · IRLS
 {
   const s = hoja("Se estima con IRLS");
   formulaCaja(s, "irls", { y: CY, w: 4.4, relleno: 0.4 });
@@ -393,7 +369,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Se estima con IRLS");
 }
 
-// =================================================== 13 · que aporta el GLM
+// =================================================== 12 · que aporta el GLM
 {
   const s = hoja("Qué aporta el GLM y un bosque no");
   const b = fila(2, { y: CY, h: 2.4 });
@@ -424,7 +400,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Qué aporta el GLM y un bosque no");
 }
 
-// =================================================== 14 · separacion
+// =================================================== 13 · separacion
 {
   const s = hoja("Cuando el máximo no existe: separación");
   txt(s, "Una bacteria que aparece en una sola fila, y en esa fila el péptido dio activo:",
@@ -452,25 +428,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Cuando el máximo no existe: separación");
 }
 
-// =================================================== 15 · 151 especies
-{
-  const s = hoja("Con 151 especies el GLM no se podía estimar");
-  const rojo = (n) => ({ text: n, color: HEX.coral, bold: true });
-  const verde = (n) => ({ text: n, color: HEX.verde, bold: true });
-  tabla(s, ["", "151 especies", "9 especies"], [
-    ["Especies con una sola fila", rojo("46"), verde("0")],
-    ["Especies con una sola clase observada", rojo("93"), verde("0")],
-    ["Coeficientes con |β| > 10", rojo("93"), verde("0")],
-    ["Probabilidades fuera de [0,001 ; 0,999]", rojo("306"), verde("0")],
-    ["Iteraciones hasta converger", { text: "—", color: HEX.apagado }, verde("4")],
-    ["Coeficiente más grande", { text: "—", color: HEX.apagado }, verde("4,15")],
-  ], { x: M, y: CY + 0.1, w: CW, anchos: [6.47, 2.75, 2.75], rowH: 0.46, fs: 15 });
-  remate(s, "En escala logit, |β| > 10 es un odds ratio de 22.000. No es un ejemplo de libro: nos pasó.",
-    { y: CY + 3.6, color: HEX.coral });
-  notas(s, "Con 151 especies el GLM no se podía estimar");
-}
-
-// =================================================== 16 · el bosque no aviso
+// =================================================== 14 · el bosque no aviso
 {
   const s = hoja("El bosque ajustó las 151 sin avisar nada");
   const b = fila(2, { y: CY, h: 2.2 });
@@ -485,7 +443,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "El bosque ajustó las 151 sin avisar nada");
 }
 
-// =================================================== 17 · dos modelos
+// =================================================== 15 · dos modelos
 {
   const s = hoja("Todo se corrió con los dos modelos");
   const b = fila(2, { y: CY, h: 1.6 });
@@ -512,7 +470,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   notas(s, "Todo se corrió con los dos modelos");
 }
 
-// =================================================== 18 · seccion 2
+// =================================================== 16 · seccion 2
 pres.addSection({ title: "Parte 2 · Conforme" });
 {
   const s = pres.addSlide({ masterName: "SECCION", sectionTitle: "Parte 2 · Conforme" });
@@ -523,7 +481,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   s.addNotes("Separador. Segunda parte: la predicción conforme, el marco teórico.");
 }
 
-// =================================================== 19 · 0,9 no es 90%
+// =================================================== 17 · 0,9 no es 90%
 {
   const s = hoja("“El modelo dice 0,9” no es “hay 90% de chance”",
                  "Parte 2 · Conforme");
@@ -539,7 +497,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "“El modelo dice 0,9” no es “hay 90% de chance”");
 }
 
-// =================================================== 20 · un conjunto
+// =================================================== 18 · un conjunto
 {
   const s = hoja("La idea: un conjunto, no una etiqueta");
   const b = fila(4, { y: CY, h: 2.3, hueco: 0.26 });
@@ -565,7 +523,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "La idea: un conjunto, no una etiqueta");
 }
 
-// =================================================== 21 · intercambiabilidad
+// =================================================== 19 · intercambiabilidad
 {
   const s = hoja("Intercambiabilidad: el único supuesto");
   txt(s, "Barajar el orden de los datos no cambia nada. Ninguna observación es especial.",
@@ -600,7 +558,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "Intercambiabilidad: el único supuesto");
 }
 
-// =================================================== 22 · el puntaje
+// =================================================== 20 · el puntaje
 {
   const s = hoja("El puntaje de disconformidad");
   panel(s, { y: CY, h: 1.5, arriba: "Para cada caso de calibración, una sola pregunta",
@@ -623,7 +581,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "El puntaje de disconformidad");
 }
 
-// =================================================== 23 · la vara
+// =================================================== 21 · la vara
 {
   const s = hoja("La vara: se ordenan los puntajes y se corta");
   txt(s, "Los puntajes de calibración, de menor a mayor. La vara es el que deja el 90% abajo.",
@@ -658,7 +616,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "La vara: se ordenan los puntajes y se corta");
 }
 
-// =================================================== 24 · por que funciona
+// =================================================== 22 · por que funciona
 {
   const s = hoja("Por qué funciona: contar posiciones");
   txt(s, "Si los puntajes son intercambiables, el del caso nuevo puede caer en cualquier posición, todas con la misma chance.",
@@ -693,42 +651,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "Por qué funciona: contar posiciones");
 }
 
-// =================================================== 25 · la vara medida
-{
-  const s = hoja("La vara sobre nuestros datos: q = 0,683");
-  txt(s, "717 puntajes de calibración ordenados de menor a mayor. La posición k = ⌈718 × 0,90⌉ = 647:",
-    { x: M, y: CY, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
-  // la tira de puntajes: el que cae en la posicion 647 es la vara
-  const tira = ["0,670", "0,681", "0,681", "0,683", "0,690", "0,691", "0,691"];
-  const anchoCh = 1.5, huecoCh = 0.22;
-  const x0 = M + (CW - (tira.length * anchoCh + (tira.length - 1) * huecoCh)) / 2;
-  tira.forEach((v, i) => {
-    const esVara = i === 3;
-    const x = x0 + i * (anchoCh + huecoCh);
-    s.addShape("roundRect", { x, y: CY + 0.66, w: anchoCh, h: 0.82, rectRadius: 0.08,
-      fill: { color: esVara ? HEX.azul : HEX.tinte }, line: { width: 0 },
-      objectName: `puntaje ${v}` });
-    s.addText(v, { isTextBox: true, x, y: CY + 0.66, w: anchoCh, h: 0.82, margin: 0,
-      fontSize: esVara ? 20 : 17, bold: esVara, align: "center", valign: "middle",
-      color: esVara ? HEX.blanco : HEX.tinta });
-    if (esVara)
-      s.addText("posición 647", { isTextBox: true, x: x - 0.3, y: CY + 1.54,
-        w: anchoCh + 0.6, h: 0.3, margin: 0, fontSize: CHICO + 1, align: "center",
-        color: HEX.azul, bold: true });
-  });
-  const b = fila(2, { y: CY + 2.2, h: 1.46 });
-  tarjeta(s, { x: b[0].x, y: b[0].y, w: b[0].w, h: b[0].h, fill: HEX.tinte });
-  cifra(s, { x: b[0].x + 0.36, y: b[0].y + 0.22, w: b[0].w - 0.72, num: "0,683", fs: 42,
-    hn: 0.68, lab: "la vara", color: HEX.azul, fsl: SUB + 1 });
-  tarjeta(s, { x: b[1].x, y: b[1].y, w: b[1].w, h: b[1].h, fill: HEX.tinte });
-  cifra(s, { x: b[1].x + 0.36, y: b[1].y + 0.22, w: b[1].w - 0.72, num: "0,317", fs: 42,
-    hn: 0.68, lab: "el umbral de probabilidad: 1 − q", color: HEX.verde, fsl: SUB + 1 });
-  remate(s, "Los puntajes de alrededor están muy juntos: el cuantil es estable.",
-    { y: CY + 3.92, color: HEX.verde });
-  notas(s, "La vara sobre nuestros datos: q = 0,683");
-}
-
-// =================================================== 26 · una etiqueta entra
+// =================================================== 23 · una etiqueta entra
 {
   const s = hoja("Una etiqueta entra si supera 0,317");
   txt(s, "El conjunto se queda con todas las etiquetas a las que el modelo les dio al menos 0,317.",
@@ -751,7 +674,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "Una etiqueta entra si supera 0,317");
 }
 
-// =================================================== 27 · que quiere decir
+// =================================================== 24 · que quiere decir
 {
   const s = hoja("Cuidado con qué quiere decir ese 90%");
   txt(s, "La garantía es marginal: vale en promedio sobre casos nuevos.",
@@ -779,7 +702,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "Cuidado con qué quiere decir ese 90%");
 }
 
-// =================================================== 28 · imposibilidad
+// =================================================== 25 · imposibilidad
 {
   const s = hoja("La cobertura condicional es imposible");
   txt(s, "Querríamos el 90% para cada x, no en promedio. No se puede.",
@@ -794,7 +717,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "La cobertura condicional es imposible");
 }
 
-// =================================================== 29 · Mondrian
+// =================================================== 26 · Mondrian
 {
   const s = hoja("Mondrian: una vara por clase");
   txt(s, "En vez de un solo cuantil sobre toda la calibración, uno por cada clase, calculado solo con sus casos:",
@@ -826,27 +749,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   notas(s, "Mondrian: una vara por clase");
 }
 
-// =================================================== 30 · la vara injusta
-{
-  const s = hoja("La vara única era injusta con los inactivos");
-  tabla(s, ["Para que entre la etiqueta", "Una sola vara", "Mondrian", ""], [
-    ["activo", "0,317", { text: "0,455", color: HEX.azul, bold: true },
-      { text: "más exigente", color: HEX.apagado, opts: { align: "left", italic: true } }],
-    ["inactivo", "0,317", { text: "0,222", color: HEX.ambar, bold: true },
-      { text: "más permisivo", color: HEX.apagado, opts: { align: "left", italic: true } }],
-  ], { x: M, y: CY, w: CW, anchos: [3.6, 2.5, 2.5, 3.37], rowH: 0.5, fs: 16,
-       alinea: "center" });
-  const b = fila(2, { y: CY + 1.72, h: 1.88 });
-  bloque(s, b[0], { titulo: "Con una sola vara", color: HEX.coral,
-    cuerpo: "Estricta con los inactivos, generosa con los activos." });
-  bloque(s, b[1], { titulo: "Con una por clase", color: HEX.verde,
-    cuerpo: "Cada vara mide la dificultad de su clase." });
-  remate(s, "El promedio salía bien porque una clase compensaba a la otra.",
-    { y: CY + 3.72, color: HEX.ambar });
-  notas(s, "La vara única era injusta con los inactivos");
-}
-
-// =================================================== 31 · seccion 3
+// =================================================== 27 · seccion 3
 pres.addSection({ title: "Parte 3 · Resultados" });
 {
   const s = pres.addSlide({ masterName: "SECCION", sectionTitle: "Parte 3 · Resultados" });
@@ -857,7 +760,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   s.addNotes("Separador. Tercera parte: el experimento y los resultados.");
 }
 
-// =================================================== 32 · se parte en tres
+// =================================================== 28 · se parte en tres
 {
   const s = hoja("Se parte en tres, no en dos", "Parte 3 · Resultados");
   pasos(s, [
@@ -872,7 +775,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "Se parte en tres, no en dos");
 }
 
-// =================================================== 33 · la escalera
+// =================================================== 29 · la escalera
 {
   const s = hoja("La escalera: cuatro peldaños");
   const esc = [
@@ -897,7 +800,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "La escalera: cuatro peldaños");
 }
 
-// =================================================== 34 · cada peldano cumple
+// =================================================== 30 · cada peldano cumple
 {
   const s = hoja("Cada peldaño hace lo que promete");
   const ce = (n, bueno) => ({ text: String(n), bold: bueno,
@@ -917,7 +820,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "Cada peldaño hace lo que promete");
 }
 
-// =================================================== 35 · cubrir es trivial
+// =================================================== 31 · cubrir es trivial
 {
   const s = hoja("Cubrir el 90% es trivial si se responde siempre “no sé”");
   panel(s, { y: CY, h: 1.6, frase: "Contestar siempre {activo, inactivo} da cobertura 100%",
@@ -932,7 +835,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "Cubrir el 90% es trivial si se responde siempre \"no sé\"");
 }
 
-// =================================================== 36 · el modelo malo llega
+// =================================================== 32 · el modelo malo llega
 {
   const s = hoja("El modelo malo también llega al 90%");
   txt(s, "Peldaño al azar, donde el supuesto se cumple por construcción.",
@@ -960,7 +863,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "El modelo malo también llega al 90%");
 }
 
-// =================================================== 37 · el precio
+// =================================================== 33 · el precio
 {
   const s = hoja("Un modelo peor paga su error en ambigüedad");
   txt(s, "Casos donde el conjunto trae las dos etiquetas, o sea “no sé”.",
@@ -981,7 +884,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "Un modelo peor paga su error en ambigüedad");
 }
 
-// =================================================== 38 · por clase
+// =================================================== 34 · por clase
 {
   const s = hoja("El promedio esconde a la clase minoritaria");
   txt(s, "Random Forest, peldaño por publicación. La cobertura global da 0,837.",
@@ -1007,7 +910,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "El promedio esconde a la clase minoritaria");
 }
 
-// =================================================== 39 · la caida
+// =================================================== 35 · la caida
 {
   const s = hoja("La cobertura se cae de 0,903 a 0,837");
   txt(s, "Cobertura del método conforme a lo largo de la escalera, promedio de 25 particiones.",
@@ -1036,7 +939,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "La cobertura se cae de 0,903 a 0,837");
 }
 
-// =================================================== 40 · era la calibracion
+// =================================================== 36 · era la calibracion
 {
   const s = hoja("El desvío venía de la calibración");
   tabla(s, ["Random Forest, conforme", "Peldaño 3\npor publicación",
@@ -1059,7 +962,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "El desvío venía de la calibración");
 }
 
-// =================================================== 41 · el decil
+// =================================================== 37 · el decil
 {
   const s = hoja("En el decil superior no está garantizada");
   txt(s, "Random Forest con conforme: todos los casos contra el 10% mejor ranqueado.",
@@ -1084,7 +987,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "En el decil superior no está garantizada");
 }
 
-// =================================================== 42 · el mismo error
+// =================================================== 38 · el mismo error
 {
   const s = hoja("El mismo sesgo de selección, tres veces");
   const b = fila(3, { y: CY, h: 2.6 });
@@ -1112,7 +1015,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "El mismo sesgo de selección, tres veces");
 }
 
-// =================================================== 43 · la variabilidad
+// =================================================== 39 · la variabilidad
 {
   const s = hoja("El 97% de la variabilidad viene de cómo se parte");
   const b = fila(2, { y: CY, h: 2.0, hueco: 0.4 });
@@ -1137,7 +1040,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "El 97% de la variabilidad viene de cómo se parte");
 }
 
-// =================================================== 44 · que nos llevamos
+// =================================================== 40 · que nos llevamos
 {
   const s = hoja("Qué nos llevamos");
   let yy = CY;
@@ -1162,7 +1065,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "Qué nos llevamos");
 }
 
-// =================================================== 45 · cierre
+// =================================================== 41 · cierre
 {
   const s = pres.addSlide({ masterName: "CIERRE", sectionTitle: "Parte 3 · Resultados" });
   [2.9, 2.1, 1.3].forEach((d, i) => s.addShape("ellipse", {
