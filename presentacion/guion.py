@@ -3,8 +3,9 @@
 
 Las notas del .pptx son la fuente: se escriben desde guiones.json al armar el
 mazo, asi que leerlas de vuelta garantiza que el guion y las diapositivas no se
-separen. Ademas del guion entero sale uno por parte, que es como se reparte
-entre los tres.
+separen. Ademas del guion entero salen dos cortes: uno por parte, que es como
+esta organizado el contenido, y otro por voz, que es como se reparte entre los
+tres para grabar.
 
     python presentacion/guion.py
 """
@@ -18,6 +19,18 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 MAZO = RAIZ / "presentacion" / "presentacion.pptx"
 SALIDA = RAIZ / "guion"
 PALABRAS_POR_MINUTO = 130
+
+# El reparto para grabar: tres bloques de duracion pareja. El corte no es
+# arbitrario -- cae donde el relato cambia de registro. El primero deja
+# planteado el problema y los dos modelos; el segundo explica el metodo y como
+# se arma el experimento, y termina con la escalera de cuatro peldanos ya
+# enunciada; el tercero es entero resultados, desde el primer peldano hasta las
+# conclusiones. Son rangos de diapositiva, inclusive.
+VOCES = [
+    {"nombre": "El problema y los dos modelos",      "desde": 1,  "hasta": 15},
+    {"nombre": "La prediccion conforme y el ensayo", "desde": 16, "hasta": 29},
+    {"nombre": "Los resultados",                     "desde": 30, "hasta": 41},
+]
 
 
 def titulo(d):
@@ -67,6 +80,19 @@ def bloques():
     return [p for p in partes if p["diapos"]]
 
 
+def por_voz(partes):
+    """Los mismos bloques, recortados a los rangos de VOCES."""
+    salida = []
+    for v in VOCES:
+        trozos = []
+        for p in partes:
+            diapos = [d for d in p["diapos"] if v["desde"] <= d["n"] <= v["hasta"]]
+            if diapos:
+                trozos.append({"nombre": p["nombre"], "diapos": diapos})
+        salida.append((v, trozos))
+    return salida
+
+
 def escribe(ruta, encabezado, partes):
     pal = sum(len(d["texto"].split()) for p in partes for d in p["diapos"])
     lin = [f"# {encabezado}", ""]
@@ -106,6 +132,14 @@ def main():
         pal = escribe(SALIDA / f"{i}-{nombre}.md", p["nombre"], [p])
         print(f"{i}-{nombre}.md{' ' * max(1, 18 - len(nombre))}{pal} palabras "
               f"(~{round(pal / PALABRAS_POR_MINUTO)} min)")
+
+    print("\nel reparto para grabar:")
+    for i, (v, trozos) in enumerate(por_voz(partes), start=1):
+        pal = escribe(SALIDA / f"voz-{i}.md",
+                      f"Voz {i} · {v['nombre']}", trozos)
+        print(f"  voz-{i}.md  diapositivas {v['desde']:>2}-{v['hasta']:<2} "
+              f"{pal:5d} palabras  ~{pal / PALABRAS_POR_MINUTO:.1f} min a 130 "
+              f"· {pal / 140:.1f} a 140")
 
 
 if __name__ == "__main__":
