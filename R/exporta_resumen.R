@@ -9,7 +9,9 @@ agg <- do.call(rbind, by(res, list(res$peldano, res$modelo, res$metodo), functio
 PELD <- c("al azar","por compuesto","por publicacion","por publicacion, cal. aparte")
 v <- function(pe, mo, me, col) {
   r <- agg[agg$peldano == pe & agg$modelo == mo & agg$metodo == me, col]
-  if (length(r) == 0) NA else round(unname(r), 4)
+  # 6 decimales, no 4: con 4, un valor terminado en 5 lo vuelve a redondear
+  # quien lo lea (PowerPoint, el README) y el resultado se corre un milesimo.
+  if (length(r) == 0) NA else round(unname(r), 6)
 }
 sal <- list(
   peldanos = c("al azar","por compuesto","por publicacion","pub. + cal. aparte"),
@@ -25,6 +27,6 @@ for (col in c("cobertura","cob_activo","cob_inactivo","no_se","unico","cob_top",
 }
 sal$n_filas <- nrow(res)
 con <- file("datos/resumen.json", "w", encoding = "UTF-8")
-writeLines(jsonlite::toJSON(sal, auto_unbox = TRUE, digits = 5, pretty = TRUE), con)
+writeLines(jsonlite::toJSON(sal, auto_unbox = TRUE, digits = 7, pretty = TRUE), con)
 close(con)
 cat("resumen.json escrito:", nrow(res), "filas agregadas en", nrow(agg), "combinaciones\n")

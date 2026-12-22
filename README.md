@@ -145,11 +145,11 @@ Qué hace el análisis paso por paso, en [`R/README.md`](R/README.md).
 
 ## Resultados
 
-Objetivo 90%, promedio de 25 particiones por peldaño. **Activo** e **inactivo** son la
+Objetivo 90%, promedio de 25 particiones por escalón. **Activo** e **inactivo** son la
 cobertura adentro de cada clase; **no sé**, la fracción de casos donde el conjunto trae las
 dos etiquetas; **decil**, la cobertura en el 10% mejor ranqueado.
 
-| Peldaño | Modelo | Método | Cob. | e.e. | Activo | Inactivo | No sé | Decil |
+| Escalón | Modelo | Método | Cob. | e.e. | Activo | Inactivo | No sé | Decil |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | al azar | Logística | solo el modelo | 0,691 | 0,003 | 0,809 | 0,529 | 0% | 0,733 |
 | al azar | Logística | conforme | **0,902** | 0,003 | 0,968 | 0,811 | 56% | 0,733 |
@@ -170,7 +170,7 @@ dos etiquetas; **decil**, la cobertura en el 10% mejor ranqueado.
 | pub., cal. aparte | Random Forest | conforme | **0,901** | 0,007 | 0,963 | 0,814 | 53% | 0,878 |
 | pub., cal. aparte | Random Forest | Mondrian | 0,896 | 0,005 | 0,893 | 0,900 | 54% | 0,881 |
 
-Las filas de "solo el modelo" de los dos últimos peldaños se omiten acá por espacio; están en
+Las filas de "solo el modelo" de los dos últimos escalones se omiten acá por espacio; están en
 [`notebook.html`](notebook.html), igual que los gráficos.
 
 ### 1. Conforme cumple lo que promete, y los modelos solos no
@@ -178,13 +178,13 @@ Las filas de "solo el modelo" de los dos últimos peldaños se omiten acá por e
 **0,902** y **0,903** contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan
 **0,691** y **0,822**: la logística se equivoca tres veces más de lo que declara.
 
-Sobre el peldaño al azar hay que ser preciso. La intercambiabilidad ahí vale **por
+Sobre el escalón al azar hay que ser preciso. La intercambiabilidad ahí vale **por
 construcción**: la partición es un sorteo sobre una tabla fija, así que los puntajes de
 calibración y el del caso nuevo son permutaciones de un mismo conjunto, y la garantía sale
 del argumento combinatorio sin pedir nada más. Lo que importa es **sobre qué población**: es
 una garantía sobre *otra fila de esta misma tabla*, que bien puede ser el mismo compuesto
 medido contra otra bacteria. No es la pregunta del laboratorio, y por eso siguen los otros
-peldaños.
+escalones.
 
 ### 2. La cobertura global esconde a la clase minoritaria
 
@@ -197,16 +197,16 @@ Mirando adentro de cada clase, aporta justamente lo que promete.
 | Mondrian | 0,900 | **0,903** | 0,902 |
 
 Conforme con una sola vara llega al 90% global **sobrecubriendo la clase mayoritaria y
-dejando corta a la otra**. El caso peor está en el peldaño por publicación: el bosque cubre
+dejando corta a la otra**. El caso peor está en el escalón por publicación: el bosque cubre
 el 92,8% de los activos y apenas el **70,5%** de los inactivos, con un global de 0,837 que no
 deja ver nada de eso. Mondrian empareja las dos en 0,873 y 0,836.
 
 ### 3. El problema no era el corrimiento, era la calibración
 
-En los primeros tres peldaños la calibración se sortea por filas, así que **comparte
+En los primeros tres escalones la calibración se sortea por filas, así que **comparte
 publicaciones con el entrenamiento**: el modelo ya vio esos compuestos, los puntajes de
 calibración salen optimistas y la vara queda más corta de lo que le corresponde a un caso
-nuevo. El cuarto peldaño calibra con publicaciones que el modelo tampoco vio.
+nuevo. El cuarto escalón calibra con publicaciones que el modelo tampoco vio.
 
 | Random Forest, conforme | Cobertura | No sé |
 |---|---:|---:|
@@ -221,10 +221,10 @@ laboratorio.
 
 ### 4. El decil superior: la hipótesis se confirma a medias
 
-La última columna no se mueve entre métodos en los primeros tres peldaños. En el decil de
+La última columna no se mueve entre métodos en los primeros tres escalones. En el decil de
 arriba las probabilidades son tan extremas que todos los conjuntos tienen una sola etiqueta,
 así que conforme **no cambia ninguna decisión** justo donde uno la tomaría. (En el cuarto
-peldaño Mondrian sí mueve algo: 0,700 a 0,768 en la logística.)
+escalón Mondrian sí mueve algo: 0,700 a 0,768 en la logística.)
 
 Pero la cobertura ahí **no siempre queda por debajo del objetivo**:
 

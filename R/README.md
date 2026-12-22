@@ -45,7 +45,7 @@ prueba         →  acá se verifica si la promesa se cumple
 ```
 
 La calibración sale del lado de entrenamiento, que es el escenario real: calibrás con lo
-que tenés y predecís sobre algo que no viste. En los tres primeros peldaños se sortea por
+que tenés y predecís sobre algo que no viste. En los tres primeros escalones se sortea por
 filas, que es lo que uno hace por defecto. El cuarto la arma con **publicaciones enteras**
 que el modelo tampoco vio, y es el que muestra que ese sorteo por filas era justamente el
 problema: la vara salía corta porque se medía sobre casos que el modelo ya conocía.
@@ -99,13 +99,13 @@ Un conjunto de tamaño 1 no viene con un número pegado.
   los que uno mandaría a sintetizar.
 - Todo se repite **25 veces** con particiones distintas, para tener error estándar.
 
-### 6. Repite todo en cuatro peldaños
+### 6. Repite todo en cuatro escalones
 
 Cada uno rompe un poco más el supuesto del que depende la garantía conforme — que los casos
 nuevos sean **intercambiables** con los de calibración, o sea que no haya forma de
 distinguirlos:
 
-| Peldaño | Qué cambia | ¿Se distinguen los nuevos? |
+| Escalón | Qué cambia | ¿Se distinguen los nuevos? |
 |---|---|---|
 | **al azar** | nada: calibración y prueba del mismo montón | no |
 | **por compuesto** | los péptidos de prueba no estuvieron en entrenamiento | un poco |
@@ -114,14 +114,14 @@ distinguirlos:
 
 Los primeros tres sortean la calibración por filas del lado de entrenamiento, así que la
 calibración **comparte publicaciones con el entrenamiento**: el modelo ya vio esos
-compuestos y los puntajes salen optimistas. El cuarto peldaño existe para separar cuánto de
+compuestos y los puntajes salen optimistas. El cuarto escalón existe para separar cuánto de
 la degradación es eso y cuánto es que los datos nuevos son distintos.
 
 ---
 
 ## Qué sale
 
-Una tabla de 24 filas: 4 peldaños × 2 modelos × 3 métodos. Y ahí está la historia del
+Una tabla de 24 filas: 4 escalones × 2 modelos × 3 métodos. Y ahí está la historia del
 trabajo:
 
 1. El modelo solo no cumple ninguna promesa: acierta lo que acierta.
@@ -134,7 +134,7 @@ trabajo:
    calibración y no el corrimiento**: calibrando con publicaciones no vistas vuelve a 0,901,
    al precio de que los conjuntos casi se duplican.
 5. En `cob_top` la garantía no rige, aunque a veces se cumpla igual: va de 0,696 a 0,967
-   según el modelo y el peldaño. **La garantía es en promedio y sobre la población, no en el
+   según el modelo y el escalón. **La garantía es en promedio y sobre la población, no en el
    subgrupo que uno mira** — y uno siempre mira el mismo: el tope del ranking.
 
 El detalle crudo de las 25 particiones queda en `datos/resultados_R.rds`.
@@ -156,20 +156,20 @@ source("R/cifras_del_deck.R")   # deja datos/cifras_del_deck.json
 No duplica nada: lee `prototipo_conforme.R`, se queda con los trozos que necesita por sus
 marcas `## ---- nombre ----` y los evalúa, de modo que `particiona()`, `cuantil()` y
 `estandariza()` son literalmente el mismo código. Como las varas y los errores exigen volver
-a ajustar los bosques (25 particiones × 10 bosques × 2 peldaños), tarda unos minutos.
+a ajustar los bosques (25 particiones × 10 bosques × 2 escalones), tarda unos minutos.
 
 Calcula cinco cosas:
 
 | Qué | Resultado |
 |---|---|
-| Error medio del modelo en calibración y en prueba | 0,257 y 0,388 en el peldaño por publicación; 0,393 y 0,391 con la calibración aparte |
+| Error medio del modelo en calibración y en prueba | 0,257 y 0,388 en el escalón por publicación; 0,393 y 0,391 con la calibración aparte |
 | La vara que sale de ese error | 0,619 y 0,701 |
 | Las varas por clase de Mondrian | una por clase, con su n |
-| Reparto de la varianza de la cobertura | la partición explica el 94% en el tercer peldaño y el 96% en el cuarto; el bosque mueve poco más de dos puntos, la partición doce |
+| Reparto de la varianza de la cobertura | la partición explica el 94% en el tercer escalón y el 96% en el cuarto; el bosque mueve poco más de dos puntos, la partición doce |
 | Comparación pareada y solape de entrenamientos | el bosque mejora en las 25 de 25 particiones; los entrenamientos comparten el 72% de las filas |
 
 El pareo es legítimo porque el script verifica que, para una misma semilla, el conjunto de
-prueba es **idéntico** en los dos peldaños: lo único que cambia es de dónde sale la
+prueba es **idéntico** en los dos escalones: lo único que cambia es de dónde sale la
 calibración. El solape está medido justamente para no atribuirle a la calibración una mejora
-que podría venir del entrenamiento — y empuja en contra, porque el cuarto peldaño entrena con
+que podría venir del entrenamiento — y empuja en contra, porque el cuarto escalón entrena con
 menos publicaciones y su error en prueba es apenas **mayor**.

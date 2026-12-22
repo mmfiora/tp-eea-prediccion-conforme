@@ -778,7 +778,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
 
 // =================================================== 29 · la escalera
 {
-  const s = hoja("La escalera: cuatro peldaños");
+  const s = hoja("La escalera: cuatro escalones");
   const esc = [
     [HEX.azul, "al azar", "¿Funciona con otra fila de esta misma tabla?"],
     [HEX.verde, "por compuesto", "¿Funciona con un péptido que nunca vi?"],
@@ -796,17 +796,17 @@ pres.addSection({ title: "Parte 3 · Resultados" });
       color: HEX.apagado, fontSize: CUERPO_G });
     yy += 0.98;
   });
-  remate(s, "Cada peldaño pregunta algo más difícil, y se corrió entero con los dos modelos y 25 particiones: 600 resultados.",
+  remate(s, "Cada escalón pregunta algo más difícil, y se corrió entero con los dos modelos y 25 particiones: 600 resultados.",
     { y: yy + 0.2, color: HEX.verde });
-  notas(s, "La escalera: cuatro peldaños");
+  notas(s, "La escalera: cuatro escalones");
 }
 
 // =================================================== 30 · cada peldano cumple
 {
-  const s = hoja("Cada peldaño hace lo que promete");
+  const s = hoja("Cada escalón hace lo que promete");
   const ce = (n, bueno) => ({ text: String(n), bold: bueno,
     color: bueno ? HEX.verde : HEX.tinta });
-  tabla(s, ["Peldaño", "Compuestos\nentrena ↔ prueba", "Publicaciones\nentrena ↔ prueba",
+  tabla(s, ["Escalón", "Compuestos\nentrena ↔ prueba", "Publicaciones\nentrena ↔ prueba",
             "Publicaciones\nentrena ↔ CALIBRA"], [
     ["al azar", ce(444), ce(123), ce(121)],
     ["por compuesto", ce(0, true), ce(71), ce(119)],
@@ -814,11 +814,11 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     ["+ calibración aparte", ce(19), ce(0, true), ce(0, true)],
   ], { x: M, y: CY, w: CW, anchos: [3.57, 2.8, 2.8, 2.8], rowH: 0.52, fs: 16,
        fsCab: 12.5, alinea: "center" });
-  remate(s, "Los peldaños 2 y 3 hacen exactamente lo que dicen: apartan compuestos, después publicaciones.",
+  remate(s, "Los escalones 2 y 3 hacen exactamente lo que dicen: apartan compuestos, después publicaciones.",
     { y: CY + 2.9, color: HEX.verde });
   remate(s, "Pero obsérvese la última: calibrábamos con publicaciones que el modelo ya conocía.",
     { y: CY + 3.86, color: HEX.coral });
-  notas(s, "Cada peldaño hace lo que promete");
+  notas(s, "Cada escalón hace lo que promete");
 }
 
 // =================================================== 31 · cubrir es trivial
@@ -836,10 +836,10 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "Cubrir el 90% es trivial si se responde siempre \"no sé\"");
 }
 
-// =================================================== 32 · el modelo malo llega
+// =================================================== 32 · el de menor desempeno
 {
-  const s = hoja("El modelo malo también llega al 90%");
-  txt(s, "Peldaño al azar, donde el supuesto se cumple por construcción.",
+  const s = hoja("El modelo de menor desempeño también llega al 90%");
+  txt(s, "Escalón al azar, donde el supuesto se cumple por construcción.",
     { x: M, y: CY - 0.06, w: CW, h: 0.3, color: HEX.apagado, fontSize: SUB + 1 });
   const et = ["Regresión logística", "Random Forest"];
   s.addChart([
@@ -861,7 +861,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
     dataLabelPosition: "ctr", dataLabelColor: HEX.blanco,
     catAxisLabelFontSize: 14,
   }));
-  notas(s, "El modelo malo también llega al 90%");
+  notas(s, "El modelo de menor desempeño también llega al 90%");
 }
 
 // =================================================== 33 · el precio
@@ -888,7 +888,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
 // =================================================== 34 · por clase
 {
   const s = hoja("El promedio esconde a la clase minoritaria");
-  txt(s, "Random Forest, peldaño por publicación. La cobertura global da 0,837.",
+  txt(s, "Random Forest, escalón por publicación. La cobertura global da 0,837.",
     { x: M, y: CY - 0.06, w: CW, h: 0.3, color: HEX.apagado, fontSize: SUB + 1 });
   const et = ["conforme (una sola vara)", "Mondrian (una vara por clase)"];
   s.addChart([
@@ -943,8 +943,8 @@ pres.addSection({ title: "Parte 3 · Resultados" });
 // =================================================== 36 · era la calibracion
 {
   const s = hoja("El desvío venía de la calibración");
-  tabla(s, ["Random Forest, conforme", "Peldaño 3\npor publicación",
-            "Peldaño 4\n+ calibración aparte"], [
+  tabla(s, ["Random Forest, conforme", "Escalón 3\npor publicación",
+            "Escalón 4\n+ calibración aparte"], [
     ["Error medio en CALIBRACIÓN", { text: "0,257", color: HEX.coral, bold: true },
       { text: "0,393", color: HEX.verde, bold: true }],
     ["Error medio en PRUEBA", "0,388", "0,391"],
@@ -956,7 +956,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
       { text: pc(nose[R + "conforme"][3]), color: HEX.apagado }],
   ], { x: M, y: CY, w: CW, anchos: [5.97, 3.0, 3.0], rowH: 0.46, fs: 15,
        fsCab: 12.5, alinea: "center" });
-  remate(s, "En el peldaño 3 el error en calibración es un 50% menor que en prueba.",
+  remate(s, "En el escalón 3 el error en calibración es un 50% menor que en prueba.",
     { y: CY + 3.08, color: HEX.coral });
   remate(s, "Calibrando con publicaciones que el modelo no vio, la cobertura vuelve a 0,901.",
     { y: CY + 4.16, color: HEX.verde });
@@ -1034,7 +1034,7 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   txt(s, "Cada escenario se corrió 25 veces, con particiones distintas. Los rangos se pisan.",
     { x: b[1].x, y: b[1].y + 1.58, w: b[1].w, h: 0.42, fontSize: CHICO + 2,
       italic: true, color: HEX.apagado });
-  remate(s, "Una sola corrida del peldaño 3 puede dar 0,889 y una del 4 puede dar 0,830.",
+  remate(s, "Una sola corrida del escalón 3 puede dar 0,889 y una del 4 puede dar 0,830.",
     { y: CY + 2.34, color: HEX.coral });
   remate(s, "Conviene invertir el cómputo en más particiones.", { y: CY + 3.3,
     color: HEX.verde });

@@ -243,14 +243,14 @@ ggplot(az, aes(metodo, cobertura, fill = metodo)) +
   scale_fill_manual(values = COL_METODO, guide = "none") +
   scale_y_continuous(limits = c(0, 1.02), expand = c(0, 0)) +
   facet_wrap(~ modelo) +
-  labs(subtitle = "Peldaño al azar", x = NULL, y = "cobertura") + tema()
+  labs(subtitle = "Escalón al azar", x = NULL, y = "cobertura") + tema()
 ```
 
 `r sprintf("**%.3f** y **%.3f**", v("al azar","Logistica","conforme"), v("al azar","Random Forest","conforme"))`
 contra un objetivo de 0,90. Los mismos modelos, las mismas probabilidades: lo único que
 cambió es qué se hace con ellas.
 
-## Un paréntesis sobre el primer peldaño
+## Un paréntesis sobre el primer escalón
 
 Hay varias filas del mismo compuesto. ¿Se puede asumir intercambiabilidad igual?
 
@@ -265,7 +265,7 @@ Lo que las filas repetidas sí cambian es **sobre qué población** es la garant
 > es una garantía sobre *otra fila de esta misma tabla* — que bien puede ser el mismo
 > compuesto medido contra otra bacteria.
 
-Esa no es la pregunta del laboratorio. Por eso siguen los otros peldaños.
+Esa no es la pregunta del laboratorio. Por eso siguen los otros escalones.
 
 ## Pero la garantía se paga
 
@@ -328,7 +328,7 @@ pub., cal. aparte   lo mismo, pero la CALIBRACIÓN también sale de publicacione
 
 <br>
 
-El tercer peldaño es el escenario real. El cuarto separa dos cosas que se confunden: cuánto
+El tercer escalón es el escenario real. El cuarto separa dos cosas que se confunden: cuánto
 de la degradación es que los datos nuevos son distintos, y cuánto es **haber calibrado con
 datos demasiado parecidos a los de entrenamiento**.
 
@@ -397,7 +397,7 @@ ggplot(l3, aes(peldano, val, fill = tipo)) +
   tema() + theme(axis.text.x = element_text(angle = 20, hjust = 1))
 ```
 
-En los primeros tres peldaños conforme **no cambia ninguna decisión** ahí arriba: las
+En los primeros tres escalones conforme **no cambia ninguna decisión** ahí arriba: las
 probabilidades son tan extremas que todos los conjuntos tienen una sola etiqueta.
 
 ## La hipótesis se confirma a medias
@@ -405,7 +405,7 @@ probabilidades son tan extremas que todos los conjuntos tienen una sola etiqueta
 ```{r}
 td <- tab[tab$metodo == "conforme", c("peldano", "modelo", "cob_top")]
 td <- reshape(td, idvar = "peldano", timevar = "modelo", direction = "wide")
-names(td) <- c("peldaño", "Logística", "Random Forest")
+names(td) <- c("escalón", "Logística", "Random Forest")
 td[[2]] <- sprintf("%.3f", td[[2]]); td[[3]] <- sprintf("%.3f", td[[3]])
 knitr::kable(td, row.names = FALSE, align = "lrr")
 ```

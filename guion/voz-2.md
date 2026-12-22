@@ -128,9 +128,9 @@ Ese es el costo estructural del método: es necesario resignar una porción de l
 
 Y sobre esa partición en tres construimos cuatro escenarios, cada uno más exigente que el anterior. Los denominamos la escalera de validación, y constituyen el esqueleto de toda esta parte.
 
-### 29. La escalera: cuatro peldaños  ·  ~1,5 min
+### 29. La escalera: cuatro escalones  ·  ~1,5 min
 
-Esta es la escalera, y conviene retener los cuatro peldaños porque todas las tablas que siguen están organizadas de este modo, de izquierda a derecha.
+Esta es la escalera, y conviene retener los cuatro escalones porque todas las tablas que siguen están organizadas de este modo, de izquierda a derecha.
 
 El primero parte las filas al azar, y responde si el método funciona con otra fila de esta misma tabla. Es el escenario más benigno, y aquel en que la intercambiabilidad se cumple por construcción.
 
@@ -140,4 +140,4 @@ El tercero aparta publicaciones enteras, y responde si funciona con un péptido 
 
 Y el cuarto hace lo mismo, pero además aparta publicaciones para calibrar. Esa diferencia parece un detalle y resultó ser el hallazgo principal del trabajo.
 
-Respecto de la escala del cómputo: los cuatro peldaños se corrieron con los dos modelos y con los tres métodos, y cada combinación se repitió con 25 particiones. Son 600 resultados, y todas las cifras que siguen son promedios sobre esas 25.
+Respecto de la escala del cómputo: los cuatro escalones se corrieron con los dos modelos y con los tres métodos, y cada combinación se repitió con 25 particiones. Son 600 resultados, y todas las cifras que siguen son promedios sobre esas 25.

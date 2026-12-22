@@ -207,7 +207,7 @@ un resultado de imposibilidad que lo prohíbe en general, y está en
 # La escalera de validación
 
 La garantía descansa sobre un solo supuesto, así que la pregunta empírica es si ese supuesto
-se sostiene. Cada peldaño lo rompe un poco más:
+se sostiene. Cada escalón lo rompe un poco más:
 
 ```
 al azar             calibración y prueba salen del mismo montón
@@ -218,10 +218,10 @@ pub., cal. aparte   lo mismo, pero además la CALIBRACIÓN sale de publicaciones
 
 Los primeros tres sortean la calibración **por filas** del lado de entrenamiento. Eso es
 deliberado y modela el escenario real: uno calibra con lo que tiene. Pero tiene una
-consecuencia que conviene separar, y es el cuarto peldaño: si la calibración comparte
+consecuencia que conviene separar, y es el cuarto escalón: si la calibración comparte
 publicaciones con el entrenamiento, **el modelo ya vio esos compuestos**, los puntajes de
 calibración salen optimistas y la vara queda más corta de lo que le corresponde a un caso
-nuevo. El cuarto peldaño aparta grupos enteros también para calibrar, y así se puede ver
+nuevo. El cuarto escalón aparta grupos enteros también para calibrar, y así se puede ver
 cuánto de la degradación es corrimiento de distribución y cuánto es calibración mal hecha.
 
 ```{r particiona}
@@ -265,7 +265,7 @@ mentira. Este trabajo trata precisamente de eso, así que sería raro cometerlo 
 Vale aclarar que 300 árboles y hoja mínima 3 no son valores inventados: son un punto de la
 grilla que ese proyecto ya había explorado.
 
-Para cada peldaño y cada una de las 25 particiones: se estandariza, se ajustan los dos
+Para cada escalón y cada una de las 25 particiones: se estandariza, se ajustan los dos
 modelos, se aplican los tres métodos de decisión, y se miden las métricas sobre la prueba y
 sobre el decil superior del ranking.
 
@@ -287,12 +287,12 @@ res$peldano <- factor(res$peldano, PELDANOS, PELD_CORTO)
 ```{r tabla-resultados, echo=FALSE}
 t2 <- tab
 knitr::kable(data.frame(
-  peldaño = t2$peldano, modelo = t2$modelo, método = t2$metodo,
+  escalón = t2$peldano, modelo = t2$modelo, método = t2$metodo,
   cobertura = sprintf("%.3f", t2$cobertura), `e.e.` = sprintf("%.3f", t2$ee),
   activo = sprintf("%.3f", t2$cob_activo), inactivo = sprintf("%.3f", t2$cob_inactivo),
   `no sé` = pct(t2$no_se), decil = sprintf("%.3f", t2$cob_top),
   check.names = FALSE), row.names = FALSE, align = "lllrrrrrr",
-  caption = "Objetivo 90%, promedio de 25 particiones por peldaño.")
+  caption = "Objetivo 90%, promedio de 25 particiones por escalón.")
 ```
 
 ## 1. Conforme cumple lo que promete, y los modelos solos no
@@ -307,24 +307,24 @@ ggplot(tab, aes(peldano, cobertura, fill = metodo)) +
   scale_fill_manual(values = COL_METODO) +
   scale_y_continuous(limits = c(0, 1.04), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
   facet_wrap(~ modelo) +
-  labs(title = "Cobertura global por peldaño y método",
+  labs(title = "Cobertura global por escalón y método",
        subtitle = "La línea punteada es lo que se prometió. Sin conforme, ningún modelo la alcanza.",
        x = NULL, y = "cobertura") +
   tema() + theme(axis.text.x = element_text(angle = 20, hjust = 1))
 ```
 
-En el peldaño al azar, conforme da **0,902** con la logística y **0,903** con el bosque,
+En el escalón al azar, conforme da **0,902** con la logística y **0,903** con el bosque,
 contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691** y **0,822**: la
 logística se equivoca tres veces más de lo que declara.
 
-Sobre ese primer peldaño hay que ser preciso. La intercambiabilidad ahí vale **por
+Sobre ese primer escalón hay que ser preciso. La intercambiabilidad ahí vale **por
 construcción**: la partición es un sorteo sobre una tabla fija, así que los puntajes de
 calibración y el del caso nuevo son permutaciones de un mismo conjunto, y el argumento
 combinatorio del teorema se aplica sin pedir nada más. El dato de que haya varias filas del
 mismo compuesto no lo rompe. Lo que sí hace es cambiar **sobre qué población** es la
 garantía: es una garantía sobre *otra fila de esta misma tabla*, que bien puede ser el mismo
 compuesto medido contra otra bacteria. Esa no es la pregunta del laboratorio, y por eso
-siguen los otros peldaños.
+siguen los otros escalones.
 
 ## 2. La cobertura global esconde a la clase minoritaria
 
@@ -351,7 +351,7 @@ ggplot(largo, aes(peldano, v, fill = clase)) +
 ```
 
 Conforme con una sola vara llega al 90% global **sobrecubriendo la clase mayoritaria y
-dejando corta a la otra**. El caso peor está en el peldaño por publicación: el bosque cubre
+dejando corta a la otra**. El caso peor está en el escalón por publicación: el bosque cubre
 el **92,8%** de los activos y apenas el **70,5%** de los inactivos, con un global de 0,837
 que no deja ver nada de eso. Mondrian empareja las dos en 0,873 y 0,836.
 
@@ -415,7 +415,7 @@ ggplot(largo3, aes(peldano, v, fill = tipo)) +
 
 Dos cosas, y las dos importan.
 
-**Primero: en los primeros tres peldaños, conforme no cambia ninguna decisión ahí arriba.**
+**Primero: en los primeros tres escalones, conforme no cambia ninguna decisión ahí arriba.**
 La columna del decil es idéntica para los tres métodos. No es un error de cálculo: en el
 decil de arriba las probabilidades son tan extremas que todos los conjuntos tienen una sola
 etiqueta.
@@ -425,10 +425,10 @@ chk <- do.call(rbind, by(res[res$peldano == "al azar", ], res$metodo[res$peldano
   function(z) data.frame(metodo = as.character(z$metodo[1]),
                          `cobertura decil` = mean(z$cob_top), check.names = FALSE)))
 knitr::kable(chk, row.names = FALSE, digits = 4,
-             caption = "Peldaño al azar: los tres métodos coinciden hasta el cuarto decimal.")
+             caption = "Escalón al azar: los tres métodos coinciden hasta el cuarto decimal.")
 ```
 
-En el cuarto peldaño Mondrian sí mueve algo —0,700 a 0,768 en la logística, 0,878 a 0,881 en
+En el cuarto escalón Mondrian sí mueve algo —0,700 a 0,768 en la logística, 0,878 a 0,881 en
 el bosque— pero poco.
 
 **Segundo, y acá hay que corregir lo que decía la versión anterior: la cobertura del decil
@@ -437,7 +437,7 @@ no siempre queda por debajo del objetivo.**
 ```{r tabla-decil, echo=FALSE}
 td <- tab[tab$metodo == "conforme", c("peldano", "modelo", "cob_top")]
 td <- reshape(td, idvar = "peldano", timevar = "modelo", direction = "wide")
-names(td) <- c("peldaño", "Logística", "Random Forest")
+names(td) <- c("escalón", "Logística", "Random Forest")
 td[[2]] <- sprintf("%.3f", td[[2]]); td[[3]] <- sprintf("%.3f", td[[3]])
 knitr::kable(td, row.names = FALSE, align = "lrr",
              caption = "Cobertura en el decil superior, método conforme.")
@@ -486,7 +486,7 @@ lo que haría falta.
 
 5. **En la punta del ranking la garantía no rige**, aunque a veces se cumpla igual. Conforme
    no cambia ninguna decisión ahí arriba, y la cobertura va de 0,696 a 0,967 según el modelo
-   y el peldaño, sin que se pueda saber de antemano cuál toca.
+   y el escalón, sin que se pueda saber de antemano cuál toca.
 
 La conclusión práctica no es que la predicción conforme no sirva. Es que **la garantía es
 marginal y es sobre la población**, no sobre una predicción individual ni sobre los

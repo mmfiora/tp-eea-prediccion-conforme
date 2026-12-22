@@ -798,7 +798,7 @@ Ese es un "no sé". Y todos los "no sé" del método son casos como ese: el mode
 opinión, pero no lo suficientemente fuerte como para que la vara lo dejara descartar la otra
 etiqueta.
 
-En este peldaño eso pasa en el 52% de los casos. Ese es el precio.
+En este escalón eso pasa en el 52% de los casos. Ese es el precio.
 :::
 
 ## Cuidado con qué quiere decir ese 90%
@@ -950,9 +950,9 @@ Y sobre esa partición en tres armamos cuatro escenarios, cada uno más exigente
 A eso le llamamos la escalera de validación.
 :::
 
-## La escalera: cuatro peldaños
+## La escalera: cuatro escalones
 
-| Peldaño | La pregunta que contesta |
+| Escalón | La pregunta que contesta |
 |---|---|
 | **al azar** | ¿funciona con otra fila de esta misma tabla? |
 | **por compuesto** | ¿funciona con un péptido que nunca vi? |
@@ -964,17 +964,17 @@ A eso le llamamos la escalera de validación.
 
 Esta es la escalera.
 
-El primer peldaño parte filas al azar, y contesta "¿funciona con otra fila de esta misma
+El primer escalón parte filas al azar, y contesta "¿funciona con otra fila de esta misma
 tabla?". El segundo aparta compuestos enteros: "¿funciona con un péptido que nunca vi?". El
 tercero aparta publicaciones: "¿funciona con un péptido de otro laboratorio, con otro medio de
 cultivo y otras cepas?". Y el cuarto, además, aparta publicaciones para calibrar.
 
-En la diapositiva que sigue está medido que cada peldaño hace lo que promete.
+En la diapositiva que sigue está medido que cada escalón hace lo que promete.
 :::
 
-## Cada peldaño hace lo que promete
+## Cada escalón hace lo que promete
 
-| Peldaño | Comp. entrena↔prueba | Publ. entrena↔prueba | Publ. entrena↔**calibra** |
+| Escalón | Comp. entrena↔prueba | Publ. entrena↔prueba | Publ. entrena↔**calibra** |
 |---|---:|---:|---:|
 | al azar | 444 | 123 | 121 |
 | por compuesto | **0** | 71 | 119 |
@@ -985,20 +985,20 @@ En la diapositiva que sigue está medido que cada peldaño hace lo que promete.
 ⏱ ~2,5 min
 
 Esta tabla cuenta compuestos y publicaciones que quedan de los dos lados, y es la que más me
-gusta del trabajo porque muestra que cada peldaño hace lo que promete, medido.
+gusta del trabajo porque muestra que cada escalón hace lo que promete, medido.
 
-En el peldaño al azar, 444 compuestos quedan de los dos lados: el modelo entrena con un péptido
+En el escalón al azar, 444 compuestos quedan de los dos lados: el modelo entrena con un péptido
 y después lo evalúan con el mismo péptido contra otra bacteria.
 
 El segundo aparta compuestos enteros, y esa columna se va a cero. El tercero aparta
 publicaciones, y se va también la columna de publicaciones.
 
 Y ahora miren la última columna, que es la que nos cambió el trabajo. En los tres primeros
-peldaños la calibración comparte entre 92 y 121 publicaciones con el entrenamiento. De 174 que
+escalones la calibración comparte entre 92 y 121 publicaciones con el entrenamiento. De 174 que
 hay en total. O sea que nos esforzábamos muchísimo en separar la prueba, y mientras tanto
 calibrábamos con datos que el modelo prácticamente conocía. Y la vara sale justo de ese lado.
 
-El cuarto peldaño pone esa columna en cero. Eso lo agregamos después de una revisión interna
+El cuarto escalón pone esa columna en cero. Eso lo agregamos después de una revisión interna
 del grupo, y fue el cambio más importante que hicimos.
 :::
 
@@ -1042,7 +1042,7 @@ ggplot(az, aes(metodo, cobertura, fill = metodo)) +
   scale_fill_manual(values = COL_METODO, guide = "none") +
   scale_y_continuous(limits = c(0, 1.06), expand = c(0, 0)) +
   facet_wrap(~ modelo) +
-  labs(subtitle = "Peldaño al azar — la línea punteada es el objetivo de 0,90",
+  labs(subtitle = "Escalón al azar — la línea punteada es el objetivo de 0,90",
        x = NULL, y = "cobertura") + tema()
 ```
 
@@ -1051,7 +1051,7 @@ ggplot(az, aes(metodo, cobertura, fill = metodo)) +
 
 Primer resultado, y es el que confirma la teoría.
 
-En el peldaño al azar, donde el supuesto se cumple por construcción, la predicción conforme da
+En el escalón al azar, donde el supuesto se cumple por construcción, la predicción conforme da
 0,902 con la logística y 0,903 con el bosque. El objetivo era 0,90. Clavado, en los dos.
 
 Miren las barras azules, que son los modelos solos: 0,691 la logística y 0,821 el bosque. Esos
@@ -1128,11 +1128,11 @@ ggplot(lg, aes(peldano, val, fill = clase)) +
 Segundo resultado, y es el que casi se nos pasa.
 
 Mirando solo la cobertura global, Mondrian parecía no aportar nada: 0,901 contra 0,903 en el
-peldaño al azar. Dos milésimas. Parecía una complicación sin sentido.
+escalón al azar. Dos milésimas. Parecía una complicación sin sentido.
 
 Hasta que medimos la cobertura adentro de cada clase, y apareció esto.
 
-Miren el panel de la izquierda, conforme con una sola vara, en el peldaño por publicación: cubre
+Miren el panel de la izquierda, conforme con una sola vara, en el escalón por publicación: cubre
 el 93% de los activos y el 70% de los inactivos. El promedio da 0,838 y parece más o menos
 razonable. Pero adentro hay una clase a la que le está fallando por veinte puntos.
 
@@ -1170,7 +1170,7 @@ ggplot(cf, aes(peldano, cobertura, group = modelo, colour = modelo)) +
 Tercer resultado, y es el central del trabajo.
 
 Acá se ve la cobertura del método conforme a lo largo de la escalera. Arranca clavada en 0,90 en
-el peldaño al azar, baja un poco por compuesto, y cae a 0,838 cuando apartamos publicaciones
+el escalón al azar, baja un poco por compuesto, y cae a 0,838 cuando apartamos publicaciones
 enteras.
 
 La lectura obvia, y la que hicimos nosotros al principio, es esta: cuando el péptido viene de
@@ -1187,7 +1187,7 @@ Pero el cuarto punto de la línea nos obligó a cambiar la explicación.
 
 ## No era el laboratorio: era la calibración
 
-| Bosque, conforme | Peldaño 3 | Peldaño 4 |
+| Bosque, conforme | Escalón 3 | Escalón 4 |
 |---|---:|---:|
 | Error medio en **calibración** | **0,257** | **0,393** |
 | Error medio en **prueba** | 0,388 | 0,391 |
@@ -1199,22 +1199,22 @@ Pero el cuarto punto de la línea nos obligó a cambiar la explicación.
 
 Esta es la diapositiva más importante del trabajo. Si se llevan una sola, que sea esta.
 
-Cuando agregamos el cuarto peldaño —el que aparta publicaciones también para calibrar— la
+Cuando agregamos el cuarto escalón —el que aparta publicaciones también para calibrar— la
 cobertura volvió de 0,838 a 0,900. Entera.
 
 Y la tabla explica por qué. Lean los dos primeros renglones despacio.
 
-En el peldaño 3, el modelo se equivoca 0,257 en calibración y 0,388 en prueba: un 50% más
+En el escalón 3, el modelo se equivoca 0,257 en calibración y 0,388 en prueba: un 50% más
 de error en prueba que en calibración. ¿Por qué? Porque la calibración eran filas sorteadas de publicaciones que
 el modelo ya había visto entrenando. Casos fáciles para él. Y la vara se calcula sobre esos casos
 fáciles: sale 0,619. Después aplicás esa vara corta a la prueba, donde el modelo se equivoca
 mucho más, y la verdad se escapa.
 
-En el peldaño 4: 0,393 en calibración y 0,391 en prueba. Prácticamente el mismo número. Eso es lo
+En el escalón 4: 0,393 en calibración y 0,391 en prueba. Prácticamente el mismo número. Eso es lo
 que significa calibrar bien: el conjunto de calibración representa al de prueba. La vara sale
 0,701, más larga porque está medida sobre la dificultad real, y la cobertura da 0,901.
 
-Entonces la conclusión cambia. El peldaño 3 no fallaba porque los péptidos fueran de otro
+Entonces la conclusión cambia. El escalón 3 no fallaba porque los péptidos fueran de otro
 laboratorio. Fallaba porque medíamos cuánto se equivoca el modelo usando justamente los casos en
 los que menos se equivoca. La vara salió 0,082 más corta de lo que correspondía, y esos 0,082 son
 exactamente la diferencia entre 0,838 y 0,900.
@@ -1310,15 +1310,15 @@ Una nota metodológica que vale la pena porque pocos trabajos la hacen.
 Cada escenario lo corrimos 25 veces, con particiones distintas. ¿Por qué no una sola? Porque una
 partición es un sorteo, y los sorteos rebotan.
 
-Miren los rangos. El peldaño por publicación va de 0,766 a 0,882. El cuarto, de 0,830 a 0,954. Y
-se pisan. Una sola corrida del peldaño 3 te puede dar 0,882, y una sola del peldaño 4 te puede
+Miren los rangos. El escalón por publicación va de 0,766 a 0,882. El cuarto, de 0,830 a 0,954. Y
+se pisan. Una sola corrida del escalón 3 te puede dar 0,882, y una sola del escalón 4 te puede
 dar 0,830. Si te tocaban esas dos, habrías concluido exactamente lo contrario de lo que es
-cierto. Nos pasó de hecho: la primera partición del cuarto peldaño dio 0,830.
+cierto. Nos pasó de hecho: la primera partición del cuarto escalón dio 0,830.
 
 Y medimos de dónde viene esa variabilidad, porque son dos azares distintos: cómo se parten los
 datos, y el azar interno del bosque. Fijando la partición y cambiando solo el bosque, la
 cobertura se mueve poco más de dos puntos. Cambiando la partición, se mueve doce. En varianza,
-la partición explica entre el 94% y el 96%, según el peldaño.
+la partición explica entre el 94% y el 96%, según el escalón.
 
 Eso tiene una consecuencia práctica: si vas a gastar cómputo, gastalo en más particiones, no en
 más corridas del modelo sobre la misma partición. También verificamos con 100 particiones que
