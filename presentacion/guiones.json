@@ -99,6 +99,10 @@
     "notas": "Cerramos con cuatro conclusiones.\n\nLa primera es que la garantía se verifica. Donde la intercambiabilidad vale, la cobertura observada fue 0,903 frente a un objetivo nominal de 0,90: es el valor esperado, sin suponer ninguna distribución y con la muestra disponible.\n\nLa segunda es la que más nos sorprendió: la predicción conforme no requiere un buen modelo. El que acierta 69 de cada 100 alcanza la misma cobertura que el que acierta 82. Lo que requiere es un modelo honesto, calibrado contra datos que no observó.\n\nLa tercera es el precio. Cada garantía adicional cuesta conjuntos más amplios: pasar de cobertura en promedio a cobertura por clase incrementa la proporción de \"no sé\". No hay forma de obtener una garantía más fuerte sin pagarla.\n\nY la cuarta es la lección más transferible. En tres ocasiones atribuimos a las características del problema un desvío que provenía de nuestro procedimiento de evaluación. El supuesto del método es exigente, pero bastante menos que la disciplina necesaria para verificarlo sin sesgar el resultado de manera inadvertida.",
     "tiempo": "~1,5 min"
   },
+  "Referencias": {
+    "notas": "Estas son las referencias del trabajo. No las leemos: quedan en pantalla y están todas en el repositorio.",
+    "tiempo": "~10 s"
+  },
   "Gracias": {
     "notas": "Gracias.\n\nTodo está en el repositorio: el script de R con el experimento completo, el notebook con los\nresultados y los gráficos, un documento con el marco teórico y las demostraciones, y el pipeline\nde preparación de datos que va de la base cruda al CSV final.",
     "tiempo": "~0,5 min"

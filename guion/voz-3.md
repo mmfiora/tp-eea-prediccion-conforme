@@ -1,6 +1,6 @@
 # Voz 3 · Los resultados
 
-*12 diapositivas · 2281 palabras · unos 18 minutos hablados a 130 palabras por minuto.*
+*13 diapositivas · 2301 palabras · unos 18 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -138,7 +138,13 @@ La tercera es el precio. Cada garantía adicional cuesta conjuntos más amplios:
 
 Y la cuarta es la lección más transferible. En tres ocasiones atribuimos a las características del problema un desvío que provenía de nuestro procedimiento de evaluación. El supuesto del método es exigente, pero bastante menos que la disciplina necesaria para verificarlo sin sesgar el resultado de manera inadvertida.
 
-### 41. Gracias
+### 41. Referencias
+
+~10 s
+
+Estas son las referencias del trabajo. No las leemos: quedan en pantalla y están todas en el repositorio.
+
+### 42. Gracias
 
 Gracias.
 

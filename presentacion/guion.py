@@ -29,7 +29,7 @@ PALABRAS_POR_MINUTO = 130
 VOCES = [
     {"nombre": "El problema y los dos modelos",      "desde": 1,  "hasta": 15},
     {"nombre": "La prediccion conforme y el ensayo", "desde": 16, "hasta": 29},
-    {"nombre": "Los resultados",                     "desde": 30, "hasta": 41},
+    {"nombre": "Los resultados",                     "desde": 30, "hasta": 42},
 ]
 
 

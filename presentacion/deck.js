@@ -1072,7 +1072,74 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   notas(s, "Qué nos llevamos");
 }
 
-// =================================================== 41 · cierre
+// =================================================== 41 · referencias
+// No se narra: la pauta pide que toda fuente empleada quede citada, y leerla en
+// voz alta costaria minutos de video que no sobran. Dos columnas porque en una
+// sola el cuerpo baja de 12 y deja de leerse en pantalla.
+{
+  const s = hoja("Referencias");
+  const COLW = (CW - 0.5) / 2;
+  const ANCHO = COLW - 0.64;   // 0.32 de relleno de CADA lado, no solo del izquierdo
+  const GRUPOS = [
+    [HEX.azul, "Modelos", [
+      "Breiman, L. (2001). Random Forests. Machine Learning 45(1), 5\u201332. doi:10.1023/A:1010933404324",
+      "Albert, A. y Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. Biometrika 71(1), 1\u201310. doi:10.1093/biomet/71.1.1",
+    ]],
+    [HEX.verde, "Predicci\u00f3n conforme", [
+      "Vovk, V. (2012). Conditional validity of inductive conformal predictors. Asian Conference on Machine Learning, PMLR 25, 475\u2013490.",
+      "Lei, J. y Wasserman, L. (2014). Distribution-free prediction bands for non-parametric regression. Journal of the Royal Statistical Society B 76(1), 71\u201396. doi:10.1111/rssb.12021",
+      "Foygel Barber, R., Cand\u00e8s, E. J., Ramdas, A. y Tibshirani, R. J. (2021). The limits of distribution-free conditional predictive inference. Information and Inference 10(2), 455\u2013482. doi:10.1093/imaiai/iaaa017",
+    ]],
+    [HEX.ambar, "Datos y descriptores", [
+      "Pirtskhalava, M. y coautores (2021). DBAASP v3. Nucleic Acids Research 49(D1), D288\u2013D297. doi:10.1093/nar/gkaa991",
+      "Boman, H. G. (2003). Antibacterial peptides: basic facts and emerging concepts. Journal of Internal Medicine 254(3), 197\u2013215. doi:10.1046/j.1365-2796.2003.01228.x",
+    ]],
+    [HEX.coral, "C\u00e1tedra", [
+      "Material de clase de Enfoque Estad\u00edstico del Aprendizaje (2024). Maestr\u00eda en Explotaci\u00f3n de Datos, UBA.",
+    ]],
+  ];
+  // Se mide primero para poder dibujar la tarjeta detras: su alto depende del
+  // texto y fijarlo a mano dejaba la ultima referencia afuera.
+  const planos = [[0, 2], [1, 3]].map((idx) => {
+    let alto = 0;
+    const filas = [];
+    idx.forEach((gi, j) => {
+      const [col, titulo, items] = GRUPOS[gi];
+      if (j) alto += 0.26;
+      filas.push({ tipo: "titulo", col, texto: titulo, y: alto, h: 0.28 });
+      alto += 0.34;
+      items.forEach((ref) => {
+        const h = B.altoTexto(ref, ANCHO, 12, 1.16);
+        filas.push({ tipo: "ref", texto: ref, y: alto, h });
+        alto += h + 0.15;
+      });
+    });
+    return { filas, alto };
+  });
+  const ALTOT = Math.max(...planos.map((p) => p.alto)) + 0.52;
+  if (CY + ALTOT > CB + 0.2)
+    AVISOS.push(`diapositiva ${NUM} ("Referencias"): las columnas terminan en ${(CY + ALTOT).toFixed(2)}", fuera de la hoja`);
+  planos.forEach((plano, c) => {
+    const x = M + c * (COLW + 0.5);
+    tarjeta(s, { x, y: CY, w: COLW, h: ALTOT, fill: HEX.tinte, name: `columna ${c + 1}` });
+    plano.filas.forEach((f) => {
+      const yy = CY + 0.26 + f.y;
+      if (f.tipo === "titulo") {
+        s.addShape("ellipse", { x: x + 0.32, y: yy + 0.07, w: 0.15, h: 0.15,
+          fill: { color: f.col }, line: { width: 0 }, objectName: `punto ${f.texto}` });
+        s.addText(f.texto, { isTextBox: true, x: x + 0.6, y: yy, w: ANCHO - 0.28, h: f.h,
+          margin: 0, fontSize: 14, bold: true, color: HEX.tinta,
+          fontFace: THEME.headFontFace, valign: "middle", lineSpacingMultiple: 1.0 });
+      } else {
+        txt(s, f.texto, { x: x + 0.32, y: yy, w: ANCHO, h: f.h,
+          fontSize: 12, lineSpacingMultiple: 1.16 });
+      }
+    });
+  });
+  notas(s, "Referencias");
+}
+
+// =================================================== 42 · cierre
 {
   const s = pres.addSlide({ masterName: "CIERRE", sectionTitle: "Parte 3 · Resultados" });
   [2.9, 2.1, 1.3].forEach((d, i) => s.addShape("ellipse", {

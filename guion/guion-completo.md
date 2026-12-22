@@ -1,6 +1,6 @@
 # Guion completo
 
-*38 diapositivas · 6588 palabras · unos 51 minutos hablados a 130 palabras por minuto.*
+*39 diapositivas · 6608 palabras · unos 51 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -260,7 +260,7 @@ Lo que se gana es una garantía más fuerte: 90% dentro de cada clase, en lugar 
 
 ## ¿Se cumple la garantía?
 
-*Diapositivas 28 a 41 · unos 20 minutos.*
+*Diapositivas 28 a 42 · unos 20 minutos.*
 
 ### 28. Se parte en tres, no en dos  ·  ~1,5 min
 
@@ -420,7 +420,13 @@ La tercera es el precio. Cada garantía adicional cuesta conjuntos más amplios:
 
 Y la cuarta es la lección más transferible. En tres ocasiones atribuimos a las características del problema un desvío que provenía de nuestro procedimiento de evaluación. El supuesto del método es exigente, pero bastante menos que la disciplina necesaria para verificarlo sin sesgar el resultado de manera inadvertida.
 
-### 41. Gracias
+### 41. Referencias
+
+~10 s
+
+Estas son las referencias del trabajo. No las leemos: quedan en pantalla y están todas en el repositorio.
+
+### 42. Gracias
 
 Gracias.
 
