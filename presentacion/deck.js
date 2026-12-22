@@ -25,8 +25,14 @@ if (process.env.RANGO) {
 
 // ---- atajos a los numeros -------------------------------------------------
 const L = "Logistica|", R = "Random Forest|";
-const cob = DAT.cobertura, act = DAT.cob_activo, ina = DAT.cob_inactivo,
-      nose = DAT.no_se, dec = DAT.cob_top, mn = DAT.min, mx = DAT.max;
+// resumen.json trae 6 decimales para que nadie redondee dos veces, pero los
+// graficos muestran 3. Se redondea aca, una sola vez: asi la etiqueta sale
+// igual aunque quien abra el archivo ignore el codigo de formato -- Google
+// Slides, por ejemplo, escribe el valor crudo.
+const t3 = (o) => Object.fromEntries(Object.entries(o).map(
+  ([k, v]) => [k, v.map((x) => (x == null ? x : Math.round(x * 1000) / 1000))]));
+const cob = t3(DAT.cobertura), act = t3(DAT.cob_activo), ina = t3(DAT.cob_inactivo),
+      nose = t3(DAT.no_se), dec = t3(DAT.cob_top), mn = t3(DAT.min), mx = t3(DAT.max);
 const PE = ["al azar", "por compuesto", "por publicación", "pub. + cal. aparte"];
 const pc = (x, d = 0) => (100 * x).toFixed(d).replace(".", ",") + "%";
 const co = (x) => x.toFixed(3).replace(".", ",");
