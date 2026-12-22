@@ -861,7 +861,9 @@ pres.addSection({ title: "Parte 3 · Resultados" });
                   showValue: false, lineDataSymbol: "none", dataLabelPosition: "t" } },
   ], ejes({
     x: M, y: CY + 0.34, w: CW, h: CH - 0.34,
-    barGapWidthPct: 150, chartColors: [HEX.coral, HEX.verde],
+    // Azul el modelo solo, verde con conforme. Coral no: en la 33 y la 35 coral
+    // es la regresion logistica, y aca significaria otra cosa.
+    barGapWidthPct: 150, chartColors: [HEX.azul, HEX.verde],
     valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0%",
     dataLabelFormatCode: "0.0%", dataLabelFontSize: 14,
     dataLabelPosition: "ctr", dataLabelColor: HEX.blanco,
