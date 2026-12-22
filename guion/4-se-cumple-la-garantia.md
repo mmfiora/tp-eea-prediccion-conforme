@@ -1,6 +1,6 @@
 # ¿Se cumple la garantía?
 
-*14 diapositivas · 2624 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
+*14 diapositivas · 2622 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -30,7 +30,7 @@ Respecto de la escala del cómputo: los cuatro peldaños se corrieron con los do
 
 ### 30. Cada peldaño hace lo que promete  ·  ~1,5 min
 
-Esta tabla contabiliza, para cada peldaño, cuántos compuestos y cuántas publicaciones quedan de ambos lados simultáneamente. Muestra medido que cada peldaño hace efectivamente lo que declara, en lugar de que lo afirmemos nosotros.
+Esta tabla contabiliza, para cada peldaño, cuántos compuestos y cuántas publicaciones quedan de ambos lados simultáneamente. Es la verificación de que cada peldaño hace lo que promete: está medido, no afirmado.
 
 Primera columna: en el peldaño al azar hay 444 compuestos de ambos lados, es decir que el modelo entrena con un péptido y luego se lo evalúa con ese mismo péptido contra otra bacteria. Es la fuga anticipada en la primera parte. El segundo peldaño aparta compuestos y esa columna pasa a cero; el tercero aparta publicaciones y la columna de publicaciones pasa a cero también.
 
