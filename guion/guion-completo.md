@@ -1,6 +1,6 @@
 # Guion completo
 
-*36 diapositivas · 6445 palabras · unos 50 minutos hablados a 130 palabras por minuto.*
+*38 diapositivas · 6527 palabras · unos 50 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -8,7 +8,11 @@ Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal:
 
 ## Apertura
 
-*Diapositivas 2 a 4 · unos 5 minutos.*
+*Diapositivas 1 a 4 · unos 5 minutos.*
+
+### 1. GLM, Random Forest y predicción conforme
+
+Portada. Presentarse y nombrar el tema elegido de la lista de la cátedra: la comparación entre el enfoque GLM y la predicción conforme. Los datos salen de un proyecto real de búsqueda de péptidos antimicrobianos.
 
 ### 2. El problema  ·  ~1,5 min
 
@@ -256,7 +260,7 @@ Lo que se gana es una garantía más fuerte: 90% dentro de cada clase, en lugar 
 
 ## ¿Se cumple la garantía?
 
-*Diapositivas 28 a 40 · unos 20 minutos.*
+*Diapositivas 28 a 41 · unos 20 minutos.*
 
 ### 28. Se parte en tres, no en dos  ·  ~1,5 min
 
@@ -413,3 +417,9 @@ La segunda es la que más nos sorprendió: la predicción conforme no requiere u
 La tercera es el precio. Cada garantía adicional cuesta conjuntos más amplios: pasar de cobertura en promedio a cobertura por clase incrementa la proporción de "no sé". No hay forma de obtener una garantía más fuerte sin pagarla.
 
 Y la cuarta es la lección más transferible. En tres ocasiones atribuimos a las características del problema un desvío que provenía de nuestro procedimiento de evaluación. El supuesto del método es exigente, pero bastante menos que la disciplina necesaria para verificarlo sin sesgar el resultado de manera inadvertida.
+
+### 41. Gracias
+
+Gracias.
+
+Todo está en el repositorio: el script de R con el experimento completo, el notebook con los resultados y los gráficos, un documento con el marco teórico y las demostraciones, y el pipeline de preparación de datos que va de la base cruda al CSV final.

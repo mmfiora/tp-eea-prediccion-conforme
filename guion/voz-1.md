@@ -1,6 +1,6 @@
 # Voz 1 · El problema y los dos modelos
 
-*13 diapositivas · 2119 palabras · unos 16 minutos hablados a 130 palabras por minuto.*
+*14 diapositivas · 2154 palabras · unos 17 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -8,7 +8,11 @@ Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal:
 
 ## Apertura
 
-*Diapositivas 2 a 4 · unos 5 minutos.*
+*Diapositivas 1 a 4 · unos 5 minutos.*
+
+### 1. GLM, Random Forest y predicción conforme
+
+Portada. Presentarse y nombrar el tema elegido de la lista de la cátedra: la comparación entre el enfoque GLM y la predicción conforme. Los datos salen de un proyecto real de búsqueda de péptidos antimicrobianos.
 
 ### 2. El problema  ·  ~1,5 min
 

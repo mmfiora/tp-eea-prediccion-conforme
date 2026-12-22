@@ -70,8 +70,9 @@ def bloques():
             partes.append(actual)
             actual = {"nombre": titulo(d), "diapos": []}
             continue
-        if cual in ("PORTADA", "CIERRE"):
-            continue
+        # la portada y el cierre no son contenido, pero se hablan igual, asi
+        # que entran al guion como cualquier otra: las que no tienen notas se
+        # descartan mas abajo.
         tiempo, texto = notas(d)
         if texto:
             actual["diapos"].append({"n": i, "titulo": titulo(d),

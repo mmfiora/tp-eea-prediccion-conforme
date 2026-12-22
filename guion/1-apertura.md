@@ -1,8 +1,12 @@
 # Apertura
 
-*3 diapositivas · 600 palabras · unos 5 minutos hablados a 130 palabras por minuto.*
+*4 diapositivas · 635 palabras · unos 5 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
+
+### 1. GLM, Random Forest y predicción conforme
+
+Portada. Presentarse y nombrar el tema elegido de la lista de la cátedra: la comparación entre el enfoque GLM y la predicción conforme. Los datos salen de un proyecto real de búsqueda de péptidos antimicrobianos.
 
 ### 2. El problema  ·  ~1,5 min
 

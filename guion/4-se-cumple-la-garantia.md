@@ -1,6 +1,6 @@
 # ¿Se cumple la garantía?
 
-*13 diapositivas · 2577 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
+*14 diapositivas · 2624 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -159,3 +159,9 @@ La segunda es la que más nos sorprendió: la predicción conforme no requiere u
 La tercera es el precio. Cada garantía adicional cuesta conjuntos más amplios: pasar de cobertura en promedio a cobertura por clase incrementa la proporción de "no sé". No hay forma de obtener una garantía más fuerte sin pagarla.
 
 Y la cuarta es la lección más transferible. En tres ocasiones atribuimos a las características del problema un desvío que provenía de nuestro procedimiento de evaluación. El supuesto del método es exigente, pero bastante menos que la disciplina necesaria para verificarlo sin sesgar el resultado de manera inadvertida.
+
+### 41. Gracias
+
+Gracias.
+
+Todo está en el repositorio: el script de R con el experimento completo, el notebook con los resultados y los gráficos, un documento con el marco teórico y las demostraciones, y el pipeline de preparación de datos que va de la base cruda al CSV final.
