@@ -1,6 +1,6 @@
 # La predicción conforme
 
-*10 diapositivas · 1778 palabras · unos 14 minutos hablados a 130 palabras por minuto.*
+*10 diapositivas · 1773 palabras · unos 14 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -18,7 +18,7 @@ La predicción conforme aborda exactamente ese problema, y sin modificar el mode
 
 El cambio de perspectiva es el siguiente: en lugar de devolver una etiqueta, el método devuelve un conjunto de etiquetas.
 
-Siendo dos, hay tres resultados posibles. Si el conjunto contiene una sola, el método se compromete con esa respuesta. Si contiene las dos, declara que no tiene evidencia para descartar ninguna: es un "no sé" explícito. Y si resulta vacío, afirma algo más fuerte todavía, que el caso no se asemeja a nada de lo observado.
+Siendo dos, hay tres resultados posibles. Si el conjunto contiene una sola, el método se compromete con esa respuesta. Si contiene las dos, declara que no tiene evidencia para descartar ninguna: es un "no sé" explícito. Y si queda vacío, afirma algo más fuerte todavía, que el caso no se asemeja a nada de lo observado.
 
 Lo relevante del diseño es dónde queda alojada la incertidumbre. No se comunica con un número adicional, que puede atenderse o no, sino con el tamaño del conjunto, que es la respuesta misma. Cuando el método no tiene información suficiente, no le queda otra que ampliar el conjunto, y eso se ve.
 
@@ -32,21 +32,21 @@ Intercambiable significa que si se permuta el orden de los datos, la distribuci�
 
 Dos precisiones. La primera, que no equivale a independencia y es estrictamente más débil: todo conjunto independiente e idénticamente distribuido es intercambiable, pero la recíproca no vale. Los datos pueden estar correlacionados y ser igualmente intercambiables, siempre que ninguno sea especial. El método exige menos que la estadística habitual.
 
-La segunda, lo que no exige: ni normalidad, ni un tamaño mínimo de muestra y, sobre todo, ni que el modelo esté bien especificado. El modelo puede ser deficiente y la garantía se sostiene igual. Eso cuesta aceptarlo sin evidencia, de modo que en la tercera parte lo medimos.
+La segunda, lo que no exige: ni normalidad, ni un tamaño mínimo de muestra y, sobre todo, ni que el modelo esté bien especificado. El modelo puede ser deficiente y la garantía se sostiene igual. Eso cuesta aceptarlo sin evidencia, así que en la tercera parte lo medimos.
 
 ### 20. El puntaje de disconformidad  ·  ~1,5 min
 
-La pieza siguiente es el puntaje de disconformidad, que cuantifica cuán atípico le resulta al modelo un par formado por un caso y una etiqueta.
+La pieza siguiente es el puntaje de disconformidad, que mide cuán atípico le parece al modelo un par formado por un caso y una etiqueta.
 
 Hay muchas formas de definirlo; empleamos la más simple, la que figura en pantalla: uno menos la probabilidad que el modelo asignó a la etiqueta verdadera. Si informó activo con 0,95 y el caso era activo, el puntaje es 0,05, muy bajo, porque acertó con confianza. Si informó activo con 0,20 y el caso era activo, es 0,80, porque el error es considerable. Un puntaje alto indica que al modelo ese caso le resultó atípico.
 
-El puntaje usa la etiqueta verdadera, de modo que solo puede calcularse donde esa etiqueta se conoce. Por eso el método requerirá un conjunto de datos aparte con etiquetas conocidas: el conjunto de calibración.
+El puntaje usa la etiqueta verdadera, así que solo puede calcularse donde esa etiqueta se conoce. Por eso el método requerirá un conjunto de datos aparte con etiquetas conocidas: el conjunto de calibración.
 
-Y un punto importante: la elección del puntaje no afecta la validez de la garantía, cualquier función resulta admisible. Lo que sí se modifica es el tamaño de los conjuntos, es decir, la utilidad del resultado.
+Y un punto importante: la elección del puntaje no afecta la validez de la garantía, cualquier función sirve. Lo que sí se modifica es el tamaño de los conjuntos, es decir, la utilidad del resultado.
 
 ### 21. La vara: se ordenan los puntajes y se corta  ·  ~1,5 min
 
-Corresponde ahora establecer qué etiquetas ingresan al conjunto. Se requiere un umbral, y a ese umbral lo llamamos la vara.
+Falta establecer qué etiquetas entran al conjunto. Hace falta un umbral, y a ese umbral lo llamamos la vara.
 
 El procedimiento es el del esquema: se calculan los puntajes de todos los casos de calibración, se los ordena de menor a mayor y se toma el que ocupa la posición k. Ese valor queda por encima del 90% de los puntajes, es decir, por encima de todos salvo los más atípicos.
 
@@ -56,7 +56,7 @@ Trae además un piso, que es la otra tarjeta: con menos de nueve puntos de calib
 
 ### 22. Por qué funciona: contar posiciones  ·  ~1,5 min
 
-Este es el teorema, y lo llamativo es que la demostración resulta simple: alcanza con el esquema.
+Este es el teorema, y lo llamativo es que la demostración es simple: alcanza con el esquema.
 
 Si los n más uno puntajes son intercambiables, al ordenarlos de menor a mayor el puntaje del caso nuevo tiene la misma probabilidad de ocupar cualquiera de las n más uno posiciones; eso es exactamente lo que afirma la intercambiabilidad. Si se elige k de manera que arriba quede el 10% de las posiciones, el caso nuevo queda por encima de la vara a lo sumo el 10% de las veces, y quedar por encima de la vara equivale a que la etiqueta verdadera quede fuera del conjunto. Esa es la cobertura del 90% prometida.
 
@@ -90,11 +90,11 @@ Aquí está el límite teórico del método, que conviene conocer para no exigir
 
 Lo deseable sería cobertura condicional: que el 90% se cumpla para cada péptido concreto y no en promedio. Es decir, observar un candidato y saber que para él, específicamente, la garantía rige.
 
-Y resulta ser imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe volverse no informativo. En regresión eso toma la forma de intervalos de longitud infinita; en clasificación, que es nuestro caso, la forma es un conjunto que trae todas las clases y por lo tanto no dice nada. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
+Y es imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe volverse no informativo. En regresión eso toma la forma de intervalos de longitud infinita; en clasificación, que es nuestro caso, la forma es un conjunto que trae todas las clases y por lo tanto no dice nada. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
 
 Lo que sí puede obtenerse es algo intermedio: cobertura condicional a grupos, con la condición de que los grupos se definan de antemano y no después de observar los datos. Esa es la idea de Mondrian, que se trata a continuación.
 
-Y es también el motivo por el cual la tercera pregunta del trabajo resulta legítima: nada garantiza de antemano que la cobertura se cumpla dentro del subgrupo de los mejores candidatos.
+Y es también el motivo por el cual la tercera pregunta del trabajo es legítima: nada garantiza de antemano que la cobertura se cumpla dentro del subgrupo de los mejores candidatos.
 
 ### 26. Mondrian: una vara por clase  ·  ~1,5 min
 

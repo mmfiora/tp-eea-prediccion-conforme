@@ -1,6 +1,6 @@
 # Voz 1 · El problema y los dos modelos
 
-*14 diapositivas · 2168 palabras · unos 17 minutos hablados a 130 palabras por minuto.*
+*14 diapositivas · 2188 palabras · unos 17 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -26,7 +26,7 @@ Nuestra pregunta es la más elemental: qué significa ese 0,87. Cabría esperar 
 
 ### 3. No compiten: contestan preguntas distintas  ·  ~1,5 min
 
-El tema que elegimos de la lista de la cátedra es la comparación entre el enfoque GLM y la predicción conforme. Conviene precisar a qué nivel se establece, porque no comparamos dos modelos sino dos marcos: ambos responden de dónde proviene la incertidumbre, y lo hacen de maneras opuestas.
+El tema que elegimos de la lista de la cátedra es la comparación entre el enfoque GLM y la predicción conforme. Y hay que precisar a qué nivel se establece, porque no comparamos dos modelos sino dos marcos: ambos responden de dónde proviene la incertidumbre, y lo hacen de maneras opuestas.
 
 El GLM entrega mucho: errores estándar, intervalos de confianza y test sobre cada coeficiente. Pero todo eso vale bajo una condición, que el modelo esté bien especificado, es decir que la familia y el enlace sean los que generaron los datos. Si no se cumple, los intervalos y los test dejan de ser lo que declaran ser. Supuestos fuertes, conclusiones fuertes.
 
@@ -44,7 +44,7 @@ Esa frase afirma menos de lo que parece, y por eso la desagregamos en tres pregu
 
 La primera es la directa: si al aplicar el procedimiento sobre muchos casos nuevos la etiqueta verdadera cae dentro en el 90% de ellos.
 
-La segunda surge de que se trata de un promedio: un 90% global puede obtenerse cubriendo el 97% de una clase y el 80% de la otra, de modo que preguntamos si se cumple también dentro de cada clase.
+La segunda surge de que se trata de un promedio: un 90% global puede obtenerse cubriendo el 97% de una clase y el 80% de la otra, así que preguntamos si se cumple también dentro de cada clase.
 
 Y la tercera es la que importa en la práctica: en el laboratorio no se sintetizan todos los candidatos, sino los veinte mejor ranqueados, y la pregunta es si la garantía vale dentro de ese subgrupo.
 
@@ -74,7 +74,7 @@ Una fila no es un péptido: es un ensayo. Un péptido contra una bacteria, en un
 
 Por qué importa: si para validar se parten estas filas al azar, el mismo péptido queda de los dos lados; el modelo entrena con él contra una bacteria y se lo evalúa con el mismo péptido contra otra. No es un dato nuevo sino casi el mismo dato, y eso infla cualquier medición de desempeño.
 
-Y es exactamente lo que pondrá en duda el supuesto de la predicción conforme. Conviene retener los dos números: 3.185 filas, 790 compuestos.
+Y es exactamente lo que pondrá en duda el supuesto de la predicción conforme. Dos números para retener: 3.185 filas, 790 compuestos.
 
 ### 8. De 8.193 a 3.185: se va el 61%  ·  ~1 min
 
@@ -96,7 +96,7 @@ Queda justificar por qué no alcanzaba con una regresión lineal, siendo la resp
 
 Aquí lo verificamos. Se toma la densidad de una Bernoulli, se la reescribe como exponencial del logaritmo y se obtiene exactamente la forma de la familia anterior, con el logit de pi como parámetro natural. Esto responde una pregunta que nos planteamos varias veces en el grupo: la regresión logística no se asemeja a un GLM, es un GLM, y esta derivación lo demuestra.
 
-De allí se obtiene también que el enlace canónico es el logit, que es el que utilizamos, y de sus tres consecuencias nos interesa una: la log-verosimilitud resulta cóncava. Si es cóncava existe un único máximo, de modo que si el máximo existe, se lo encuentra. Ese "si existe" será importante dos diapositivas más adelante.
+De allí se obtiene también que el enlace canónico es el logit, que es el que utilizamos, y de sus tres consecuencias nos interesa una: la log-verosimilitud es cóncava. Si es cóncava, todo máximo local es global, así que si el máximo existe, el algoritmo lo encuentra. Ese "si existe" será importante dos diapositivas más adelante.
 
 ### 11. Se estima con IRLS  ·  ~0,5 min
 
@@ -112,7 +112,7 @@ Aquí está lo que aporta el GLM y que un modelo de caja negra no puede aportar.
 
 En primer lugar, cada coeficiente admite interpretación: el coeficiente no es el odds ratio, lo es su exponencial: e elevado a beta es el factor por el que se multiplica la chance de que el péptido sea activo cuando ese descriptor aumenta una unidad y los demás se mantienen fijos. Para un proyecto que busca entender qué propiedades gobiernan la actividad, eso no es accesorio: es el objetivo.
 
-En segundo lugar, de la teoría asintótica general de la familia se obtiene que el estimador es asintóticamente normal, y de allí se desprenden los errores estándar, los intervalos de confianza, los test de Wald y la devianza.
+En segundo lugar, de la teoría asintótica general de la familia se obtiene que el estimador es asintóticamente normal, y de ahí salen los errores estándar, los intervalos de confianza, los test de Wald y la devianza.
 
 Para comparar utilizamos un Random Forest, que es el segundo modelo del trabajo y que presentamos unas diapositivas más adelante. Predice mejor, acierta el 82% frente al 69% de la logística, y sin embargo no puede decir nada de lo anterior: no tiene coeficientes que interpretar ni distribución asintótica de la cual obtener un intervalo. Esa es la diferencia entre un modelo estadístico y un predictor.
 
@@ -120,7 +120,7 @@ Para comparar utilizamos un Random Forest, que es el segundo modelo del trabajo 
 
 Esta es la parte del trabajo que más nos enseñó.
 
-Señalamos que la log-verosimilitud es cóncava, de modo que si el máximo existe es único. El problema está en ese "si existe".
+Señalamos que la log-verosimilitud es cóncava, y eso garantiza que todo máximo local sea global. Que además sea único pide algo más: concavidad estricta, que acá vale mientras la matriz de diseño tenga rango completo. El problema está en ese "si existe".
 
 Considérese una bacteria que aparece en una sola fila, y que en esa fila el péptido resultó activo. Como la especie entra al modelo como variable, hay que estimarle un coeficiente, y en la escala de la pantalla se ve qué pasa: cuanto más grande el coeficiente, mejor acierta esa única fila, y nada lo detiene, porque no hay ninguna otra fila de esa bacteria que haya resultado inactiva y penalice la exageración. El coeficiente crece sin límite.
 
@@ -144,6 +144,6 @@ Esta diapositiva establece algo que rige para todo lo que sigue: usamos dos mode
 
 El primero es la regresión logística, el GLM del que veníamos hablando. El segundo, un Random Forest de 300 árboles, sin ajuste de hiperparámetros. En el escenario más benigno, el que parte las filas al azar, la logística acierta el 69% y el Random Forest el 82%.
 
-El motivo de usar dos: a la predicción conforme le resulta indistinto cuál se le provea, admite cualquier puntaje y la garantía se sostiene igual. Esa es precisamente la propiedad que queremos poner a prueba, y la única manera de hacerlo es proveerle un modelo de buen desempeño y uno de desempeño menor, y verificar si con ambos cumple.
+El motivo de usar dos: a la predicción conforme le da igual cuál se le dé: admite cualquier puntaje y la garantía se sostiene igual. Esa es precisamente la propiedad que queremos poner a prueba, y la única manera de hacerlo es proveerle un modelo de buen desempeño y uno de desempeño menor, y verificar si con ambos cumple.
 
 Y respecto de los hiperparámetros, que no ajustamos: medida con validación anidada, la búsqueda desplaza el AUC en dos milésimas; medida sin anidar, aparentaba dos puntos de ganancia. Esa diferencia es el primero de los tres sesgos de selección de la tercera parte.

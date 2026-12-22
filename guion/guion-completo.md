@@ -1,6 +1,6 @@
 # Guion completo
 
-*38 diapositivas · 6639 palabras · unos 51 minutos hablados a 130 palabras por minuto.*
+*38 diapositivas · 6654 palabras · unos 51 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -26,7 +26,7 @@ Nuestra pregunta es la más elemental: qué significa ese 0,87. Cabría esperar 
 
 ### 3. No compiten: contestan preguntas distintas  ·  ~1,5 min
 
-El tema que elegimos de la lista de la cátedra es la comparación entre el enfoque GLM y la predicción conforme. Conviene precisar a qué nivel se establece, porque no comparamos dos modelos sino dos marcos: ambos responden de dónde proviene la incertidumbre, y lo hacen de maneras opuestas.
+El tema que elegimos de la lista de la cátedra es la comparación entre el enfoque GLM y la predicción conforme. Y hay que precisar a qué nivel se establece, porque no comparamos dos modelos sino dos marcos: ambos responden de dónde proviene la incertidumbre, y lo hacen de maneras opuestas.
 
 El GLM entrega mucho: errores estándar, intervalos de confianza y test sobre cada coeficiente. Pero todo eso vale bajo una condición, que el modelo esté bien especificado, es decir que la familia y el enlace sean los que generaron los datos. Si no se cumple, los intervalos y los test dejan de ser lo que declaran ser. Supuestos fuertes, conclusiones fuertes.
 
@@ -44,7 +44,7 @@ Esa frase afirma menos de lo que parece, y por eso la desagregamos en tres pregu
 
 La primera es la directa: si al aplicar el procedimiento sobre muchos casos nuevos la etiqueta verdadera cae dentro en el 90% de ellos.
 
-La segunda surge de que se trata de un promedio: un 90% global puede obtenerse cubriendo el 97% de una clase y el 80% de la otra, de modo que preguntamos si se cumple también dentro de cada clase.
+La segunda surge de que se trata de un promedio: un 90% global puede obtenerse cubriendo el 97% de una clase y el 80% de la otra, así que preguntamos si se cumple también dentro de cada clase.
 
 Y la tercera es la que importa en la práctica: en el laboratorio no se sintetizan todos los candidatos, sino los veinte mejor ranqueados, y la pregunta es si la garantía vale dentro de ese subgrupo.
 
@@ -74,7 +74,7 @@ Una fila no es un péptido: es un ensayo. Un péptido contra una bacteria, en un
 
 Por qué importa: si para validar se parten estas filas al azar, el mismo péptido queda de los dos lados; el modelo entrena con él contra una bacteria y se lo evalúa con el mismo péptido contra otra. No es un dato nuevo sino casi el mismo dato, y eso infla cualquier medición de desempeño.
 
-Y es exactamente lo que pondrá en duda el supuesto de la predicción conforme. Conviene retener los dos números: 3.185 filas, 790 compuestos.
+Y es exactamente lo que pondrá en duda el supuesto de la predicción conforme. Dos números para retener: 3.185 filas, 790 compuestos.
 
 ### 8. De 8.193 a 3.185: se va el 61%  ·  ~1 min
 
@@ -96,7 +96,7 @@ Queda justificar por qué no alcanzaba con una regresión lineal, siendo la resp
 
 Aquí lo verificamos. Se toma la densidad de una Bernoulli, se la reescribe como exponencial del logaritmo y se obtiene exactamente la forma de la familia anterior, con el logit de pi como parámetro natural. Esto responde una pregunta que nos planteamos varias veces en el grupo: la regresión logística no se asemeja a un GLM, es un GLM, y esta derivación lo demuestra.
 
-De allí se obtiene también que el enlace canónico es el logit, que es el que utilizamos, y de sus tres consecuencias nos interesa una: la log-verosimilitud resulta cóncava. Si es cóncava existe un único máximo, de modo que si el máximo existe, se lo encuentra. Ese "si existe" será importante dos diapositivas más adelante.
+De allí se obtiene también que el enlace canónico es el logit, que es el que utilizamos, y de sus tres consecuencias nos interesa una: la log-verosimilitud es cóncava. Si es cóncava, todo máximo local es global, así que si el máximo existe, el algoritmo lo encuentra. Ese "si existe" será importante dos diapositivas más adelante.
 
 ### 11. Se estima con IRLS  ·  ~0,5 min
 
@@ -112,7 +112,7 @@ Aquí está lo que aporta el GLM y que un modelo de caja negra no puede aportar.
 
 En primer lugar, cada coeficiente admite interpretación: el coeficiente no es el odds ratio, lo es su exponencial: e elevado a beta es el factor por el que se multiplica la chance de que el péptido sea activo cuando ese descriptor aumenta una unidad y los demás se mantienen fijos. Para un proyecto que busca entender qué propiedades gobiernan la actividad, eso no es accesorio: es el objetivo.
 
-En segundo lugar, de la teoría asintótica general de la familia se obtiene que el estimador es asintóticamente normal, y de allí se desprenden los errores estándar, los intervalos de confianza, los test de Wald y la devianza.
+En segundo lugar, de la teoría asintótica general de la familia se obtiene que el estimador es asintóticamente normal, y de ahí salen los errores estándar, los intervalos de confianza, los test de Wald y la devianza.
 
 Para comparar utilizamos un Random Forest, que es el segundo modelo del trabajo y que presentamos unas diapositivas más adelante. Predice mejor, acierta el 82% frente al 69% de la logística, y sin embargo no puede decir nada de lo anterior: no tiene coeficientes que interpretar ni distribución asintótica de la cual obtener un intervalo. Esa es la diferencia entre un modelo estadístico y un predictor.
 
@@ -120,7 +120,7 @@ Para comparar utilizamos un Random Forest, que es el segundo modelo del trabajo 
 
 Esta es la parte del trabajo que más nos enseñó.
 
-Señalamos que la log-verosimilitud es cóncava, de modo que si el máximo existe es único. El problema está en ese "si existe".
+Señalamos que la log-verosimilitud es cóncava, y eso garantiza que todo máximo local sea global. Que además sea único pide algo más: concavidad estricta, que acá vale mientras la matriz de diseño tenga rango completo. El problema está en ese "si existe".
 
 Considérese una bacteria que aparece en una sola fila, y que en esa fila el péptido resultó activo. Como la especie entra al modelo como variable, hay que estimarle un coeficiente, y en la escala de la pantalla se ve qué pasa: cuanto más grande el coeficiente, mejor acierta esa única fila, y nada lo detiene, porque no hay ninguna otra fila de esa bacteria que haya resultado inactiva y penalice la exageración. El coeficiente crece sin límite.
 
@@ -144,7 +144,7 @@ Esta diapositiva establece algo que rige para todo lo que sigue: usamos dos mode
 
 El primero es la regresión logística, el GLM del que veníamos hablando. El segundo, un Random Forest de 300 árboles, sin ajuste de hiperparámetros. En el escenario más benigno, el que parte las filas al azar, la logística acierta el 69% y el Random Forest el 82%.
 
-El motivo de usar dos: a la predicción conforme le resulta indistinto cuál se le provea, admite cualquier puntaje y la garantía se sostiene igual. Esa es precisamente la propiedad que queremos poner a prueba, y la única manera de hacerlo es proveerle un modelo de buen desempeño y uno de desempeño menor, y verificar si con ambos cumple.
+El motivo de usar dos: a la predicción conforme le da igual cuál se le dé: admite cualquier puntaje y la garantía se sostiene igual. Esa es precisamente la propiedad que queremos poner a prueba, y la única manera de hacerlo es proveerle un modelo de buen desempeño y uno de desempeño menor, y verificar si con ambos cumple.
 
 Y respecto de los hiperparámetros, que no ajustamos: medida con validación anidada, la búsqueda desplaza el AUC en dos milésimas; medida sin anidar, aparentaba dos puntos de ganancia. Esa diferencia es el primero de los tres sesgos de selección de la tercera parte.
 
@@ -168,7 +168,7 @@ La predicción conforme aborda exactamente ese problema, y sin modificar el mode
 
 El cambio de perspectiva es el siguiente: en lugar de devolver una etiqueta, el método devuelve un conjunto de etiquetas.
 
-Siendo dos, hay tres resultados posibles. Si el conjunto contiene una sola, el método se compromete con esa respuesta. Si contiene las dos, declara que no tiene evidencia para descartar ninguna: es un "no sé" explícito. Y si resulta vacío, afirma algo más fuerte todavía, que el caso no se asemeja a nada de lo observado.
+Siendo dos, hay tres resultados posibles. Si el conjunto contiene una sola, el método se compromete con esa respuesta. Si contiene las dos, declara que no tiene evidencia para descartar ninguna: es un "no sé" explícito. Y si queda vacío, afirma algo más fuerte todavía, que el caso no se asemeja a nada de lo observado.
 
 Lo relevante del diseño es dónde queda alojada la incertidumbre. No se comunica con un número adicional, que puede atenderse o no, sino con el tamaño del conjunto, que es la respuesta misma. Cuando el método no tiene información suficiente, no le queda otra que ampliar el conjunto, y eso se ve.
 
@@ -182,21 +182,21 @@ Intercambiable significa que si se permuta el orden de los datos, la distribuci�
 
 Dos precisiones. La primera, que no equivale a independencia y es estrictamente más débil: todo conjunto independiente e idénticamente distribuido es intercambiable, pero la recíproca no vale. Los datos pueden estar correlacionados y ser igualmente intercambiables, siempre que ninguno sea especial. El método exige menos que la estadística habitual.
 
-La segunda, lo que no exige: ni normalidad, ni un tamaño mínimo de muestra y, sobre todo, ni que el modelo esté bien especificado. El modelo puede ser deficiente y la garantía se sostiene igual. Eso cuesta aceptarlo sin evidencia, de modo que en la tercera parte lo medimos.
+La segunda, lo que no exige: ni normalidad, ni un tamaño mínimo de muestra y, sobre todo, ni que el modelo esté bien especificado. El modelo puede ser deficiente y la garantía se sostiene igual. Eso cuesta aceptarlo sin evidencia, así que en la tercera parte lo medimos.
 
 ### 20. El puntaje de disconformidad  ·  ~1,5 min
 
-La pieza siguiente es el puntaje de disconformidad, que cuantifica cuán atípico le resulta al modelo un par formado por un caso y una etiqueta.
+La pieza siguiente es el puntaje de disconformidad, que mide cuán atípico le parece al modelo un par formado por un caso y una etiqueta.
 
 Hay muchas formas de definirlo; empleamos la más simple, la que figura en pantalla: uno menos la probabilidad que el modelo asignó a la etiqueta verdadera. Si informó activo con 0,95 y el caso era activo, el puntaje es 0,05, muy bajo, porque acertó con confianza. Si informó activo con 0,20 y el caso era activo, es 0,80, porque el error es considerable. Un puntaje alto indica que al modelo ese caso le resultó atípico.
 
-El puntaje usa la etiqueta verdadera, de modo que solo puede calcularse donde esa etiqueta se conoce. Por eso el método requerirá un conjunto de datos aparte con etiquetas conocidas: el conjunto de calibración.
+El puntaje usa la etiqueta verdadera, así que solo puede calcularse donde esa etiqueta se conoce. Por eso el método requerirá un conjunto de datos aparte con etiquetas conocidas: el conjunto de calibración.
 
-Y un punto importante: la elección del puntaje no afecta la validez de la garantía, cualquier función resulta admisible. Lo que sí se modifica es el tamaño de los conjuntos, es decir, la utilidad del resultado.
+Y un punto importante: la elección del puntaje no afecta la validez de la garantía, cualquier función sirve. Lo que sí se modifica es el tamaño de los conjuntos, es decir, la utilidad del resultado.
 
 ### 21. La vara: se ordenan los puntajes y se corta  ·  ~1,5 min
 
-Corresponde ahora establecer qué etiquetas ingresan al conjunto. Se requiere un umbral, y a ese umbral lo llamamos la vara.
+Falta establecer qué etiquetas entran al conjunto. Hace falta un umbral, y a ese umbral lo llamamos la vara.
 
 El procedimiento es el del esquema: se calculan los puntajes de todos los casos de calibración, se los ordena de menor a mayor y se toma el que ocupa la posición k. Ese valor queda por encima del 90% de los puntajes, es decir, por encima de todos salvo los más atípicos.
 
@@ -206,7 +206,7 @@ Trae además un piso, que es la otra tarjeta: con menos de nueve puntos de calib
 
 ### 22. Por qué funciona: contar posiciones  ·  ~1,5 min
 
-Este es el teorema, y lo llamativo es que la demostración resulta simple: alcanza con el esquema.
+Este es el teorema, y lo llamativo es que la demostración es simple: alcanza con el esquema.
 
 Si los n más uno puntajes son intercambiables, al ordenarlos de menor a mayor el puntaje del caso nuevo tiene la misma probabilidad de ocupar cualquiera de las n más uno posiciones; eso es exactamente lo que afirma la intercambiabilidad. Si se elige k de manera que arriba quede el 10% de las posiciones, el caso nuevo queda por encima de la vara a lo sumo el 10% de las veces, y quedar por encima de la vara equivale a que la etiqueta verdadera quede fuera del conjunto. Esa es la cobertura del 90% prometida.
 
@@ -240,11 +240,11 @@ Aquí está el límite teórico del método, que conviene conocer para no exigir
 
 Lo deseable sería cobertura condicional: que el 90% se cumpla para cada péptido concreto y no en promedio. Es decir, observar un candidato y saber que para él, específicamente, la garantía rige.
 
-Y resulta ser imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe volverse no informativo. En regresión eso toma la forma de intervalos de longitud infinita; en clasificación, que es nuestro caso, la forma es un conjunto que trae todas las clases y por lo tanto no dice nada. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
+Y es imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe volverse no informativo. En regresión eso toma la forma de intervalos de longitud infinita; en clasificación, que es nuestro caso, la forma es un conjunto que trae todas las clases y por lo tanto no dice nada. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
 
 Lo que sí puede obtenerse es algo intermedio: cobertura condicional a grupos, con la condición de que los grupos se definan de antemano y no después de observar los datos. Esa es la idea de Mondrian, que se trata a continuación.
 
-Y es también el motivo por el cual la tercera pregunta del trabajo resulta legítima: nada garantiza de antemano que la cobertura se cumpla dentro del subgrupo de los mejores candidatos.
+Y es también el motivo por el cual la tercera pregunta del trabajo es legítima: nada garantiza de antemano que la cobertura se cumpla dentro del subgrupo de los mejores candidatos.
 
 ### 26. Mondrian: una vara por clase  ·  ~1,5 min
 
@@ -292,7 +292,7 @@ Esta tabla contabiliza, para cada escalón, cuántos compuestos y cuántas publi
 
 Primera columna: en el escalón al azar hay 444 compuestos de ambos lados, es decir que el modelo entrena con un péptido y luego se lo evalúa con ese mismo péptido contra otra bacteria. Es la fuga anticipada en la primera parte. El segundo escalón aparta compuestos y esa columna pasa a cero; el tercero aparta publicaciones y la columna de publicaciones pasa a cero también.
 
-Corresponde ahora atender a la última columna, que es la que modificó el trabajo: cuántas publicaciones comparten el entrenamiento y la calibración. En los tres primeros escalones son entre 92 y 121. Nos esforzábamos en separar la prueba mientras calibrábamos con publicaciones que el modelo prácticamente conocía, y la vara proviene precisamente de allí.
+Vamos ahora a la última columna, que es la que modificó el trabajo: cuántas publicaciones comparten el entrenamiento y la calibración. En los tres primeros escalones son entre 92 y 121. Nos esforzábamos en separar la prueba mientras calibrábamos con publicaciones que el modelo prácticamente conocía, y la vara proviene precisamente de allí.
 
 El cuarto escalón lleva esa columna a cero. Lo incorporamos después de una revisión interna del grupo, y fue el cambio más importante que realizamos.
 
@@ -302,7 +302,7 @@ Antes de los resultados, la advertencia metodológica más importante del trabaj
 
 Medimos dos cantidades, y van siempre juntas. La cobertura: la proporción de casos en que la etiqueta verdadera quedó dentro del conjunto, que es la promesa, con objetivo 0,90. Y el tamaño del conjunto, que aquí se resume en la proporción de casos en que el conjunto contuvo las dos etiquetas, es decir la proporción de "no sé". Ese es el precio.
 
-Van juntas porque la cobertura por sí sola no permite evaluar nada. Un método que responda siempre el conjunto con las dos etiquetas alcanza cobertura 100%: cumple la promesa a la perfección y carece por completo de utilidad, porque nunca se pronuncia. La cobertura resulta fácil de alcanzar si el precio es indiferente.
+Van juntas porque la cobertura por sí sola no permite evaluar nada. Un método que responda siempre el conjunto con las dos etiquetas alcanza cobertura 100%: cumple la promesa a la perfección y carece por completo de utilidad, porque nunca se pronuncia. La cobertura es fácil de alcanzar si el precio da lo mismo.
 
 Y medimos otras dos coberturas, que responden las preguntas dos y tres de la hipótesis: la de dentro de cada clase, y la del 10% mejor ranqueado, que es lo que denominamos el decil superior.
 
@@ -310,13 +310,13 @@ Y medimos otras dos coberturas, que responden las preguntas dos y tres de la hip
 
 Primer resultado, y es el que confirma la teoría.
 
-Estamos en el escalón al azar, donde la intercambiabilidad se cumple por construcción, de modo que aquí el método debería funcionar con exactitud. Y así ocurre: la cobertura resulta 0,902 con la logística y 0,903 con el Random Forest, frente a un objetivo de 0,90.
+Estamos en el escalón al azar, donde la intercambiabilidad se cumple por construcción, así que acá el método debería funcionar con exactitud. Y así ocurre: la cobertura da 0,902 con la logística y 0,903 con el Random Forest, frente a un objetivo de 0,90.
 
 Las barras azules corresponden a los modelos por sí solos, sin conforme: 0,691 la logística y 0,821 el Random Forest. Esos son sus porcentajes de acierto, muy por debajo del 90% que sus probabilidades sugerían, y esa distancia es la brecha mencionada antes.
 
 El punto central: el modelo de menor desempeño también alcanza el 90%. La logística, que acierta 69 de cada 100, con conforme cubre 90 de cada 100. Y conviene subrayar qué no hizo falta para conseguirlo: no mejoramos el modelo, no lo reentrenamos, no tocamos ningún hiperparámetro. Las probabilidades que ingresan son exactamente las mismas; lo único que cambió es cómo se las convierte en una decisión.
 
-En consecuencia, la predicción conforme no requiere un buen modelo. Requiere un modelo honesto, y honesto significa aquí calibrado contra datos que no observó.
+Entonces: la predicción conforme no requiere un buen modelo. Requiere un modelo honesto, y honesto significa aquí calibrado contra datos que no observó.
 
 ### 33. Un modelo peor paga su error en ambigüedad  ·  ~1,5 min
 
@@ -326,7 +326,7 @@ Aquí está la proporción de "no sé" a lo largo de los cuatro escalones. En el
 
 Esa es la formulación que resume el resultado: un modelo de menor desempeño no pierde validez, paga su error en ambigüedad. La predicción conforme no corrige al modelo deficiente, lo obliga a explicitar esa deficiencia, y se la hace explicitar en forma de conjuntos más amplios.
 
-Obsérvese además cómo crece la proporción de "no sé" al avanzar hacia la derecha, con ambos modelos. Cuanto más exigente el escenario, más ambiguo debe volverse el método para sostener la misma promesa, hasta el 69% de la logística en el último escalón.
+Y hay algo más: la proporción de "no sé" crece al avanzar hacia la derecha, con los dos modelos. Cuanto más exigente el escenario, más ambiguo debe volverse el método para sostener la misma promesa, hasta el 69% de la logística en el último escalón.
 
 Eso, enunciado en general, es la conclusión del trabajo: la garantía no es gratuita, y su precio se paga en ambigüedad.
 
@@ -334,9 +334,9 @@ Eso, enunciado en general, es la conclusión del trabajo: la garantía no es gra
 
 Segundo resultado, y es el que estuvo a punto de pasar inadvertido.
 
-Atendiendo únicamente a la cobertura global, Mondrian parecía no aportar nada: en el escalón al azar resulta 0,902 frente a 0,903 del conforme común. Estuvimos a punto de retirarlo del trabajo, hasta que medimos la cobertura dentro de cada clase, que es lo que muestra el gráfico.
+Atendiendo únicamente a la cobertura global, Mondrian parecía no aportar nada: en el escalón al azar da 0,902 frente a 0,903 del conforme común. Estuvimos a punto de retirarlo del trabajo, hasta que medimos la cobertura dentro de cada clase, que es lo que muestra el gráfico.
 
-Obsérvese el panel izquierdo, conforme con una sola vara, en el escalón por publicación: cubre el 93% de los activos y el 71% de los inactivos. El promedio da 0,837 y parece razonable, pero dentro hay una clase a la que el método le falla por veinte puntos.
+En el panel izquierdo, conforme con una sola vara, en el escalón por publicación: cubre el 93% de los activos y el 71% de los inactivos. El promedio da 0,837 y parece razonable, pero dentro hay una clase a la que el método le falla por veinte puntos.
 
 Es el mecanismo que anticipamos con los dos umbrales: con una sola vara el método alcanza el promedio apoyándose en la clase mayoritaria, los activos, que son el 58% de los datos y los casos más fáciles. En el panel derecho Mondrian empareja: 87,3 y 83,6, y la brecha entre clases pasa de 22 puntos a menos de 4.
 
@@ -352,7 +352,7 @@ Siguiendo la línea del Random Forest: parte exactamente en 0,903 en el escalón
 
 La lectura inmediata, y la que hicimos nosotros al principio, era esta: cuando el péptido proviene de otro laboratorio, la intercambiabilidad se rompe, y rota la intercambiabilidad se pierde la garantía.
 
-Corresponde señalar algo sobre la forma de la caída: desciende a 0,837, no a 0,50. El método se degrada de manera gradual. Es un hallazgo empírico y resulta relevante porque la teoría allí no promete nada: rota la intercambiabilidad, la cobertura podría haber tomado cualquier valor.
+Y algo sobre la forma de la caída: desciende a 0,837, no a 0,50. El método se degrada de manera gradual. Es un hallazgo empírico, y es relevante porque la teoría allí no promete nada: rota la intercambiabilidad, la cobertura podría haber tomado cualquier valor.
 
 Pero el cuarto punto de ambas líneas, el que vuelve a ascender, nos obligó a revisar la explicación.
 
@@ -360,13 +360,13 @@ Pero el cuarto punto de ambas líneas, el que vuelve a ascender, nos obligó a r
 
 Esta es la diapositiva que concentra el hallazgo principal del trabajo.
 
-Al incorporar el cuarto escalón —el que aparta publicaciones también para calibrar— la cobertura observada retornó de 0,837 a 0,901. Conviene ser preciso: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, de modo que la intercambiabilidad no queda restituida; lo que mostramos es que el desvío desaparece en la medición.
+Al incorporar el cuarto escalón —el que aparta publicaciones también para calibrar— la cobertura observada retornó de 0,837 a 0,901. Y acá hay que ser preciso: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, así que la intercambiabilidad no queda restituida; lo que mostramos es que el desvío desaparece en la medición.
 
-Los dos primeros renglones son la disconformidad media del modelo en calibración y en prueba. Conviene precisar qué es: el promedio de uno menos la probabilidad que el modelo le asignó a la etiqueta verdadera. No es la tasa de clasificación incorrecta; es exactamente la cantidad con la que se construye la vara, y por eso es la que corresponde mirar acá. En el escalón 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 51% más de disconformidad en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
+Los dos primeros renglones son la disconformidad media del modelo en calibración y en prueba. Qué es, con precisión: el promedio de uno menos la probabilidad que el modelo le asignó a la etiqueta verdadera. No es la tasa de clasificación incorrecta; es exactamente la cantidad con la que se construye la vara, y por eso es la que corresponde mirar acá. En el escalón 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 51% más de disconformidad en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
 
-En el escalón 4 ambos errores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara resulta 0,701 y la cobertura 0,901.
+En el escalón 4 ambos errores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara da 0,701 y la cobertura 0,901.
 
-Corresponde una salvedad: entre un escalón y el otro no cambia solo la calibración, también cambia el entrenamiento, porque las publicaciones apartadas salen del conjunto de ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra de la mejora: el escalón 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,391 contra 0,388. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
+Y una salvedad: entre un escalón y el otro no cambia solo la calibración, también cambia el entrenamiento, porque las publicaciones apartadas salen del conjunto de ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra de la mejora: el escalón 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,391 contra 0,388. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
 
 La conclusión: el escalón 3 no fallaba porque los péptidos vinieran de otro laboratorio, fallaba porque medíamos el error del modelo con los casos en los que menos se equivoca. Y el precio corresponde señalarlo: la proporción de "no sé" asciende del 32% al 53%.
 
@@ -400,11 +400,11 @@ Una nota metodológica que vale la pena, porque pocos trabajos la incluyen y a n
 
 Cada escenario se corrió 25 veces, con particiones distintas. Una sola corrida no alcanza: una partición es un sorteo, y qué filas quedan de cada lado modifica el resultado.
 
-Obsérvense los rangos de la tabla. El escalón por publicación va de 0,769 a 0,889; el cuarto, de 0,830 a 0,951. Se superponen, de modo que quien corra una sola vez puede obtener 0,889 en el escalón 3 y 0,830 en el cuarto, y concluir lo contrario de lo correcto. No es hipotético: la primera partición que corrimos del cuarto escalón dio 0,830.
+Los rangos de la tabla lo muestran. El escalón por publicación va de 0,769 a 0,889; el cuarto, de 0,830 a 0,951. Se superponen, así que quien corra una sola vez puede obtener 0,889 en el escalón 3 y 0,830 en el cuarto, y concluir lo contrario de lo correcto. No es hipotético: la primera partición que corrimos del cuarto escalón dio 0,830.
 
 Ahora bien, esos rangos comparan corridas sueltas. Comparadas de a pares —la misma partición en un escalón y en el otro— el resultado es mucho más firme: el bosque mejora en las 25 particiones, sin una sola excepción, con una mejora mínima de 0,014 y media de 0,064. El pareo es legítimo porque para una misma semilla el conjunto de prueba es idéntico en ambos escalones. Lo que cambia entre uno y otro es de dónde sale la calibración y, con ella, qué publicaciones quedan disponibles para entrenar: es la misma salvedad de la diapositiva anterior, y empuja en contra de la mejora.
 
-Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza poco más de dos puntos; variando la partición, doce. La partición explica entre el 94% y el 96% de la varianza según el escalón, de donde se sigue que conviene invertir el cómputo en más particiones.
+Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza poco más de dos puntos; variando la partición, doce. La partición explica entre el 94% y el 96% de la varianza según el escalón, y de ahí que convenga invertir el cómputo en más particiones.
 
 ### 40. Qué nos llevamos  ·  ~1,5 min
 

@@ -341,7 +341,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   formula(s, "identifica", { y, w: 5.8 });
   y += altoFormula("identifica", 5.8) + 0.3;
   remate(s, "No es una analogía: es una verificación.", { y, color: HEX.verde });
-  remate(s, "El enlace canónico es el logit, y con él la log-verosimilitud es cóncava: hay un solo máximo, si existe.",
+  remate(s, "El enlace canónico es el logit, y con él la log-verosimilitud es cóncava: todo máximo local es global.",
     { y: y + 0.96, color: HEX.coral });
   notas(s, "La regresión logística es un GLM");
 }

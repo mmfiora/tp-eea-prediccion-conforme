@@ -1,6 +1,6 @@
 # Apertura
 
-*4 diapositivas · 635 palabras · unos 5 minutos hablados a 130 palabras por minuto.*
+*4 diapositivas · 636 palabras · unos 5 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -20,7 +20,7 @@ Nuestra pregunta es la más elemental: qué significa ese 0,87. Cabría esperar 
 
 ### 3. No compiten: contestan preguntas distintas  ·  ~1,5 min
 
-El tema que elegimos de la lista de la cátedra es la comparación entre el enfoque GLM y la predicción conforme. Conviene precisar a qué nivel se establece, porque no comparamos dos modelos sino dos marcos: ambos responden de dónde proviene la incertidumbre, y lo hacen de maneras opuestas.
+El tema que elegimos de la lista de la cátedra es la comparación entre el enfoque GLM y la predicción conforme. Y hay que precisar a qué nivel se establece, porque no comparamos dos modelos sino dos marcos: ambos responden de dónde proviene la incertidumbre, y lo hacen de maneras opuestas.
 
 El GLM entrega mucho: errores estándar, intervalos de confianza y test sobre cada coeficiente. Pero todo eso vale bajo una condición, que el modelo esté bien especificado, es decir que la familia y el enlace sean los que generaron los datos. Si no se cumple, los intervalos y los test dejan de ser lo que declaran ser. Supuestos fuertes, conclusiones fuertes.
 
@@ -38,7 +38,7 @@ Esa frase afirma menos de lo que parece, y por eso la desagregamos en tres pregu
 
 La primera es la directa: si al aplicar el procedimiento sobre muchos casos nuevos la etiqueta verdadera cae dentro en el 90% de ellos.
 
-La segunda surge de que se trata de un promedio: un 90% global puede obtenerse cubriendo el 97% de una clase y el 80% de la otra, de modo que preguntamos si se cumple también dentro de cada clase.
+La segunda surge de que se trata de un promedio: un 90% global puede obtenerse cubriendo el 97% de una clase y el 80% de la otra, así que preguntamos si se cumple también dentro de cada clase.
 
 Y la tercera es la que importa en la práctica: en el laboratorio no se sintetizan todos los candidatos, sino los veinte mejor ranqueados, y la pregunta es si la garantía vale dentro de ese subgrupo.
 
