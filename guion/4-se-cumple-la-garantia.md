@@ -1,6 +1,6 @@
 # ¿Se cumple la garantía?
 
-*14 diapositivas · 2622 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
+*14 diapositivas · 2693 palabras · unos 21 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -104,7 +104,7 @@ Esta es la diapositiva que concentra el hallazgo principal del trabajo.
 
 Al incorporar el cuarto escalón —el que aparta publicaciones también para calibrar— la cobertura observada retornó de 0,837 a 0,901. Conviene ser preciso: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, de modo que la intercambiabilidad no queda restituida; lo que mostramos es que el desvío desaparece en la medición.
 
-Los dos primeros renglones de la tabla son el error medio del modelo en calibración y en prueba. En el escalón 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 50% más de error en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
+Los dos primeros renglones son la disconformidad media del modelo en calibración y en prueba. Conviene precisar qué es: el promedio de uno menos la probabilidad que el modelo le asignó a la etiqueta verdadera. No es la tasa de clasificación incorrecta; es exactamente la cantidad con la que se construye la vara, y por eso es la que corresponde mirar acá. En el escalón 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 51% más de disconformidad en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
 
 En el escalón 4 ambos errores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara resulta 0,701 y la cobertura 0,901.
 
@@ -144,7 +144,7 @@ Cada escenario se corrió 25 veces, con particiones distintas. Una sola corrida 
 
 Obsérvense los rangos de la tabla. El escalón por publicación va de 0,769 a 0,889; el cuarto, de 0,830 a 0,951. Se superponen, de modo que quien corra una sola vez puede obtener 0,889 en el escalón 3 y 0,830 en el cuarto, y concluir lo contrario de lo correcto. No es hipotético: la primera partición que corrimos del cuarto escalón dio 0,830.
 
-Ahora bien, esos rangos comparan corridas sueltas. Comparadas de a pares —la misma partición en un escalón y en el otro— el resultado es mucho más firme: el bosque mejora en las 25 particiones, sin una sola excepción, con una mejora mínima de 0,014 y media de 0,064. El pareo es legítimo porque para una misma semilla el conjunto de prueba es idéntico en ambos escalones; lo único que cambia es de dónde sale la calibración.
+Ahora bien, esos rangos comparan corridas sueltas. Comparadas de a pares —la misma partición en un escalón y en el otro— el resultado es mucho más firme: el bosque mejora en las 25 particiones, sin una sola excepción, con una mejora mínima de 0,014 y media de 0,064. El pareo es legítimo porque para una misma semilla el conjunto de prueba es idéntico en ambos escalones. Lo que cambia entre uno y otro es de dónde sale la calibración y, con ella, qué publicaciones quedan disponibles para entrenar: es la misma salvedad de la diapositiva anterior, y empuja en contra de la mejora.
 
 Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza poco más de dos puntos; variando la partición, doce. La partición explica entre el 94% y el 96% de la varianza según el escalón, de donde se sigue que conviene invertir el cómputo en más particiones.
 

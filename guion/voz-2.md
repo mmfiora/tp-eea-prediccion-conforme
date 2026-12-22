@@ -1,6 +1,6 @@
 # Voz 2 · La prediccion conforme y el ensayo
 
-*12 diapositivas · 2095 palabras · unos 16 minutos hablados a 130 palabras por minuto.*
+*12 diapositivas · 2124 palabras · unos 16 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -8,7 +8,7 @@ Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal:
 
 ## La predicción conforme
 
-*Diapositivas 17 a 26 · unos 13 minutos.*
+*Diapositivas 17 a 26 · unos 14 minutos.*
 
 ### 17. “El modelo dice 0,9” no es “hay 90% de chance”  ·  ~1 min
 
@@ -96,7 +96,7 @@ Aquí está el límite teórico del método, que conviene conocer para no exigir
 
 Lo deseable sería cobertura condicional: que el 90% se cumpla para cada péptido concreto y no en promedio. Es decir, observar un candidato y saber que para él, específicamente, la garantía rige.
 
-Y resulta ser imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe producir intervalos de longitud infinita, es decir, inútiles. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
+Y resulta ser imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe volverse no informativo. En regresión eso toma la forma de intervalos de longitud infinita; en clasificación, que es nuestro caso, la forma es un conjunto que trae todas las clases y por lo tanto no dice nada. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
 
 Lo que sí puede obtenerse es algo intermedio: cobertura condicional a grupos, con la condición de que los grupos se definan de antemano y no después de observar los datos. Esa es la idea de Mondrian, que se trata a continuación.
 

@@ -314,7 +314,7 @@ ggplot(tab, aes(peldano, cobertura, fill = metodo)) +
 ```
 
 En el escalón al azar, conforme da **0,902** con la logística y **0,903** con el bosque,
-contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691** y **0,822**: la
+contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan **0,691** y **0,821**: la
 logística se equivoca tres veces más de lo que declara.
 
 Sobre ese primer escalón hay que ser preciso. La intercambiabilidad ahí vale **por
@@ -443,7 +443,7 @@ knitr::kable(td, row.names = FALSE, align = "lrr",
              caption = "Cobertura en el decil superior, método conforme.")
 ```
 
-El bosque **supera** el 90% en dos de los cuatro escenarios: 0,967 al azar y 0,956 por
+El bosque **supera** el 90% en dos de los cuatro escenarios: 0,966 al azar y 0,956 por
 compuesto. La hipótesis se cumple siempre para la logística y solo bajo corrimiento para el
 bosque.
 
@@ -453,7 +453,7 @@ Eso no debilita la conclusión, la precisa. Cuando el modelo es bueno y los dato
 intercambiables, el decil de arriba es **más fácil** que el promedio: son justamente los
 casos donde el modelo está seguro y tiene razón.
 
-El punto no es que la cobertura del subgrupo sea mala. Es que **no está garantizada**. 0,967
+El punto no es que la cobertura del subgrupo sea mala. Es que **no está garantizada**. 0,966
 es suerte y 0,878 es el mismo método fallando, y por construcción no hay forma de saber de
 antemano en cuál de los dos casos uno está. Una garantía que a veces se cumple y a veces no,
 sin que uno pueda distinguir cuándo, no es una garantía sobre ese subgrupo.
@@ -471,7 +471,7 @@ lo que haría falta.
 # Qué nos llevamos
 
 1. **Conforme cumple lo que promete**, y los modelos solos no: 0,902 y 0,903 contra 0,691 y
-   0,822.
+   0,821.
 
 2. **La validez es gratis; la eficiencia, no.** El modelo peor alcanza la misma cobertura y
    paga la diferencia en ambigüedad: 56% de "no sé" contra 20%.
@@ -481,11 +481,11 @@ lo que haría falta.
    empareja, y eso no se ve si uno mira solo el promedio.
 
 4. **Buena parte de la degradación era calibración, no corrimiento.** Calibrando con
-   publicaciones no vistas la cobertura vuelve a 0,900, al precio de que los conjuntos casi
+   publicaciones no vistas la cobertura vuelve a 0,901, al precio de que los conjuntos casi
    se duplican.
 
 5. **En la punta del ranking la garantía no rige**, aunque a veces se cumpla igual. Conforme
-   no cambia ninguna decisión ahí arriba, y la cobertura va de 0,696 a 0,967 según el modelo
+   no cambia ninguna decisión ahí arriba, y la cobertura va de 0,696 a 0,966 según el modelo
    y el escalón, sin que se pueda saber de antemano cuál toca.
 
 La conclusión práctica no es que la predicción conforme no sirva. Es que **la garantía es

@@ -1,6 +1,6 @@
 # Guion completo
 
-*38 diapositivas · 6525 palabras · unos 50 minutos hablados a 130 palabras por minuto.*
+*38 diapositivas · 6639 palabras · unos 51 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -110,7 +110,7 @@ En nuestros datos converge en cuatro iteraciones.
 
 Aquí está lo que aporta el GLM y que un modelo de caja negra no puede aportar.
 
-En primer lugar, cada coeficiente admite interpretación: e elevado a beta es el odds ratio, el factor por el que se multiplica la chance de que el péptido sea activo cuando ese descriptor aumenta una unidad. Para un proyecto que busca entender qué propiedades gobiernan la actividad, eso no es accesorio: es el objetivo.
+En primer lugar, cada coeficiente admite interpretación: el coeficiente no es el odds ratio, lo es su exponencial: e elevado a beta es el factor por el que se multiplica la chance de que el péptido sea activo cuando ese descriptor aumenta una unidad y los demás se mantienen fijos. Para un proyecto que busca entender qué propiedades gobiernan la actividad, eso no es accesorio: es el objetivo.
 
 En segundo lugar, de la teoría asintótica general de la familia se obtiene que el estimador es asintóticamente normal, y de allí se desprenden los errores estándar, los intervalos de confianza, los test de Wald y la devianza.
 
@@ -152,7 +152,7 @@ Y respecto de los hiperparámetros, que no ajustamos: medida con validación ani
 
 ## La predicción conforme
 
-*Diapositivas 17 a 26 · unos 13 minutos.*
+*Diapositivas 17 a 26 · unos 14 minutos.*
 
 ### 17. “El modelo dice 0,9” no es “hay 90% de chance”  ·  ~1 min
 
@@ -240,7 +240,7 @@ Aquí está el límite teórico del método, que conviene conocer para no exigir
 
 Lo deseable sería cobertura condicional: que el 90% se cumpla para cada péptido concreto y no en promedio. Es decir, observar un candidato y saber que para él, específicamente, la garantía rige.
 
-Y resulta ser imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe producir intervalos de longitud infinita, es decir, inútiles. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
+Y resulta ser imposible. Hay una serie de resultados —Vovk en 2012, Lei y Wasserman en 2014, Foygel Barber y coautores en 2021— que muestran que, sin suponer nada sobre la distribución, cualquier método con cobertura condicional válida debe volverse no informativo. En regresión eso toma la forma de intervalos de longitud infinita; en clasificación, que es nuestro caso, la forma es un conjunto que trae todas las clases y por lo tanto no dice nada. No es una limitación de la predicción conforme ni algo que se resuelva con un método mejor: es un resultado de imposibilidad sobre el problema.
 
 Lo que sí puede obtenerse es algo intermedio: cobertura condicional a grupos, con la condición de que los grupos se definan de antemano y no después de observar los datos. Esa es la idea de Mondrian, que se trata a continuación.
 
@@ -260,7 +260,7 @@ Lo que se gana es una garantía más fuerte: 90% dentro de cada clase, en lugar 
 
 ## ¿Se cumple la garantía?
 
-*Diapositivas 28 a 41 · unos 20 minutos.*
+*Diapositivas 28 a 41 · unos 21 minutos.*
 
 ### 28. Se parte en tres, no en dos  ·  ~1,5 min
 
@@ -362,7 +362,7 @@ Esta es la diapositiva que concentra el hallazgo principal del trabajo.
 
 Al incorporar el cuarto escalón —el que aparta publicaciones también para calibrar— la cobertura observada retornó de 0,837 a 0,901. Conviene ser preciso: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, de modo que la intercambiabilidad no queda restituida; lo que mostramos es que el desvío desaparece en la medición.
 
-Los dos primeros renglones de la tabla son el error medio del modelo en calibración y en prueba. En el escalón 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 50% más de error en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
+Los dos primeros renglones son la disconformidad media del modelo en calibración y en prueba. Conviene precisar qué es: el promedio de uno menos la probabilidad que el modelo le asignó a la etiqueta verdadera. No es la tasa de clasificación incorrecta; es exactamente la cantidad con la que se construye la vara, y por eso es la que corresponde mirar acá. En el escalón 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 51% más de disconformidad en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
 
 En el escalón 4 ambos errores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara resulta 0,701 y la cobertura 0,901.
 
@@ -402,7 +402,7 @@ Cada escenario se corrió 25 veces, con particiones distintas. Una sola corrida 
 
 Obsérvense los rangos de la tabla. El escalón por publicación va de 0,769 a 0,889; el cuarto, de 0,830 a 0,951. Se superponen, de modo que quien corra una sola vez puede obtener 0,889 en el escalón 3 y 0,830 en el cuarto, y concluir lo contrario de lo correcto. No es hipotético: la primera partición que corrimos del cuarto escalón dio 0,830.
 
-Ahora bien, esos rangos comparan corridas sueltas. Comparadas de a pares —la misma partición en un escalón y en el otro— el resultado es mucho más firme: el bosque mejora en las 25 particiones, sin una sola excepción, con una mejora mínima de 0,014 y media de 0,064. El pareo es legítimo porque para una misma semilla el conjunto de prueba es idéntico en ambos escalones; lo único que cambia es de dónde sale la calibración.
+Ahora bien, esos rangos comparan corridas sueltas. Comparadas de a pares —la misma partición en un escalón y en el otro— el resultado es mucho más firme: el bosque mejora en las 25 particiones, sin una sola excepción, con una mejora mínima de 0,014 y media de 0,064. El pareo es legítimo porque para una misma semilla el conjunto de prueba es idéntico en ambos escalones. Lo que cambia entre uno y otro es de dónde sale la calibración y, con ella, qué publicaciones quedan disponibles para entrenar: es la misma salvedad de la diapositiva anterior, y empuja en contra de la mejora.
 
 Y medimos de dónde viene la variabilidad: fijando la partición y variando solo la semilla del bosque, la cobertura se desplaza poco más de dos puntos; variando la partición, doce. La partición explica entre el 94% y el 96% de la varianza según el escalón, de donde se sigue que conviene invertir el cómputo en más particiones.
 

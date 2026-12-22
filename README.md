@@ -153,20 +153,20 @@ dos etiquetas; **decil**, la cobertura en el 10% mejor ranqueado.
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | al azar | Logística | solo el modelo | 0,691 | 0,003 | 0,809 | 0,529 | 0% | 0,733 |
 | al azar | Logística | conforme | **0,902** | 0,003 | 0,968 | 0,811 | 56% | 0,733 |
-| al azar | Logística | Mondrian | 0,903 | 0,003 | 0,905 | 0,900 | 61% | 0,733 |
-| al azar | Random Forest | solo el modelo | 0,822 | 0,003 | 0,873 | 0,750 | 0% | 0,967 |
-| al azar | Random Forest | conforme | **0,903** | 0,003 | 0,941 | 0,851 | 20% | 0,967 |
-| al azar | Random Forest | Mondrian | 0,902 | 0,003 | 0,900 | 0,903 | 22% | 0,967 |
-| por compuesto | Logística | conforme | 0,897 | 0,004 | 0,966 | 0,806 | 56% | 0,715 |
+| al azar | Logística | Mondrian | 0,903 | 0,003 | 0,906 | 0,900 | 61% | 0,733 |
+| al azar | Random Forest | solo el modelo | 0,821 | 0,003 | 0,873 | 0,750 | 0% | 0,966 |
+| al azar | Random Forest | conforme | **0,903** | 0,003 | 0,941 | 0,851 | 20% | 0,966 |
+| al azar | Random Forest | Mondrian | 0,902 | 0,003 | 0,901 | 0,903 | 22% | 0,966 |
+| por compuesto | Logística | conforme | 0,897 | 0,004 | 0,966 | 0,807 | 56% | 0,715 |
 | por compuesto | Logística | Mondrian | 0,896 | 0,003 | 0,892 | 0,903 | 61% | 0,717 |
-| por compuesto | Random Forest | conforme | 0,884 | 0,004 | 0,934 | 0,817 | 27% | 0,956 |
+| por compuesto | Random Forest | conforme | 0,884 | 0,004 | 0,935 | 0,817 | 27% | 0,956 |
 | por compuesto | Random Forest | Mondrian | 0,887 | 0,005 | 0,882 | 0,892 | 30% | 0,956 |
 | por publicación | Logística | conforme | 0,877 | 0,005 | 0,947 | 0,778 | 55% | 0,696 |
-| por publicación | Logística | Mondrian | 0,881 | 0,004 | 0,879 | 0,882 | 61% | 0,699 |
-| por publicación | Random Forest | conforme | **0,837** | 0,006 | 0,928 | **0,705** | 32% | 0,882 |
-| por publicación | Random Forest | Mondrian | 0,859 | 0,005 | 0,873 | 0,836 | 39% | 0,882 |
+| por publicación | Logística | Mondrian | 0,882 | 0,004 | 0,879 | 0,882 | 61% | 0,699 |
+| por publicación | Random Forest | conforme | **0,837** | 0,006 | 0,929 | **0,705** | 32% | 0,883 |
+| por publicación | Random Forest | Mondrian | 0,859 | 0,005 | 0,873 | 0,836 | 39% | 0,883 |
 | pub., cal. aparte | Logística | conforme | **0,909** | 0,005 | 0,963 | 0,835 | 69% | 0,700 |
-| pub., cal. aparte | Logística | Mondrian | 0,902 | 0,006 | 0,891 | 0,919 | 70% | 0,768 |
+| pub., cal. aparte | Logística | Mondrian | 0,903 | 0,006 | 0,891 | 0,920 | 70% | 0,768 |
 | pub., cal. aparte | Random Forest | conforme | **0,901** | 0,007 | 0,963 | 0,814 | 53% | 0,878 |
 | pub., cal. aparte | Random Forest | Mondrian | 0,896 | 0,005 | 0,893 | 0,900 | 54% | 0,881 |
 
@@ -176,7 +176,7 @@ Las filas de "solo el modelo" de los dos últimos escalones se omiten acá por e
 ### 1. Conforme cumple lo que promete, y los modelos solos no
 
 **0,902** y **0,903** contra un objetivo de 0,90. Los mismos modelos sin envoltorio dan
-**0,691** y **0,822**: la logística se equivoca tres veces más de lo que declara.
+**0,691** y **0,821**: la logística se equivoca tres veces más de lo que declara.
 
 Sobre el escalón al azar hay que ser preciso. La intercambiabilidad ahí vale **por
 construcción**: la partición es un sorteo sobre una tabla fija, así que los puntajes de
@@ -241,7 +241,7 @@ para la logística y solo bajo corrimiento para el bosque.
 Eso no la debilita, la precisa. Cuando el modelo es bueno y los datos son intercambiables, el
 decil de arriba es **más fácil** que el promedio: son los casos donde el modelo está seguro y
 tiene razón. El punto no es que la cobertura del subgrupo sea mala, es que **no está
-garantizada**: 0,967 es suerte y 0,878 es el mismo método fallando, y por construcción no hay
+garantizada**: 0,966 es suerte y 0,878 es el mismo método fallando, y por construcción no hay
 forma de saber de antemano en cuál de los dos casos uno está.
 
 La razón es que un candidato del decil superior no fue muestreado al azar: fue elegido

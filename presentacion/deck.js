@@ -378,7 +378,7 @@ pres.addSection({ title: "Parte 1 · GLM" });
   txt(s, "INTERPRETACIÓN", { x: b[0].x + 0.32, y: b[0].y + 0.3, w: b[0].w - 0.64, h: 0.24,
     fontSize: 10, bold: true, color: HEX.apagado, charSpacing: 1.3 });
   formula(s, "odds", { x: b[0].x + 0.32, y: b[0].y + 0.68, w: 0.38 });
-  txt(s, "Cada coeficiente es un odds ratio: por cuánto se multiplica la chance de ser activo cuando ese descriptor sube una unidad.",
+  txt(s, "De cada coeficiente sale un odds ratio, e elevado a beta: por cuánto se multiplica la chance de ser activo cuando ese descriptor sube una unidad y los demás quedan fijos.",
     { x: b[0].x + 0.32, y: b[0].y + 1.26, w: b[0].w - 0.64, h: 1.0, fontSize: CUERPO_G });
   tarjeta(s, { x: b[1].x, y: b[1].y, w: b[1].w, h: b[1].h, fill: HEX.tinte });
   txt(s, "INFERENCIA", { x: b[1].x + 0.32, y: b[1].y + 0.3, w: b[1].w - 0.64, h: 0.24,
@@ -709,7 +709,7 @@ pres.addSection({ title: "Parte 2 · Conforme" });
   txt(s, "Querríamos el 90% para cada x, no en promedio. No se puede.",
     { x: M, y: CY, w: CW, h: 0.34, fontSize: CUERPO_G + 1 });
   panel(s, { y: CY + 0.56, h: 1.86,
-    frase: "Sin supuestos de distribución, cualquier método con cobertura condicional válida produce intervalos de longitud infinita.",
+    frase: "Sin supuestos de distribución, cobertura condicional válida obliga a respuestas no informativas: en regresión, intervalos de longitud infinita; en clasificación, conjuntos con todas las clases.",
     fs: 21, abajo: "Vovk 2012  ·  Lei y Wasserman 2014  ·  Foygel Barber y coautores 2021" });
   remate(s, "No es una limitación del método: es un resultado de imposibilidad sobre el problema.",
     { y: CY + 2.66, color: HEX.coral });
@@ -945,9 +945,9 @@ pres.addSection({ title: "Parte 3 · Resultados" });
   const s = hoja("El desvío venía de la calibración");
   tabla(s, ["Random Forest, conforme", "Escalón 3\npor publicación",
             "Escalón 4\n+ calibración aparte"], [
-    ["Error medio en CALIBRACIÓN", { text: "0,257", color: HEX.coral, bold: true },
+    ["Disconformidad media en CALIBRACIÓN", { text: "0,257", color: HEX.coral, bold: true },
       { text: "0,393", color: HEX.verde, bold: true }],
-    ["Error medio en PRUEBA", "0,388", "0,391"],
+    ["Disconformidad media en PRUEBA", "0,388", "0,391"],
     ["La vara que sale de ahí", { text: "0,619", color: HEX.coral },
       { text: "0,701", color: HEX.verde }],
     ["Cobertura", { text: co(cob[R + "conforme"][2]), color: HEX.coral, bold: true },

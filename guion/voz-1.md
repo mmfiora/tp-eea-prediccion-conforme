@@ -1,6 +1,6 @@
 # Voz 1 · El problema y los dos modelos
 
-*14 diapositivas · 2154 palabras · unos 17 minutos hablados a 130 palabras por minuto.*
+*14 diapositivas · 2168 palabras · unos 17 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -110,7 +110,7 @@ En nuestros datos converge en cuatro iteraciones.
 
 Aquí está lo que aporta el GLM y que un modelo de caja negra no puede aportar.
 
-En primer lugar, cada coeficiente admite interpretación: e elevado a beta es el odds ratio, el factor por el que se multiplica la chance de que el péptido sea activo cuando ese descriptor aumenta una unidad. Para un proyecto que busca entender qué propiedades gobiernan la actividad, eso no es accesorio: es el objetivo.
+En primer lugar, cada coeficiente admite interpretación: el coeficiente no es el odds ratio, lo es su exponencial: e elevado a beta es el factor por el que se multiplica la chance de que el péptido sea activo cuando ese descriptor aumenta una unidad y los demás se mantienen fijos. Para un proyecto que busca entender qué propiedades gobiernan la actividad, eso no es accesorio: es el objetivo.
 
 En segundo lugar, de la teoría asintótica general de la familia se obtiene que el estimador es asintóticamente normal, y de allí se desprenden los errores estándar, los intervalos de confianza, los test de Wald y la devianza.
 

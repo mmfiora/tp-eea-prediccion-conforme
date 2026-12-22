@@ -421,7 +421,7 @@ fácil** que el promedio: son los casos donde el modelo está seguro y tiene raz
 <div style="border-left:4px solid #f47230; padding-left:16px; margin:18px 0;">
 El punto no es que la cobertura del subgrupo sea mala. Es que **no está garantizada**.
 
-0,967 es suerte y 0,878 es el mismo método fallando — y por construcción no hay forma de
+0,966 es suerte y 0,878 es el mismo método fallando — y por construcción no hay forma de
 saber de antemano en cuál de los dos casos uno está.
 </div>
 
@@ -444,7 +444,7 @@ El instrumento correcto es la **selección conforme**, con control de FDR.
    inactivos, con un global de 0,837.
 
 4. **Buena parte de la degradación era calibración, no corrimiento.** Calibrando con grupos
-   apartados vuelve a 0,900, y los conjuntos casi se duplican.
+   apartados vuelve a 0,901, y los conjuntos casi se duplican.
 
 5. **En la punta del ranking la garantía no rige**, aunque a veces se cumpla igual.
 

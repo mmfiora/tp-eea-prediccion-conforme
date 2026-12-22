@@ -133,7 +133,7 @@ trabajo:
 4. Al partir por publicación la cobertura se degrada, **pero buena parte de eso era la
    calibración y no el corrimiento**: calibrando con publicaciones no vistas vuelve a 0,901,
    al precio de que los conjuntos casi se duplican.
-5. En `cob_top` la garantía no rige, aunque a veces se cumpla igual: va de 0,696 a 0,967
+5. En `cob_top` la garantía no rige, aunque a veces se cumpla igual: va de 0,696 a 0,966
    según el modelo y el escalón. **La garantía es en promedio y sobre la población, no en el
    subgrupo que uno mira** — y uno siempre mira el mismo: el tope del ranking.
 
