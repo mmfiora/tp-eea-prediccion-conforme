@@ -1,6 +1,6 @@
 # ¿Se cumple la garantía?
 
-*14 diapositivas · 2693 palabras · unos 21 minutos hablados a 130 palabras por minuto.*
+*14 diapositivas · 2627 palabras · unos 20 minutos hablados a 130 palabras por minuto.*
 
 Esto es lo que se dice encima de cada diapositiva. No hace falta leerlo literal: es el punteo de lo que tiene que quedar dicho, en orden.
 
@@ -98,31 +98,33 @@ Y algo sobre la forma de la caída: desciende a 0,837, no a 0,50. El método se 
 
 Pero el cuarto punto de ambas líneas, el que vuelve a ascender, nos obligó a revisar la explicación.
 
-### 36. El desvío venía de la calibración  ·  ~2,5 min
+### 36. El desvío venía de la calibración  ·  ~2 min
 
-Esta es la diapositiva que concentra el hallazgo principal del trabajo.
+Esta diapositiva concentra el hallazgo principal del trabajo.
 
-Al incorporar el cuarto escalón —el que aparta publicaciones también para calibrar— la cobertura observada retornó de 0,837 a 0,901. Y acá hay que ser preciso: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, así que la intercambiabilidad no queda restituida; lo que mostramos es que el desvío desaparece en la medición.
+Al incorporar el cuarto escalón —el que aparta publicaciones también para calibrar— la cobertura volvió de 0,837 a 0,901. Con una precisión: lo que se recupera es la cobertura empírica, no la garantía formal. Las publicaciones de calibración siguen siendo distintas de las de prueba, así que la intercambiabilidad no queda restituida.
 
-Los dos primeros renglones son la disconformidad media del modelo en calibración y en prueba. Qué es, con precisión: el promedio de uno menos la probabilidad que el modelo le asignó a la etiqueta verdadera. No es la tasa de clasificación incorrecta; es exactamente la cantidad con la que se construye la vara, y por eso es la que corresponde mirar acá. En el escalón 3 se equivoca 0,257 en calibración y 0,388 en prueba —un 51% más de disconformidad en prueba que en calibración—, porque esta se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar. La vara, calculada sobre esos casos fáciles, sale corta —0,619— y aplicada a la prueba deja la etiqueta verdadera fuera más seguido de lo que corresponde.
+Los dos primeros renglones son la disconformidad media: el promedio de uno menos la probabilidad que el modelo le dio a la etiqueta verdadera. No es la tasa de clasificación incorrecta; es la cantidad con la que se construye la vara, y por eso es la que hay que mirar acá.
 
-En el escalón 4 ambos errores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara da 0,701 y la cobertura 0,901.
+En el escalón 3 da 0,257 en calibración y 0,388 en prueba: un 51% más. La calibración se componía de filas sorteadas de publicaciones que el modelo ya había visto al entrenar, así que la vara sale corta —0,619— y deja la etiqueta verdadera afuera más seguido de lo que corresponde.
 
-Y una salvedad: entre un escalón y el otro no cambia solo la calibración, también cambia el entrenamiento, porque las publicaciones apartadas salen del conjunto de ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra de la mejora: el escalón 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,391 contra 0,388. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
+En el escalón 4 los dos valores son 0,393 y 0,391, prácticamente iguales. Eso es calibrar bien: que la calibración represente a la prueba en dificultad. La vara da 0,701 y la cobertura 0,901.
 
-La conclusión: el escalón 3 no fallaba porque los péptidos vinieran de otro laboratorio, fallaba porque medíamos el error del modelo con los casos en los que menos se equivoca. Y el precio corresponde señalarlo: la proporción de "no sé" asciende del 32% al 53%.
+Y una salvedad: entre un escalón y el otro no cambia solo la calibración, también el entrenamiento, porque las publicaciones apartadas salen del ajuste; comparten el 72% de las filas. Pero el confundidor empuja en contra: el escalón 4 entrena con menos publicaciones y su error en prueba es apenas mayor, 0,391 contra 0,388. La ganancia no puede atribuirse a un modelo mejor, porque el modelo quedó levemente peor.
 
-### 37. En el decil superior no está garantizada  ·  ~2 min
+La conclusión: el escalón 3 no fallaba porque los péptidos vinieran de otro laboratorio. Fallaba porque medíamos el error del modelo con los casos en los que menos se equivoca. Y el precio: la proporción de "no sé" sube del 32% al 53%.
 
-Cuarto y último resultado, y es el que debimos matizar después de la revisión interna.
+### 37. En el decil superior no está garantizada  ·  ~1,5 min
 
-La pregunta era la tercera de la hipótesis: la garantía es un promedio sobre todos los candidatos, pero en el laboratorio se sintetizan los mejores. Comparamos, para el Random Forest, la cobertura sobre todos los casos frente a la del 10% mejor ranqueado.
+Cuarto y último resultado, y es el que tuvimos que matizar después de la revisión interna.
 
-Nuestra primera redacción afirmaba que la cobertura del decil queda por debajo del objetivo, y estaba sobreafirmado. Las barras verdes de los dos primeros escenarios dan 0,966 y 0,956, por encima del 90%; en los otros dos, 0,883 y 0,878, por debajo. Y la logística, que no está en el gráfico, no alcanza el objetivo en ninguno de los cuatro: su decil ronda 0,70.
+La pregunta era la tercera de la hipótesis: la garantía es un promedio sobre todos los candidatos, pero en el laboratorio se sintetizan los mejores. Comparamos, para el Random Forest, la cobertura sobre todos los casos contra la del 10% mejor ranqueado.
 
-Hay un dato que lo explica. En el decil superior la cobertura con conforme coincide exactamente con la del modelo solo, en los ocho casos que medimos. Ahí el conjunto nunca contiene las dos etiquetas: el "no sé", que es lo que compra la cobertura en el resto, no se emite. La cobertura del decil es, lisa y llanamente, la exactitud del modelo sobre los casos en los que está más seguro.
+Nuestra primera redacción decía que la cobertura del decil queda por debajo del objetivo, y estaba sobreafirmado. Los dos primeros escenarios dan 0,966 y 0,956, por encima del 90%; los otros dos, 0,883 y 0,878, por debajo. Y la logística, que no está en el gráfico, no llega en ninguno de los cuatro: su decil ronda 0,70.
 
-La conclusión correcta: el problema no es que la cobertura del subgrupo sea baja, es que no está garantizada, y encima es ahí donde el método no agrega nada. Que es lo que predice el resultado de imposibilidad de la segunda parte: la garantía marginal no se hereda a los subgrupos.
+Hay un dato que lo explica: en el decil superior la cobertura con conforme coincide exactamente con la del modelo solo, en los ocho casos que medimos. Ahí el conjunto nunca trae las dos etiquetas, así que el "no sé" —que es lo que compra la cobertura en el resto— no se emite. La cobertura del decil es, lisa y llanamente, la exactitud del modelo donde está más seguro.
+
+La conclusión: el problema no es que la cobertura del subgrupo sea baja, es que no está garantizada, y encima es ahí donde el método no agrega nada. Que es lo que predice el resultado de imposibilidad: la garantía marginal no se hereda a los subgrupos.
 
 ### 38. El mismo sesgo de selección, tres veces  ·  ~1,5 min
 
