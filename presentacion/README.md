@@ -18,6 +18,7 @@ cada forma, y toma los números del experimento en vivo desde `datos/resumen.jso
 | `guiones.json` | Los guiones del orador. Nacieron extraídos de `presentacion_pptx.Rmd`, pero hoy son la fuente: ese `.Rmd` quedó congelado con cifras de una corrida anterior y no construye nada. Se cargan por título, normalizando comillas y acentos. |
 | `guion.py` | Saca el guion de las notas del mazo y escribe `guion/`: el guion entero, uno por parte y uno por voz. El reparto entre los tres está en `VOCES`. |
 | `hoja.py` | Escribe `guion/diapositivas.xlsx`, la planilla con la que se coordina el grupo: el guion diapositiva por diapositiva, el resumen de tiempos y una hoja por voz. |
+| `categorias.py` | Pasa las categorías de los gráficos de multinivel a un solo nivel. pptxgenjs las escribe como `multiLvlStrCache`, que PowerPoint lee y Google Slides no: sin esto, los ejes de los seis gráficos muestran 1, 2, 3, 4 en lugar de los nombres. Se corre después de `deck.js`. |
 | `formulas.py` | Tipografía las fórmulas con LaTeX y las deja en `img/`. Solo hace falta correrlo si cambia alguna fórmula. |
 | `img/*.png` | Las fórmulas tipografiadas con LaTeX (fondo transparente, 400 dpi) y la figura del péptido. |
 | `img/dims.json` | El tamaño natural de cada fórmula, para escalarlas sin deformarlas. |
@@ -34,6 +35,7 @@ python presentacion/formulas.py                  # escribe presentacion/img/*.pn
 cd presentacion
 npm install pptxgenjs
 NODE_PATH="$PWD/node_modules" node deck.js       # escribe presentacion.pptx
+python presentacion/categorias.py                # deja los graficos legibles en Google
 cd ..
 
 # el guion y la planilla salen de las notas del mazo recien armado
