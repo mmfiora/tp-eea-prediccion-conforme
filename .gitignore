@@ -2,6 +2,14 @@
 bibliografia/
 consigna/
 
+# Las grabaciones de las voces: el repo es publico y git no olvida. El audio
+# va a la carpeta de Drive del grupo, que es donde se arma el video.
+audios/
+*.ogg
+*.m4a
+*.mp3
+*.wav
+
 # El CSV, la base y los resultados sí se versionan: el repo tiene que correr de
 # punta a punta, y así la presentación compila leyendo los resultados en vez de
 # recalcularlos, que son dos minutos.
